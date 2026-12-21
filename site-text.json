@@ -1,5 +1,16 @@
 {
   "fr": {
+    "eventAnalysis": {
+      "title": "Les plus fortes hausses et baisses",
+      "lead": "Onze événements disposent de taux d’enquête avant et après, répartis sur sept intervalles distincts. Les variations ci-dessous sont exprimées en points de pourcentage.",
+      "sections": [
+        ["Plus fortes baisses au niveau national, en ville et en milieu rural", "Le premier choc pétrolier et la crise de la dette de 1983 partagent l’intervalle 1970–71 à 1984–85. La baisse atteint 21,7 points au niveau national, 25,0 en ville et 17,9 en milieu rural. L’écart rural–urbain passe ainsi de 6,4 à 13,5 points. La lacune de 1972–83 et le changement de source limitent la lecture.", ["S1", "S2"]],
+        ["Plus fortes hausses au niveau national, en ville et en milieu rural", "Les sécheresses des années 1990 et le lancement du BAJ I partagent l’intervalle 1990–91 à 1998–99. La hausse atteint 3,2 points au niveau national, 1,9 en ville et 6,2 en milieu rural. Les bases de sondage diffèrent et la taille du rebond dépend de la série publiée.", ["S3", "R2"]],
+        ["Réformes et évolution récente", "L’intervalle de la Promotion nationale enregistre les plus fortes baisses parmi les réformes (13,0 points au niveau national, 5,5 en ville et 15,3 en milieu rural), avec une forte rupture de champ. Depuis 2001, l’intervalle de l’INDH présente les baisses nationale et rurale les plus fortes (6,4 et 10,7 points). La plus forte baisse urbaine est de 3,2 points sur l’intervalle commun à Tayssir, aux retombées de la crise financière et à la généralisation du RAMED.", ["R1", "R3", "R4", "S4", "R5"]],
+        ["Limites de lecture", "Les intervalles ont des durées inégales et peuvent couvrir plusieurs événements. Pour la COVID-19, le choix de 2014 ou de 2019 comme point de départ inverse le sens de la variation nationale et rurale jusqu’en 2022. Le terrain de 2019 se prolonge jusqu’en mars 2020. Quatre événements de 2022–23 n’ont pas de taux d’enquête ultérieur admissible jusqu’en 2025.", ["S5", "R6", "S6", "R7", "S7", "R8"]]
+      ],
+      "repo": "Lire l’analyse détaillée en anglais dans le dépôt"
+    },
     "eventChart": {
       "title": "Variation de la pauvreté autour des 15 événements",
       "axis": "Variation après moins avant (points de pourcentage)",
@@ -155,6 +166,17 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "eventAnalysis": {
+      "title": "أكبر الزيادات والانخفاضات",
+      "lead": "تتوفر معدلات مسحية قبل الحدث وبعده لأحد عشر حدثاً، موزعة على سبع فترات مقارنة مختلفة. والتغيرات أدناه بالنقاط المئوية.",
+      "sections": [
+        ["أكبر الانخفاضات وطنياً وحضرياً وقروياً", "تقع صدمة النفط الأولى وأزمة المديونية عام 1983 في الفترة نفسها من 1970–71 إلى 1984–85. وانخفض الفقر بمقدار 21.7 نقطة وطنياً، و25.0 حضرياً، و17.9 قروياً. واتسعت الفجوة بين القرى والمدن من 6.4 إلى 13.5 نقطة. وتحد فجوة 1972–83 وتغير المصدر من تفسير النتائج.", ["S1", "S2"]],
+        ["أكبر الزيادات وطنياً وحضرياً وقروياً", "تقع موجات جفاف التسعينيات وإطلاق البرنامج الأول للأولويات الاجتماعية في الفترة نفسها من 1990–91 إلى 1998–99. وارتفع الفقر بمقدار 3.2 نقطة وطنياً، و1.9 حضرياً، و6.2 قروياً. ويختلف إطار المعاينة بين المسحين، كما يعتمد حجم الارتفاع على السلسلة المنشورة.", ["S3", "R2"]],
+        ["الإصلاحات والتطورات الأحدث", "سجلت الفترة المحيطة بإطلاق الإنعاش الوطني أكبر انخفاضات بين فترات الإصلاحات، بواقع 13.0 نقطة وطنياً و5.5 حضرياً و15.3 قروياً، مع تغير كبير في التغطية. ومنذ 2001، سجلت الفترة المحيطة بالمبادرة الوطنية للتنمية البشرية أكبر انخفاض وطني وقروي، بواقع 6.4 و10.7 نقاط. وسجلت الفترة المشتركة بين برنامج تيسير وتداعيات الأزمة المالية وتعميم نظام المساعدة الطبية أكبر انخفاض حضري، بواقع 3.2 نقطة.", ["R1", "R3", "R4", "S4", "R5"]],
+        ["حدود التفسير", "تختلف الفترات في مدتها وقد تشمل عدة أحداث. وفي حالة كوفيد-19، يؤدي اختيار 2014 أو 2019 سنةً مرجعية إلى عكس اتجاه التغير وطنياً وقروياً حتى 2022. واستمر العمل الميداني لمسح 2019 إلى مارس 2020. ولم تتوفر معدلات مسحية لاحقة صالحة للمقارنة لأربعة أحداث وقعت في 2022–23 حتى نهاية 2025.", ["S5", "R6", "S6", "R7", "S7", "R8"]]
+      ],
+      "repo": "قراءة التحليل المفصل باللغة الإنجليزية في المستودع"
+    },
     "eventChart": {
       "title": "تغير الفقر قبل الأحداث الخمسة عشر وبعدها",
       "axis": "التغير بعد الحدث مطروحاً منه المعدل قبله (نقاط مئوية)",
@@ -310,6 +332,17 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "eventAnalysis": {
+      "title": "Largest observed increases and declines",
+      "lead": "Eleven events have surveys on both sides, drawn from seven distinct windows. The changes below are in percentage points.",
+      "sections": [
+        ["Largest declines across all three groups", "The first oil shock and the 1983 debt crisis share the 1970–71 to 1984–85 window. Poverty fell 21.7 points nationally, 25.0 in urban areas and 17.9 in rural areas. The rural–urban gap widened from 6.4 to 13.5 points. The 1972–83 gap and the change in source series limit interpretation.", ["S1", "S2"]],
+        ["Largest increases across all three groups", "The 1990s droughts and the launch of BAJ I share the 1990–91 to 1998–99 window. Poverty rose 3.2 points nationally, 1.9 in urban areas and 6.2 in rural areas. The sampling frames differ, and the size of the rebound depends on the published series.", ["S3", "R2"]],
+        ["Reform windows and more recent changes", "Promotion Nationale has the largest declines among reform windows (13.0 points nationally, 5.5 urban and 15.3 rural), with a major coverage break. From 2001 onward, the INDH window shows the largest national and rural declines (6.4 and 10.7 points). The largest urban decline is 3.2 points in the window shared by Tayssir, global financial crisis spillovers and the national RAMED rollout.", ["R1", "R3", "R4", "S4", "R5"]],
+        ["Comparison limits", "Windows differ in length and may contain several events. For COVID-19, using 2014 or 2019 as the baseline reverses the direction of change through 2022 nationally and in rural areas. The 2019 survey continued into March 2020. Four events in 2022–23 have no eligible post-event survey through 2025.", ["S5", "R6", "S6", "R7", "S7", "R8"]]
+      ],
+      "repo": "Read the detailed analysis in the repository"
+    },
     "eventChart": {
       "title": "Poverty changes around the 15 events",
       "axis": "After minus before (percentage points)",

@@ -207,8 +207,23 @@ function eventChangeFigure(text, lang) {
     '</ul><div class="plot-scroll"><svg class="plot" role="group" aria-label="' + esc(copy.title) +
     '" viewBox="0 0 1054 ' + (bottom + 10) + '" font-size="12"><text x="' + (left + right) / 2 +
     '" y="15" text-anchor="middle">' + esc(copy.axis) + '</text>' + ticks.join('') + rows +
-    '</svg></div><figcaption><p>' + esc(copy.note) + ' <a href="#event-comparison-table">' + esc(copy.table) +
-    '</a>.</p></figcaption></figure>';
+    '</svg></div><figcaption><p>' + esc(copy.note) + '</p><p><a href="#event-change-analysis">' +
+    esc(text.eventAnalysis.title) + '</a> · <a href="#event-comparison-table">' + esc(copy.table) +
+    '</a></p></figcaption></figure>';
+}
+
+function eventChangeAnalysis(text, lang) {
+  const copy = text.eventAnalysis;
+  const events = new Map(timeline.map(event => [event.id, event]));
+  const sections = copy.sections.map(([title, body, ids]) => {
+    const links = ids.map(id => '<a href="#window-' + id + '" title="' + esc(events.get(id).title[lang]) +
+      '"><bdi>' + id + '</bdi></a>').join(' · ');
+    return '<h4>' + esc(title) + '</h4><p>' + esc(body) + ' ' + links + '</p>';
+  }).join('');
+  return '<section class="comparison-analysis" aria-labelledby="event-change-analysis"><h3 id="event-change-analysis">' +
+    esc(copy.title) + '</h3><p>' + esc(copy.lead) + '</p>' + sections +
+    '<p><a href="https://github.com/amarh/MoroccanPoverty/blob/main/analysis/event-changes.md">' +
+    esc(copy.repo) + '</a></p></section>';
 }
 
 function beforeAfterEvents(text, lang, base) {
@@ -230,7 +245,7 @@ function beforeAfterEvents(text, lang, base) {
   }).join('');
   const headers = [copy.event, copy.before, copy.after, ...text.coverage, copy.limits];
   return '<section class="comparison-analysis event-comparisons" aria-labelledby="event-comparisons"><h3 id="event-comparisons">' +
-    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang) +
+    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang) + eventChangeAnalysis(text, lang) +
     '<div id="event-comparison-table" class="table-scroll timeline-table"><table><thead><tr>' +
     headers.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows +
     '</tbody></table></div><p><a href="' + base + 'data/event-comparisons.csv">' + esc(copy.download) + '</a></p></section>';
