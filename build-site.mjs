@@ -3,7 +3,7 @@ import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, ev
   earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
 import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
 import { dimensionColors, dimensionKeys, indicatorDimensions, indicatorKeys, loadProvinceDeprivations } from './province-deprivations.mjs';
-import { levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
+import { decomposeResidenceGaps, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -24,6 +24,7 @@ const rankedEvents = rankEventComparisons(eventResults);
 const provinces = await loadProvinceMaps();
 const deprivation = await loadProvinceDeprivations(provinces);
 const residence = await loadProvinceResidence(provinces);
+const gapDrivers = decomposeResidenceGaps(residence);
 const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
@@ -531,7 +532,8 @@ function residenceSection(text, lang, base) {
       numericCells(item) + '</tr>').join('') + '</tbody></table></div></section>').join('');
   return '<section class="archives province-atlas" id="province-residence-gaps"><h2>' + esc(copy.title) + '</h2><p>' +
     esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-residence-table">' + esc(copy.dimensionsTable) +
-    '</a> · <a href="#residence-indicator-table">' + esc(copy.indicatorsTable) + '</a></p><h3>' + esc(copy.national) +
+    '</a> · <a href="#residence-indicator-table">' + esc(copy.indicatorsTable) + '</a> · <a href="#residence-gap-drivers">' +
+    esc(text.gapDrivers.title) + '</a></p><h3>' + esc(copy.national) +
     '</h3><div class="table-scroll"><table>' + head([copy.dimension, ...gapHeaders]) + '<tbody>' +
     nationalRows + '</tbody></table></div><div class="figures atlas-grid">' + maps + '</div><p>' + esc(copy.coverage) +
     '</p><p>' + esc(copy.method) + '</p><details id="province-residence-table" open><summary>' + esc(copy.dimensionsTable) +
@@ -545,6 +547,54 @@ function residenceSection(text, lang, base) {
     '</a> · <a href="' + esc(provinceSources.rates) + '">' + esc(text.provinces.sources[0]) + '</a></p>' +
     '<script>{const area=document.querySelector("#residence-area");const panels=document.querySelectorAll("[data-residence-panel]");' +
     'const show=()=>{for(const panel of panels)panel.hidden=panel.dataset.residencePanel!==area.value;};' +
+    'area.addEventListener("change",show);show();}</script></section>';
+}
+
+function gapDriverSection(text, lang, base) {
+  const copy = text.gapDrivers;
+  const residenceCopy = text.residenceGaps;
+  const labels = text.deprivations.indicators;
+  const [national, ...areas] = gapDrivers;
+  const locale = lang === 'ar' ? 'ar-MA' : lang;
+  const numbers = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signed = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+  const format = (value, sign = false) => value == null ? '—' : (sign ? signed : numbers).format(value);
+  const name = unit => lang === 'ar' ? unit.ar : unit.code === '0' ? text.coverage[0] : unit.name;
+  const coverage = unit => unit.missing.length ? unit.missing.map(key => residenceCopy[key.slice(0, -4)] + ' ' + key.slice(-4)).join(' · ') :
+    unit.gap2024 < 0 && unit.gap2014 > 0 ? copy.reversal : '—';
+  const head = columns => '<thead><tr>' + columns.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead>';
+  const max = Math.max(...national.changes.map(item => item.narrowing));
+  const bars = [...national.changes].sort((a,b) => b.narrowing - a.narrowing).map(item =>
+    '<li><span>' + esc(labels[item.index]) + '</span><bdi>' + format(item.narrowing) +
+    '</bdi><span class="dimension-track" aria-hidden="true"><span style="width:' + (100 * item.narrowing / max) +
+    '%;background:' + dimensionColors[indicatorDimensions[item.index]] + '"></span></span></li>').join('');
+  const itemCell = (item, desc) => item ? '<td>' + esc(labels[item.index]) + ' <bdi>' + esc(desc(item)) + '</bdi></td>' : '<td>—</td>';
+  const summary = areas.map(unit => '<tr><th scope="row">' + esc(name(unit)) + '</th><td><bdi>' + format(unit.gap2014) +
+    '</bdi></td><td><bdi>' + format(unit.gap2024) + '</bdi></td>' +
+    itemCell(unit.leading, item => format(item.narrowing, true)) +
+    itemCell(unit.persistent, item => format(item.prevalence.gap2014) + ' → ' + format(item.prevalence.gap2024)) +
+    itemCell(unit.widening, item => format(item.prevalence.change, true)) + '<td>' + esc(coverage(unit)) + '</td></tr>').join('');
+  const details = gapDrivers.map(unit => '<section data-gap-driver="' + unit.code + '"><h4>' + esc(name(unit)) + '</h4>' +
+    (coverage(unit) === '—' ? '' : '<p>' + esc(coverage(unit)) + '</p>') + '<div class="table-scroll"><table>' +
+    head([text.deprivations.indicator, copy.mpi2014, copy.mpi2024, copy.contribution, copy.prev2014, copy.prev2024, residenceCopy.trend]) +
+    '<tbody>' + unit.changes.map(item => '<tr><th scope="row">' + esc(labels[item.index]) + '</th>' +
+      [item.gap2014, item.gap2024, item.narrowing, item.prevalence.gap2014, item.prevalence.gap2024]
+        .map((value, i) => '<td><bdi>' + format(value, i === 2) + '</bdi></td>').join('') +
+      '<td>' + esc(residenceCopy.trends[item.prevalence.trend]) + '</td></tr>').join('') + '</tbody></table></div></section>').join('');
+  return '<section class="archives" id="residence-gap-drivers"><h2>' + esc(copy.title) + '</h2><p>' + esc(copy.intro) +
+    '</p><figure class="gap-driver-chart"><h3>' + esc(copy.national) + '</h3><figcaption>' + esc(copy.contribution) +
+    '</figcaption><ul class="dimension-bars">' + bars + '</ul></figure><p>' + esc(copy.local) + '</p><p>' + esc(copy.examples) +
+    '</p><p>' + esc(copy.method) + '</p><details id="gap-driver-summary" open><summary>' + esc(copy.summary) +
+    '</summary><div class="table-scroll"><table>' + head([text.provinces.place, copy.mpi2014, copy.mpi2024,
+      copy.ranked, copy.persistent, copy.widening, text.coverageFlag]) + '<tbody>' + summary +
+    '</tbody></table></div></details><details id="gap-driver-details"><summary>' + esc(copy.details) +
+    '</summary><p><label for="gap-driver-area">' + esc(text.deprivations.area) + '</label> <select id="gap-driver-area">' +
+    gapDrivers.map(unit => '<option value="' + unit.code + '">' + esc(name(unit)) + '</option>').join('') +
+    '</select></p>' + details + '</details><p><a href="' + base + 'data/province-gap-summary.csv">' + esc(copy.summaryCsv) +
+    '</a> · <a href="' + base + 'data/province-gap-contributions.csv">' + esc(copy.detailsCsv) +
+    '</a> · <a href="' + esc(provinceSources.rates) + '">' + esc(text.provinces.sources[0]) + '</a></p>' +
+    '<script>{const area=document.querySelector("#gap-driver-area");const panels=document.querySelectorAll("[data-gap-driver]");' +
+    'const show=()=>{for(const panel of panels)panel.hidden=panel.dataset.gapDriver!==area.value;};' +
     'area.addEventListener("change",show);show();}</script></section>';
 }
 
@@ -587,6 +637,7 @@ for (const [lang, text] of Object.entries(translations)) {
     provinceAtlas(text,lang,base),
     deprivationSection(text,lang,base),
     residenceSection(text,lang,base),
+    gapDriverSection(text,lang,base),
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
     '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...modernKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
@@ -708,3 +759,26 @@ for (const [kind, keys] of [['dimensions', dimensionKeys], ['indicators', indica
   ];
   await writeFile(new URL('province-residence-' + kind + '.csv', csvFolder), '\uFEFF' + rows.map(csvRow).join('\r\n') + '\r\n');
 }
+
+const gapSummaryCsv = [
+  ['hcp_code','area','area_ar','mpi_gap_2014','mpi_gap_2024','signed_mpi_gap_reduction','leading_narrowing_indicator',
+    'leading_narrowing_mpi_points','largest_persistent_indicator','persistent_prevalence_gap_2014_pp','persistent_prevalence_gap_2024_pp',
+    'largest_widening_indicator','widening_prevalence_gap_change_pp','missing_residence_observations','source_url'],
+  ...gapDrivers.map(unit => [
+    unit.code, unit.name, unit.ar, unit.gap2014, unit.gap2024, unit.narrowing,
+    unit.leading && indicatorKeys[unit.leading.index], unit.leading?.narrowing,
+    unit.persistent && indicatorKeys[unit.persistent.index], unit.persistent?.prevalence.gap2014, unit.persistent?.prevalence.gap2024,
+    unit.widening && indicatorKeys[unit.widening.index], unit.widening?.prevalence.change, unit.missing.join('|'), provinceSources.rates,
+  ]),
+];
+const gapContributionsCsv = [
+  ['hcp_code','area','area_ar','indicator','mpi_gap_2014','mpi_gap_2024','contribution_to_signed_gap_reduction_mpi_points',
+    'prevalence_gap_2014_pp','prevalence_gap_2024_pp','prevalence_gap_change_pp','prevalence_trend','missing_residence_observations',
+    'urban_2014_source_row','rural_2014_source_row','urban_2024_source_row','rural_2024_source_row','source_url'],
+  ...gapDrivers.flatMap(unit => unit.changes.map(item => [
+    unit.code, unit.name, unit.ar, indicatorKeys[item.index], item.gap2014, item.gap2024, item.narrowing, item.prevalence.gap2014,
+    item.prevalence.gap2024, item.prevalence.change, item.prevalence.trend, unit.missing.join('|'), ...unit.rows, provinceSources.rates,
+  ])),
+];
+await writeFile(new URL('province-gap-summary.csv', csvFolder), '\uFEFF' + gapSummaryCsv.map(csvRow).join('\r\n') + '\r\n');
+await writeFile(new URL('province-gap-contributions.csv', csvFolder), '\uFEFF' + gapContributionsCsv.map(csvRow).join('\r\n') + '\r\n');

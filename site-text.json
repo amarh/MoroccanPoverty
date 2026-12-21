@@ -1,5 +1,17 @@
 {
   "fr": {
+    "gapDrivers": {
+      "title": "Privations qui expliquent le resserrement des écarts",
+      "intro": "L’écart national d’IPM entre milieux rural et urbain est passé de 8,21 à 4,07 points. La baisse de l’écart lié aux années de scolarité insuffisantes y contribue pour 1,16 point, suivie de la non-scolarisation des enfants (0,99) et du handicap (0,55). Les deux indicateurs d’éducation représentent ensemble près de 52 % du resserrement.",
+      "local": "Dans 70 territoires, l’IPM rural est resté plus élevé et l’écart a diminué. Le manque d’années de scolarité a le plus contribué à cette baisse dans 47 territoires, la non-scolarisation dans 21 et le handicap dans deux. À Médiouna, l’écart total s’est inversé.",
+      "examples": "En 2024, l’écart de prévalence des privations liées au sol du logement atteignait 69,8 points à Ouezzane, et celui de l’assainissement 69,2 points à Boujdour. L’écart lié au mode de cuisson s’est creusé dans 57 des 71 territoires comparables, avec une hausse de 20,6 points à Essaouira.",
+      "method": "La contribution au resserrement est l’écart de composante de 2014 moins celui de 2024, en points d’IPM. Une valeur négative compense une partie du resserrement. Les écarts de prévalence sont en points de pourcentage. Un écart persistant signifie que la privation était plus fréquente en milieu rural aux deux dates.",
+      "national": "Contribution au resserrement national par indicateur",
+      "contribution": "Contribution au resserrement (points d’IPM)", "ranked": "Principal contributeur au resserrement", "persistent": "Plus fort écart persistant de prévalence",
+      "widening": "Plus fort creusement de prévalence", "summary": "Comparer les 75 territoires", "details": "Examiner les dix indicateurs par territoire",
+      "mpi2014": "Écart d’IPM 2014", "mpi2024": "Écart d’IPM 2024", "prev2014": "Écart de prévalence 2014", "prev2024": "Écart de prévalence 2024", "reversal": "Écart total inversé",
+      "summaryCsv":"Télécharger la synthèse provinciale (CSV)", "detailsCsv":"Télécharger les contributions par indicateur (CSV)"
+    },
     "residenceGaps": {
       "title": "Écarts de privation entre milieux rural et urbain par province",
       "intro": "L’écart est la composante rurale moins la composante urbaine, en points d’IPM sur 100. Les cartes de gauche montrent où l’écart s’est resserré, creusé ou inversé. Celles de droite montrent l’écart qui subsiste en 2024.",
@@ -224,6 +236,18 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "gapDrivers": {
+      "title": "أوجه الحرمان التي ساهمت في تقلص الفجوات",
+      "intro": "انخفضت الفجوة الوطنية بين القرى والمدن في مؤشر الفقر من 8.21 إلى 4.07 نقاط. وساهم تقلص فجوة نقص سنوات الدراسة بـ1.16 نقطة، يليه عدم تمدرس الأطفال (0.99) والإعاقة (0.55). ويمثل مؤشرا التعليم معاً نحو 52% من تقلص الفجوة.",
+      "local": "ظل المؤشر القروي أعلى وتقلصت الفجوة في 70 إقليماً وعمالة. وكان نقص سنوات الدراسة أكبر مساهم في التقلص في 47 منها، وعدم تمدرس الأطفال في 21، والإعاقة في اثنين. وانعكس اتجاه الفجوة الإجمالية في مديونة.",
+      "examples": "بلغت فجوة انتشار الحرمان المرتبط بنوعية أرضية السكن 69.8 نقطة مئوية في وزان، وبلغت فجوة الصرف الصحي 69.2 نقطة في بوجدور سنة 2024. واتسعت فجوة الحرمان المرتبط بطريقة الطهي في 57 من أصل 71 إقليماً وعمالة قابلة للمقارنة، بزيادة 20.6 نقطة في الصويرة.",
+      "method": "المساهمة في التقلص هي فجوة مكوّن المؤشر في 2014 مطروحاً منها فجوة 2024، بنقاط المؤشر. وتشير القيمة السالبة إلى تعويض جزء من التقلص. وتقاس فجوات الانتشار بالنقاط المئوية. وتعد الفجوة مستمرة إذا كان الحرمان أكثر انتشاراً في القرى في السنتين.",
+      "national": "المساهمة في تقلص الفجوة الوطنية حسب المؤشر",
+      "contribution": "المساهمة في التقلص بنقاط المؤشر", "ranked": "أكبر مساهم في التقلص", "persistent": "أكبر فجوة مستمرة في الانتشار",
+      "widening": "أكبر اتساع في فجوة الانتشار", "summary": "مقارنة الأقاليم والعمالات الـ75", "details": "عرض المؤشرات العشرة حسب الإقليم والعمالة",
+      "mpi2014": "فجوة المؤشر 2014", "mpi2024": "فجوة المؤشر 2024", "prev2014": "فجوة الانتشار 2014", "prev2024": "فجوة الانتشار 2024", "reversal": "انعكاس الفجوة الإجمالية",
+      "summaryCsv":"تنزيل الملخص الإقليمي (CSV)", "detailsCsv":"تنزيل المساهمات حسب المؤشر (CSV)"
+    },
     "residenceGaps": {
       "title": "فجوات الحرمان بين الوسطين القروي والحضري حسب الإقليم",
       "intro": "الفجوة هي المكوّن القروي مطروحاً منه المكوّن الحضري، بنقاط مؤشر الفقر من 100. وتبين خرائط التغير أين تقلصت الفجوة وأين اتسعت أو انعكس اتجاهها. وتوضح خرائط 2024 الفجوة المتبقية.",
@@ -448,6 +472,18 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "gapDrivers": {
+      "title": "Which deprivations narrowed the urban–rural gap",
+      "intro": "The national rural–urban MPI gap fell from 8.21 to 4.07 points. Insufficient years of schooling accounted for 1.16 points of that narrowing, followed by child non-attendance (0.99) and disability (0.55). Together the two education indicators accounted for about 52% of the narrowing.",
+      "local": "Rural MPI remained higher and the gap narrowed in 70 provinces and prefectures. Insufficient years of schooling was the largest contributor in 47 of them, child non-attendance in 21, and disability in two. Médiouna’s total gap reversed.",
+      "examples": "In 2024 the housing-floor deprivation gap was 69.8 percentage points in Ouezzane and the sanitation gap was 69.2 in Boujdour. Cooking deprivation gaps widened in 57 of 71 comparable areas, including an increase of 20.6 points in Essaouira.",
+      "method": "An indicator’s contribution to narrowing is its 2014 component gap minus its 2024 component gap, in MPI points. A negative contribution offsets narrowing. Prevalence gaps are in percentage points. A persistent gap means deprivation was higher in rural areas in both years.",
+      "national": "National contribution to narrowing, by indicator",
+      "contribution": "Contribution to narrowing (MPI points)", "ranked": "Largest contributor to narrowing", "persistent": "Largest persistent prevalence gap",
+      "widening": "Largest widening in prevalence", "summary": "Compare all 75 areas", "details": "Explore all ten indicators by area",
+      "mpi2014": "2014 MPI gap", "mpi2024": "2024 MPI gap", "prev2014": "2014 prevalence gap", "prev2024": "2024 prevalence gap", "reversal": "Total gap reversed",
+      "summaryCsv":"Download provincial summary (CSV)", "detailsCsv":"Download indicator contributions (CSV)"
+    },
     "residenceGaps": {
       "title": "Urban–rural deprivation gaps by province",
       "intro": "The gap is the rural component minus the urban component, in MPI points on a 0–100 scale. The change maps show where the gap narrowed, widened or reversed. The 2024 maps show how much of the gap remained.",

@@ -39,6 +39,7 @@ export async function loadProvinceResidence(provinces) {
     const urban2014 = row.urban[2014], rural2014 = row.rural[2014];
     const urban2024 = row.urban[2024], rural2024 = row.rural[2024];
     const mpi = (point, index) => point ? point.mpi * point.dimensionShares[index] : null;
+    const indicatorMpi = (point, index) => point ? point.mpi * point.indicatorShares[index] : null;
     const prevalence = (point, index) => point?.prevalence[index] ?? null;
     const missing = Object.entries({ urban2014, rural2014, urban2024, rural2024 })
       .filter(([, value]) => !value).map(([key]) => key);
@@ -50,6 +51,40 @@ export async function loadProvinceResidence(provinces) {
         compareResidence(mpi(urban2014, i), mpi(rural2014, i), mpi(urban2024, i), mpi(rural2024, i))),
       indicators: indicatorKeys.map((_, i) =>
         compareResidence(prevalence(urban2014, i), prevalence(rural2014, i), prevalence(urban2024, i), prevalence(rural2024, i))),
+      indicatorMpi: indicatorKeys.map((_, i) =>
+        compareResidence(indicatorMpi(urban2014, i), indicatorMpi(rural2014, i), indicatorMpi(urban2024, i), indicatorMpi(rural2024, i))),
     };
+  });
+}
+
+function largestPositive(items, value) {
+  const candidate = items.reduce((best, item) => value(item) > value(best) ? item : best, items[0]);
+  return value(candidate) > 0 ? candidate : null;
+}
+
+export function decomposeResidenceGaps(residence) {
+  return residence.map(unit => {
+    const changes = unit.indicatorMpi.map((item, index) => ({
+      ...item,
+      index,
+      narrowing: item.change == null ? null : -item.change,
+      prevalence: unit.indicators[index],
+    }));
+    const include = field => unit.dimensions.every(item => item[field] != null);
+    const gap2014 = include('gap2014') ? unit.dimensions.reduce((sum, item) => sum + item.gap2014, 0) : null;
+    const gap2024 = include('gap2024') ? unit.dimensions.reduce((sum, item) => sum + item.gap2024, 0) : null;
+    const narrowing = gap2014 == null || gap2024 == null ? null : gap2014 - gap2024;
+    if (narrowing != null) {
+      assert.ok(Math.abs(changes.reduce((sum, item) => sum + item.narrowing, 0) - narrowing) < 1e-5, unit.code);
+    }
+    const leading = gap2014 >= gapTolerance && gap2024 >= 0 && narrowing >= gapTolerance ?
+      largestPositive(changes, item => item.narrowing ?? 0) : null;
+    const persistent = largestPositive(changes, ({ prevalence }) => {
+      const { gap2014, gap2024 } = prevalence;
+      return gap2014 >= gapTolerance && gap2024 >= gapTolerance ? gap2024 : 0;
+    });
+    const widening = largestPositive(changes, ({ prevalence }) =>
+      prevalence.trend === 'widened' && prevalence.gap2024 >= gapTolerance ? prevalence.change : 0);
+    return { ...unit, gap2014, gap2024, narrowing, changes, leading, persistent, widening };
   });
 }

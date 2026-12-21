@@ -7,7 +7,7 @@ import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, ev
   earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
 import { loadProvinceMaps, nationalProvinceRates, provinceSources, renderProvinceAtlas, workbookAtlas } from './province-maps.mjs';
 import { indicatorDimensions, loadProvinceDeprivations } from './province-deprivations.mjs';
-import { gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
+import { decomposeResidenceGaps, gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -162,9 +162,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['MPI indicators', 2014, 2024, 'Contribution and prevalence for ten deprivations', 'National and 75 areas', 760],
   ['Residence dimension gaps', 2014, 2024, 'Urban and rural gaps by MPI dimension', 'National and 75 areas', 228],
   ['Residence indicator gaps', 2014, 2024, 'Urban and rural gaps in deprivation prevalence', 'National and 75 areas', 760],
+  ['Gap drivers', 2014, 2024, 'Leading indicators and persistent or widening gaps', 'National and 75 areas', 76],
+  ['Gap driver details', 2014, 2024, 'Indicator contributions to rural–urban MPI gap changes', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A36').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A38').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -779,6 +781,82 @@ residenceDimensions.images.add({
   anchor: { from: { row: 10, col: 0 }, extent: { widthPx: 1170, heightPx: 895 } },
 });
 
+const drivers = decomposeResidenceGaps(residence);
+const driverDetails = sheet('Gap driver details', 'Indicator contributions to the change in the rural–urban MPI gap', [
+  'MPI components are shown on the 0–100 scale. Contribution = 2014 gap minus 2024 gap. Positive values reduce the signed rural excess.',
+  'The prevalence columns measure population deprivation rates in percentage points. Those gaps answer a different question from MPI contributions.',
+  'Gray coverage flags identify absent HCP residence observations. Gaps and contributions remain blank if the necessary values are unavailable.',
+], [13, 39, 37, 15, 15, 15, 15, 15, 15, 17, 17, 17, 16, 22, 33, 13, 13, 13, 13]);
+sourceLink(driverDetails, 6, 'A', 'HCP urban and rural results', provinceSources.rates);
+const detailStart = 8;
+const detailLast = detailStart + drivers.length * deprivationCopy.indicators.length - 1;
+table(driverDetails, ['HCP code','Area','Indicator','Urban MPI 2014','Rural MPI 2014','MPI gap 2014','Urban MPI 2024','Rural MPI 2024',
+  'MPI gap 2024','Contribution (MPI points)','Prev. gap 2014 (pp)','Prev. gap 2024 (pp)','Prev. gap change (pp)','Prevalence trend',
+  'Missing observations','Urban 2014 row','Rural 2014 row','Urban 2024 row','Rural 2024 row'],
+drivers.flatMap(unit => unit.changes.map((item, i) => [
+  unit.code, unit.name, deprivationCopy.indicators[i], item.urban2014, item.rural2014, null, item.urban2024,
+  item.rural2024, null, null, null, null, null, trendLabels[item.prevalence.trend], fmtMissing(unit) || null,
+  ...unit.rows.map(value => value ?? null),
+])));
+driverDetails.getRange('A7:S7').format.rowHeight = 34;
+driverDetails.getRange('D8:M' + detailLast).setNumberFormat('0.000;-0.000;0.000');
+driverDetails.getRange('F8:F' + detailLast).formulas = Array.from({ length: detailLast - detailStart + 1 }, (_, index) => {
+  const row = detailStart + index;
+  return ['=IF(COUNT(D' + row + ':E' + row + ')=2,E' + row + '-D' + row + ',"")'];
+});
+driverDetails.getRange('I8:M' + detailLast).formulas = Array.from({ length: detailLast - detailStart + 1 }, (_, index) => {
+  const row = detailStart + index;
+  const indicatorGap = col => "'Residence indicator gaps'!" + col + row;
+  return [
+    '=IF(COUNT(G' + row + ':H' + row + ')=2,H' + row + '-G' + row + ',"")',
+    '=IF(COUNT(F' + row + ',I' + row + ')=2,F' + row + '-I' + row + ',"")',
+    ...['F','I','J'].map(col => '=IF(ISNUMBER(' + indicatorGap(col) + '),' + indicatorGap(col) + ',"")'),
+  ];
+});
+for (const [i, unit] of drivers.entries()) {
+  if (!unit.missing.length) continue;
+  const row = detailStart + i * deprivationCopy.indicators.length;
+  driverDetails.getRange('O' + row + ':O' + (row + deprivationCopy.indicators.length - 1)).format.fill = '#F1E9D7';
+}
+
+const driverSummary = sheet('Gap drivers', 'Which deprivations narrowed the rural–urban MPI gap', [
+  'The national gap fell from 8.21 to 4.07 MPI points. Insufficient years of schooling and child non-attendance accounted for about 52% of the narrowing.',
+  'The largest persistent gap is the highest 2024 prevalence gap among indicators with higher rural prevalence in both years.',
+  'The widening column identifies the largest increase in rural excess prevalence. The table marks missing comparisons and the total gap reversal in Médiouna.',
+], [13, 40, 15, 15, 15, 35, 17, 36, 17, 17, 35, 17, 32, 38, 17]);
+sourceLink(driverSummary, 6, 'A', 'HCP residence results', provinceSources.rates);
+sourceLink(driverSummary, 6, 'C', 'Go to provincial summary', "#'Gap drivers'!A28");
+sourceLink(driverSummary, 6, 'F', 'Go to indicator components', "#'Gap driver details'!A7");
+const driverHeader = 28;
+table(driverSummary, ['HCP code','Area','MPI gap 2014','MPI gap 2024','MPI gap reduction','Leading contributor','Contribution (MPI points)',
+  'Largest persistent gap','Prev. gap 2014 (pp)','Prev. gap 2024 (pp)','Largest widening','Prev. increase (pp)','Coverage'],
+drivers.map(unit => [
+  unit.code, unit.name, unit.gap2014, unit.gap2024, unit.narrowing,
+  unit.leading ? deprivationCopy.indicators[unit.leading.index] : null, unit.leading?.narrowing ?? null,
+  unit.persistent ? deprivationCopy.indicators[unit.persistent.index] : null, unit.persistent?.prevalence.gap2014 ?? null,
+  unit.persistent?.prevalence.gap2024 ?? null, unit.widening ? deprivationCopy.indicators[unit.widening.index] : null,
+  unit.widening?.prevalence.change ?? null,
+  fmtMissing(unit) || (unit.gap2024 < 0 && unit.gap2014 > 0 ? 'Total gap reversed' : null),
+]), { headerRow: driverHeader, frozenRows: 6 });
+driverSummary.getRange('A28:M28').format.rowHeight = 34;
+for (const cols of [['C','E'],['G','G'],['I','J'],['L','L']]) {
+  driverSummary.getRange(cols[0] + (driverHeader + 1) + ':' + cols[1] + (driverHeader + drivers.length))
+    .setNumberFormat('0.00;-0.00;0.00');
+}
+const nationalDriverOrder = [...drivers[0].changes].sort((a,b) => a.narrowing - b.narrowing);
+driverSummary.getRange('N7:O17').values = [
+  ['Indicator','Contribution to narrowing'],
+  ...nationalDriverOrder.map(item => [deprivationCopy.indicators[item.index], null]),
+];
+driverSummary.getRange('O8:O17').formulas = nationalDriverOrder.map(item =>
+  ["='Gap driver details'!J" + (detailStart + item.index)]);
+const driverChart = plot(driverSummary, 'bar', 'National contributions to narrowing the rural–urban gap (MPI points)', 'A7', 'M27');
+driverChart.barOptions = { direction: 'bar', grouping: 'clustered', gapWidth: 72, overlap: 0 };
+driverChart.yAxis = { min: 0, max: 1.3, majorUnit: 0.2, numberFormatCode: '0.0', numberFormatSourceLinked: false };
+driverChart.hasLegend = false;
+workbook.recalculate();
+series(driverSummary, driverChart, 'Contribution to narrowing', 'N', 'O', 8, 17, 0, false);
+
 workbook.recalculate();
 const folder = new URL('docs/assets/', import.meta.url);
 await mkdir(folder, { recursive: true });
@@ -811,7 +889,17 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 22);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 23);
+const savedDrivers = saved.worksheets.getItem('Gap driver details');
+const computedDrivers = savedDrivers.getRange('J' + detailStart + ':M' + detailLast).values;
+assert.equal(computedDrivers.length, 760);
+drivers.flatMap(unit => unit.changes).forEach((item, index) => {
+  [item.narrowing, item.prevalence.gap2014, item.prevalence.gap2024, item.prevalence.change].forEach((value, col) => {
+    const actual = computedDrivers[index][col];
+    if (value == null) assert.ok(actual == null || actual === '');
+    else assert.ok(Math.abs(actual - value) < 1e-9);
+  });
+});
 const savedDimensions = saved.worksheets.getItem('MPI dimensions');
 const savedIndicators = saved.worksheets.getItem('MPI indicators');
 for (const { tab, field, header } of residenceTables) {
@@ -903,7 +991,8 @@ assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
     ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],
-    ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41'], ['Residence dimension gaps', 'A1:K60']]) {
+    ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41'], ['Residence dimension gaps', 'A1:K60'],
+    ['Gap drivers', 'A1:M36']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
