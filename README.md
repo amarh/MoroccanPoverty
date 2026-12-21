@@ -4,6 +4,7 @@ A research project on the evolution of poverty in Morocco, following the data, c
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
 - [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
+- [Read the analysis of the long-run poverty comparison](analysis/comparison-1959-2025.md).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).
 - [Inspect the inputs and source references](data/poverty.json) or use the [CSV tables](docs/data/).
 - [Read the methods and open research questions](methodology.md).

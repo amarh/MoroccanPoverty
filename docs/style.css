@@ -32,6 +32,10 @@ figcaption p { margin-block:.55rem; }
 .comparison { margin-block:1rem 2rem; }
 .comparison .plot { min-width:620px; }
 .comparison figcaption { max-width:94ch; }
+.comparison-analysis { margin-block:1.5rem 2rem; max-width:88ch; }
+.archives .comparison-analysis > h3:first-child { font-size:1.45rem; color:var(--green); }
+.comparison-analysis h4 { margin-block:1.4rem .25rem; font-size:1.06rem; }
+.comparison-analysis p { margin-block:.45rem .9rem; }
 .comparison-key { color:#59646b; }
 .key-gap { height:.75rem; background:#f1e9d7; border:1px solid #ccbd9c; vertical-align:middle; }
 .wide .plot { max-width:850px; min-width:510px; margin-inline:auto; }

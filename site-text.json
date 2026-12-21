@@ -20,6 +20,40 @@
         "La cartographie multidimensionnelle du recensement de 2024 et les estimations internationales de la Banque mondiale pour 2025 utilisent leurs propres définitions. Le dernier taux d’enquête vérifié au seuil national date de 2022."
       ]
     },
+    "comparisonAnalysis": {
+      "title": "Analyse de l’évolution et de l’écart rural–urbain",
+      "lead": "Le graphique montre une baisse de long terme, une remontée à la fin des années 1990, puis un nouveau retournement après 2019. Le taux rural dépasse le taux urbain aux dix-neuf dates représentées.",
+      "gapTable": "Voir les taux d’enquête et les écarts rural–urbain",
+      "gapColumn": "Rural moins urbain (points)",
+      "repoLink": "Analyse détaillée dans le dépôt (en anglais)",
+      "sections": [
+        {
+          "title": "1959–1985 · Des repères espacés",
+          "body": "Le taux national publié passe de 55,7 % en 1959–1960 à 42,7 % en 1970–1971, puis à 21,0 % en 1984–1985. L’écart rural–urbain passe de 16,2 à 6,4 points entre les deux premières dates, avec un élargissement du champ des ménages marocains musulmans à tous les ménages résidents et l’ajout des loyers imputés en milieu rural. Le changement de source en 1984–1985 et l’absence de mesures intermédiaires limitent la comparaison.",
+          "sources": [["historicalDepf", "Tableau historique de la DEPF"], ["surveyScope", "Champ des enquêtes"]]
+        },
+        {
+          "title": "Années 1990 · Rebond plus marqué en milieu rural",
+          "body": "Dans la série rétrospective de la DEPF, le taux national remonte de 13,1 % en 1990–1991 à 16,3 % en 1998–1999. L’augmentation est de 6,2 points en milieu rural et de 1,9 point en milieu urbain. Le profil historique publie 19,0 % en 1998–1999 et signale que le taux national de 1990–1991 pourrait être sous-estimé. Le rebond apparaît dans les deux publications, avec des amplitudes différentes. La carte de 1994 mobilise l’enquête ultérieure de 1998–1999.",
+          "sources": [["depfRetrospective", "Série rétrospective de la DEPF"], ["profileUpper", "Profil historique"]]
+        },
+        {
+          "title": "2001–2019 · Baisse et resserrement de l’écart",
+          "body": "Le taux national passe de 15,3 % à 1,7 %. La baisse atteint 21,2 points en milieu rural et 7,1 points en milieu urbain. L’écart se réduit de 17,5 points en 2001 à 9,6 en 2007, 7,9 en 2014 et 3,4 en 2019. Le rapport rural sur urbain augmente toutefois d’environ 3,3 à 7,8, car le taux urbain se rapproche de zéro. Le HCP associe l’essentiel du recul à l’amélioration du niveau de vie réel.",
+          "sources": [["monetary", "Taux du HCP"], ["hcpDecomposition", "Décomposition du HCP"]]
+        },
+        {
+          "title": "2019–2022 · Remontée dans les deux milieux",
+          "body": "Le taux national remonte de 1,7 % à 3,9 %. La hausse de 3,0 points en milieu rural et de 1,7 point en milieu urbain porte l’écart à 4,7 points. Par rapport à 2014, le taux rural demeure inférieur de 2,6 points, tandis que le taux urbain est supérieur de 0,6 point. Le HCP relève le rôle conjoint de la pandémie, de l’inflation et de la sécheresse. Le graphique ne permet pas d’isoler leurs effets.",
+          "sources": [["living", "Enquête du HCP"], ["hcpDecomposition", "Analyse du HCP"]]
+        },
+        {
+          "title": "Limites des comparaisons",
+          "body": "Les principales lacunes sont 1961–1969, 1972–1983 et 2023–2025. Les croix combinent des cartes et des estimations de méthodes différentes. Les bases de sondage changent dans les années 1990 et les sources de la série changent en 1984–1985 et en 2001. L’enquête sur les revenus de 2019 et celle sur le niveau de vie de 2022 utilisent des instruments distincts. Le recensement de 2024 et les estimations internationales de 2025 ne renseignent pas le taux manquant au seuil national.",
+          "sources": [["incomeSurvey", "Enquête sur les revenus de 2019"], ["latestHcp", "Derniers chiffres du HCP"]]
+        }
+      ]
+    },
     "repo": "Consulter le dépôt GitHub",
     "charts": "Graphiques sur la pauvreté",
     "coverage": ["National", "Urbain", "Rural"],
@@ -122,6 +156,40 @@
         "تستخدم خريطة الفقر متعدد الأبعاد المستندة إلى إحصاء 2024 وتقديرات البنك الدولي لسنة 2025 تعريفات خاصة بكل منهما. ويعود أحدث معدل متحقق منه وفق العتبة الوطنية في الرسم إلى سنة 2022."
       ]
     },
+    "comparisonAnalysis": {
+      "title": "تحليل الاتجاهات والفجوة بين الوسطين القروي والحضري",
+      "lead": "يُظهر الرسم تراجعاً على المدى الطويل، وارتفاعاً في أواخر التسعينيات، ثم انعكاساً جديداً بعد 2019. ويتجاوز معدل الفقر القروي نظيره الحضري في الفترات التسع عشرة الممثلة.",
+      "gapTable": "عرض معدلات البحوث والفجوة بين الوسطين القروي والحضري",
+      "gapColumn": "القروي ناقص الحضري (نقاط مئوية)",
+      "repoLink": "التحليل المفصل في المستودع (بالإنجليزية)",
+      "sections": [
+        {
+          "title": "1959–1985 · نقاط مرجعية متباعدة",
+          "body": "تراجع المعدل الوطني المنشور من 55.7٪ في 1959–1960 إلى 42.7٪ في 1970–1971، ثم بلغ 21.0٪ في 1984–1985. وانخفض الفارق بين الوسطين من 16.2 إلى 6.4 نقاط بين أول فترتين، بينما انتقل نطاق البحث من الأسر المغربية المسلمة إلى جميع الأسر المقيمة، وأُدرجت القيمة الإيجارية المقدّرة للمساكن في الوسط القروي. ويحد تغير مصدر السلسلة في 1984–1985 وغياب القياسات الوسيطة من المقارنة.",
+          "sources": [["historicalDepf", "الجدول التاريخي لوزارة المالية"], ["surveyScope", "تغطية البحوث"]]
+        },
+        {
+          "title": "التسعينيات · ارتفاع أشد في الوسط القروي",
+          "body": "ارتفع المعدل الوطني في السلسلة الاستعادية لوزارة المالية من 13.1٪ في 1990–1991 إلى 16.3٪ في 1998–1999. وبلغت الزيادة 6.2 نقاط مئوية في الوسط القروي و1.9 نقطة في الوسط الحضري. ويورد التقرير التاريخي 19.0٪ في 1998–1999، ويشير إلى احتمال أن يكون المعدل الوطني للفترة 1990–1991 أقل من مستواه الفعلي. ويظهر الارتفاع في المصدرين بمقادير مختلفة. وتستند خريطة 1994 إلى البحث اللاحق لسنتي 1998–1999.",
+          "sources": [["depfRetrospective", "السلسلة الاستعادية لوزارة المالية"], ["profileUpper", "التقرير التاريخي للفقر"]]
+        },
+        {
+          "title": "2001–2019 · تراجع الفقر وتقلص الفجوة",
+          "body": "انخفض المعدل الوطني من 15.3٪ إلى 1.7٪. وبلغ الانخفاض 21.2 نقطة مئوية في الوسط القروي و7.1 نقاط في الوسط الحضري. وتقلص الفارق من 17.5 نقطة في 2001 إلى 9.6 في 2007 و7.9 في 2014 و3.4 في 2019. وارتفعت نسبة المعدل القروي إلى الحضري من نحو 3.3 إلى 7.8 بسبب اقتراب المعدل الحضري من الصفر. وتربط المندوبية السامية للتخطيط معظم التراجع بتحسن مستوى المعيشة الحقيقي.",
+          "sources": [["monetary", "معدلات المندوبية السامية للتخطيط"], ["hcpDecomposition", "تحليل المندوبية لعوامل التغير"]]
+        },
+        {
+          "title": "2019–2022 · ارتفاع الفقر في الوسطين",
+          "body": "ارتفع المعدل الوطني من 1.7٪ إلى 3.9٪. وبلغت الزيادة 3.0 نقاط مئوية في الوسط القروي و1.7 نقطة في الوسط الحضري، فاتسعت الفجوة إلى 4.7 نقاط. وبالمقارنة مع 2014، بقي المعدل القروي أقل بـ2.6 نقطة، بينما تجاوز المعدل الحضري مستواه السابق بـ0.6 نقطة. وتشير المندوبية إلى تزامن الجائحة والتضخم والجفاف. ولا يمكن عزل أثر كل منها من الرسم.",
+          "sources": [["living", "بحث المندوبية حول مستوى المعيشة"], ["hcpDecomposition", "تحليل المندوبية للتغير"]]
+        },
+        {
+          "title": "حدود المقارنة",
+          "body": "تتركز الفجوات الرئيسية في 1961–1969 و1972–1983 و2023–2025. وتشير علامات الضرب إلى خرائط وتقديرات مبنية على مناهج مختلفة. وتغيرت أطر المعاينة خلال التسعينيات، وتغير مصدر السلسلة في 1984–1985 وفي 2001. ويختلف بحث مصادر الدخل لسنة 2019 عن بحث مستوى المعيشة لسنة 2022. ويستخدم إحصاء 2024 وتقديرات 2025 الدولية تعريفات مختلفة عن الفقر النقدي عند العتبة الوطنية.",
+          "sources": [["incomeSurvey", "بحث مصادر الدخل لسنة 2019"], ["latestHcp", "أحدث أرقام المندوبية"]]
+        }
+      ]
+    },
     "repo": "تصفح مستودع غيت هاب",
     "charts": "الرسوم البيانية حول الفقر",
     "coverage": ["وطني", "حضري", "قروي"],
@@ -222,6 +290,40 @@
         "Filled symbols show survey-based rates. Crosses show poverty-map and other supplemental estimates. Shading marks 1961–69, 1972–83 and 2023–25. Other years without a point are also left blank.",
         "Coverage changed in 1970–71, when the survey expanded from Moroccan Muslim households to all resident households. Source series change in 1984–85 and 2001. The 1998–99 point uses DEPF’s 16.3% national rate. The 2019 ENSR and 2022 ENNVM use different survey instruments.",
         "The 2024 census deprivation measure and the World Bank’s modeled 2025 rates use separate definitions. The latest verified survey rate at Morocco’s national poverty line is for 2022."
+      ]
+    },
+    "comparisonAnalysis": {
+      "title": "Trends and the rural–urban gap",
+      "lead": "The graph shows a long decline in monetary poverty, interrupted by a late-1990s rebound and a second reversal after 2019. Rural poverty exceeds urban poverty in all 19 plotted periods.",
+      "gapTable": "Show survey rates and rural–urban gaps",
+      "gapColumn": "Rural minus urban (percentage points)",
+      "repoLink": "Read the detailed analysis in the repository",
+      "sections": [
+        {
+          "title": "1959–1985 · Widely spaced benchmarks",
+          "body": "The published national rate was 55.7% in 1959–60, 42.7% in 1970–71 and 21.0% in 1984–85. The reported rural–urban gap fell from 16.2 to 6.4 points between the first two rounds. Over that interval, the survey expanded from Moroccan Muslim households to all resident households and added imputed rural rent. The 1984–85 source change and missing intervening years limit further comparison.",
+          "sources": [["historicalDepf", "DEPF historical table"], ["surveyScope", "Survey coverage"]]
+        },
+        {
+          "title": "The 1990s · A larger rural rebound",
+          "body": "In the DEPF retrospective series, national poverty rose from 13.1% in 1990–91 to 16.3% in 1998–99. The rural rate rose 6.2 points and the urban rate rose 1.9. The historical profile gives 19.0% in 1998–99 and flags possible understatement of the 1990–91 national rate. Both published accounts show a rebound of different magnitudes. The 1994 map draws on the later 1998–99 survey.",
+          "sources": [["depfRetrospective", "DEPF retrospective table"], ["profileUpper", "Historical poverty profile"]]
+        },
+        {
+          "title": "2001–2019 · Falling rates and a narrower gap",
+          "body": "The national rate fell from 15.3% to 1.7%. Rural poverty fell by 21.2 points and urban poverty by 7.1 points. The gap narrowed from 17.5 points in 2001 to 9.6 in 2007, 7.9 in 2014 and 3.4 in 2019. Meanwhile, the rural rate rose from about 3.3 to 7.8 times the urban rate because the urban rate approached zero. HCP associates most of the decline with growth in real living standards.",
+          "sources": [["monetary", "HCP survey rates"], ["hcpDecomposition", "HCP decomposition"]]
+        },
+        {
+          "title": "2019–2022 · Poverty rose in both settings",
+          "body": "The national rate rose from 1.7% to 3.9%. The rural increase of 3.0 points and the urban increase of 1.7 points widened the gap to 4.7 points. Compared with 2014, rural poverty in 2022 was 2.6 points lower and urban poverty was 0.6 point higher. HCP discusses COVID-19, inflation and drought as overlapping shocks. The graph cannot isolate their effects.",
+          "sources": [["living", "HCP living standards survey"], ["hcpDecomposition", "HCP analysis of the reversal"]]
+        },
+        {
+          "title": "Limits of the comparison",
+          "body": "The main gaps are 1961–69, 1972–83 and 2023–25. Crosses mark maps and estimates made with different methods. Survey frames change in the 1990s, source series change in 1984–85 and 2001, and the 2019 income-source and 2022 living standards surveys use different instruments. The 2024 census and the 2025 international estimates measure poverty differently from the national monetary line.",
+          "sources": [["incomeSurvey", "2019 survey documentation"], ["latestHcp", "Latest HCP figures"]]
+        }
       ]
     },
     "repo": "View the GitHub repository",

@@ -34,7 +34,8 @@
     "legacyCensusMpi": ["HCP, Cartographie de la pauvreté multidimensionnelle 2004–2014, 2017 release", "https://www.hcp.ma/region-eddakhla/attachment/981780/#page=4"],
     "wbNowcast": ["World Bank, Morocco Macro Poverty Outlook, October 2026, data sheet and note 3", "https://thedocs.worldbank.org/en/doc/7210a1bcbdc24a6d73c62228ee1e3e70-0500042021/related/data-mar.pdf#page=2"],
     "incomeSurvey": ["HCP, National Survey of Income Sources, coverage and field dates", "https://www.hcp.ma/Evolution-du-niveau-de-vie-des-menages-et-impact-de-la-pandemie-COVID-19-sur-les-inegalites-sociales_a2676.html"],
-    "latestHcp": ["HCP, Revenu et conditions de vie, latest published national-line rate", "https://www.hcp.ma/Revenu-conditions-de-vie_r443.html"]
+    "latestHcp": ["HCP, Revenu et conditions de vie, latest published national-line rate", "https://www.hcp.ma/Revenu-conditions-de-vie_r443.html"],
+    "hcpDecomposition": ["HCP, Évolution de la pauvreté au Maroc, growth and distribution decomposition", "https://www.hcp.ma/file/245262/#page=12"]
   },
   "historicalDepf": [
     [1959.5, 55.7, 43.8, 60.0, "1959–60", "muslimHouseholds"],

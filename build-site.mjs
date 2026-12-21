@@ -105,9 +105,26 @@ function comparisonFigure(text, lang, base) {
     '</ul><div class="plot-scroll"><svg class="plot" role="img" aria-label="' + esc(copy.title) +
     '" viewBox="0 0 904 370" font-size="15">' + gaps + grid + years + boundaries + marks +
     '</svg></div><figcaption>' + copy.notes.map(note => '<p>' + esc(note) + '</p>').join('') +
-    '<p><a href="' + base + 'data/comparison.csv">' + esc(copy.download) + '</a> · <a href="https://github.com/amarh/MoroccanPoverty/blob/main/methodology.md#long-run-comparison-by-residence-19592025">' +
+    '<p><a href="#comparison-analysis">' + esc(text.comparisonAnalysis.title) + '</a> · <a href="' + base + 'data/comparison.csv">' +
+    esc(copy.download) + '</a> · <a href="https://github.com/amarh/MoroccanPoverty/blob/main/methodology.md#long-run-comparison-by-residence-19592025">' +
     esc(copy.methods) + '</a></p></figcaption><details><summary>' + esc(text.showData) + '</summary>' +
     table([text.sourcePeriod, ...text.coverage, text.coverageFlag], rows, lang) + '</details></figure>';
+}
+
+function comparisonAnalysis(text, lang) {
+  const analysis = text.comparisonAnalysis;
+  const gapFormat = new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang, { minimumFractionDigits:1, maximumFractionDigits:1 });
+  const rows = comparison.filter(point => point.kind === 'survey').map(({ period, rates }) =>
+    [period, ...rates, gapFormat.format(rates[2] - rates[1])]);
+  const sections = analysis.sections.map(({ title, body, sources }) =>
+    '<h4>' + esc(title) + '</h4><p>' + esc(body) +
+    sources.map(([id,label]) => ' <a href="' + esc(data.sources[id][1]) + '">' + esc(label) + '</a>').join('') + '</p>').join('');
+  return '<section class="comparison-analysis" aria-labelledby="comparison-analysis"><h3 id="comparison-analysis">' +
+    esc(analysis.title) + '</h3><p>' + esc(analysis.lead) + '</p>' + sections +
+    '<details><summary>' + esc(analysis.gapTable) + '</summary>' +
+    table([text.sourcePeriod, ...text.coverage, analysis.gapColumn], rows, lang) + '</details><p>' +
+    '<a href="https://github.com/amarh/MoroccanPoverty/blob/main/analysis/comparison-1959-2025.md">' +
+    esc(analysis.repoLink) + '</a></p></section>';
 }
 
 function figure(key, text, lang) {
@@ -190,7 +207,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
     '<section class="archives" id="comparison"><h2>' + esc(text.comparison.title) + '</h2>' +
-      comparisonFigure(text,lang,base) + '</section>',
+      comparisonFigure(text,lang,base) + comparisonAnalysis(text,lang) + '</section>',
     '<section class="archives" id="archives"><h2>' + esc(text.archiveTitle) + '</h2><p>' + esc(text.archiveScope) +
       ' <a href="' + esc(data.sources.surveyScope[1]) + '">' + esc(text.archiveScopeLink) + '</a></p><div class="figures">' +
       archiveKeys.map(key => figure(key,text,lang)).join('') + archiveContext(text,lang) + '</div></section>',
