@@ -7,7 +7,9 @@ const colors = ['#087467', '#275993', '#AA4C2E'];
 const symbols = ['●', '◆', '▲'];
 const archiveKeys = ['historicalDepf', 'historicalRelative', 'historicalBank'];
 const surveyKeys = ['profileUpper', 'profileLower', 'depfRetrospective'];
-const laterKeys = ['monetary', 'pip', 'census', 'regions'];
+const modernKeys = ['monetary', 'supplementalMonetary', 'ondhPanel', 'monetaryVulnerability',
+  'extremePoverty', 'surveyMpi', 'legacyCensusMpi', 'census', 'wbNowcast', 'pip', 'regions'];
+const modernRateKeys = new Set(modernKeys.filter(key => !['census', 'pip', 'regions'].includes(key)));
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 function dot(x, y, i) {
@@ -17,7 +19,7 @@ function dot(x, y, i) {
 }
 
 function ratePlot(key, label, period, lang, gapLabel) {
-  const [min, max, step, ceiling = 30] = period;
+  const [min, max, step, ceiling = 30, tick = ceiling === 30 ? 5 : 10] = period;
   const left = 43, right = 500, top = 12, bottom = 212;
   const x = year => left + (year - min) / (max - min) * (right - left);
   const y = rate => bottom - rate / ceiling * (bottom - top);
@@ -25,7 +27,11 @@ function ratePlot(key, label, period, lang, gapLabel) {
   let grid = gapLabel ? '<rect x="' + x(1972) + '" y="' + top + '" width="' + (x(1984)-x(1972)) + '" height="' + (bottom-top) +
     '" fill="#f1ede0"/><text x="' + x(1978) + '" y="31" text-anchor="middle" font-size="12" direction="' +
     (lang === 'ar' ? 'rtl' : 'ltr') + '">' + esc(gapLabel) + '</text>' : '';
-  for (let value=0; value<=ceiling; value+=ceiling === 30 ? 5 : 10) {
+  if (key === 'monetary') {
+    grid += '<rect x="' + x(2022.5) + '" y="' + top + '" width="' + (x(2025)-x(2022.5)) +
+      '" height="' + (bottom-top) + '" fill="#f1ede0"/>';
+  }
+  for (let value=0; value<=ceiling; value+=tick) {
     grid += '<path d="M' + left + ' ' + y(value) + 'H' + right + '" stroke="#dce5de"/><text x="35" y="' + (y(value)+4) + '" text-anchor="end">' + format(value) + '%</text>';
   }
   for (let year=min; year<=max; year+=step) {
@@ -68,25 +74,38 @@ function figure(key, text, lang) {
   const pip = key === 'pip';
   const archive = archiveKeys.includes(key);
   const survey = surveyKeys.includes(key);
+  const modernRate = modernRateKeys.has(key);
+  const nowcast = key === 'wbNowcast';
   const bank = key === 'historicalBank';
-  const legend = region ? ['2014', '2024'] : pip ? ['1984–1998','2000–2013'] : text.coverage;
-  const periods = { monetary:[2000,2024,4], pip:[1980,2020,10], census:[2012,2024,2] };
+  const legend = region ? ['2014', '2024'] : pip ? ['1984–1998','2000–2013'] : nowcast ? text.pppLines : text.coverage;
+  const periods = {
+    monetary:[2000,2025,5], supplementalMonetary:[2000,2025,5], ondhPanel:[2011,2019,2,15,3],
+    monetaryVulnerability:[2000,2025,5,35,5], extremePoverty:[2010,2025,5,2,0.5],
+    surveyMpi:[2000,2025,5,80,10], legacyCensusMpi:[2000,2025,5,50,10],
+    wbNowcast:[2021,2026,1,50,10], pip:[1980,2025,10], census:[2010,2025,5],
+  };
   const plot = region ? regionPlot(title,lang) : ratePlot(key,title,archive ? [1955,1990,5,70] : survey ? [1984,2000,4] : periods[key],lang,
     archive && !bank ? text.archiveGap : '');
   const headers = region ? text.regionalHeaders : pip ? [text.year, text.coverage[0], text.spell] :
-    [archive || survey ? text.sourcePeriod : text.year, ...text.coverage, ...(archive || survey ? [text.coverageFlag] : []), ...(bank ? text.thresholds : [])];
+    [archive || survey ? text.sourcePeriod : text.year, ...(nowcast ? text.pppLines : text.coverage),
+      ...(archive || survey || modernRate ? [text.coverageFlag] : []), ...(bank ? text.thresholds : [])];
   const rows = data[key].map(row => {
     if (region) return [row[lang === 'ar' ? 1 : 0], ...row.slice(2)];
     if (pip) return [row[0], row[1], row[4]];
     if (archive) return [row[4], ...row.slice(1,4), text.archiveFlags[row[5]], ...row.slice(6).map(value => '$' + value)];
     if (survey) return [row[4], ...row.slice(1,4), text.surveyFlags[row[5]]];
+    if (modernRate) return [...row.slice(0,4), text.modernFlags[row[4]] ?? row[4]];
     return row.slice(0,4);
   });
-  const heading = archive || survey ? 'h3' : 'h2';
+  const heading = 'h3';
+  const sources = key === 'supplementalMonetary' ?
+    [...new Set(data[key].map(row => row[5]))].map((id,i) => [data.sources[id][1], text.supplementalLinks[i]]) :
+    [[data.sources[key][1], linkLabel]];
   return '<figure' + (region ? ' class="wide"' : '') + '><' + heading + '>' + esc(title) + '</' + heading + '><ul class="legend">' +
     legend.map((label,i) => bank && i === 0 ? '' : '<li><span class="symbol" aria-hidden="true" style="color:' + colors[i] + '">' + (region ? '■' : symbols[i]) +
       '</span> ' + esc(label) + '</li>').join('') + '</ul><div class="plot-scroll">' + plot +
-    '</div><figcaption><p>' + esc(note) + '</p><a href="' + esc(data.sources[key][1]) + '">' + esc(linkLabel) + '</a></figcaption><details><summary>' +
+    '</div><figcaption><p>' + esc(note) + '</p>' + sources.map(([link,label]) => '<a href="' + esc(link) + '">' + esc(label) + '</a>').join(' · ') +
+    '</figcaption><details><summary>' +
     esc(text.showData) + '</summary>' + table(headers, rows,lang) + '</details></figure>';
 }
 
@@ -125,6 +144,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
     '<a href="#archives">' + esc(text.archiveTitle) + '</a>',
     '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
+    '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
     '<section class="archives" id="archives"><h2>' + esc(text.archiveTitle) + '</h2><p>' + esc(text.archiveScope) +
       ' <a href="' + esc(data.sources.surveyScope[1]) + '">' + esc(text.archiveScopeLink) + '</a></p><div class="figures">' +
@@ -133,10 +153,11 @@ for (const [lang, text] of Object.entries(translations)) {
     '<p><a href="' + esc(data.sources.survey1991[1]) + '">' + esc(text.surveyLinks[0]) + '</a> · <a href="' +
       esc(data.sources.survey1999[1]) + '">' + esc(text.surveyLinks[1]) + '</a></p>',
     '<div class="figures">' + surveyKeys.map(key => figure(key,text,lang)).join('') + mapContext(text,lang) + '</div></section>',
-    '<section class="figures" aria-label="' + esc(text.charts) + '">' +
-      laterKeys.map(key => figure(key,text,lang)).join('') + '</section>',
+    '<section class="archives" id="poverty-2000-2025"><h2>' + esc(text.modernTitle) + '</h2><p>' + esc(text.modernScope) +
+      ' <a href="' + esc(data.sources.latestHcp[1]) + '">' + esc(text.latestHcpLabel) + '</a></p><div class="figures">' +
+      modernKeys.map(key => figure(key,text,lang)).join('') + '</div></section>',
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
-    '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...laterKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
+    '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...modernKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
     '</main><footer class="wrap">' + esc(text.footer) + '</footer></body></html>',
   ].join('\n');
@@ -151,15 +172,18 @@ for (const [key, headers] of Object.entries(data.fields)) {
   const row = cells => cells.map(value => '"' + String(value ?? '').replaceAll('"','""') + '"').join(',');
   const archive = archiveKeys.includes(key);
   const hasCoverage = archive || surveyKeys.includes(key) || key === 'map1994';
-  const extra = hasCoverage ? ['coverage_note','coverage_source_url'] : [];
+  const modernRate = modernRateKeys.has(key);
+  const extra = hasCoverage ? ['coverage_note','coverage_source_url'] : modernRate ? ['coverage_note'] : [];
   if (key === 'historicalContext') extra.push('statistic');
   const csv = [row([...headers,...extra,'source_url']), ...data[key].map(values => {
     const context = key === 'historicalContext';
     const scopeSource = data.coverageSources[values[5]] ??
       (key === 'historicalBank' ? 'historicalBank' : values[5] === 'benchmark' ? 'surveyHistory' : 'surveyScope');
-    const detail = hasCoverage ? [data.coverageNotes[values[5]], data.sources[scopeSource][1]] :
+    const detail = hasCoverage ? [data.coverageNotes[values[5]], data.sources[scopeSource][1]] : modernRate ? [data.coverageNotes[values[4]]] :
       context ? [data.contextLabels[values[1]]] : [];
-    return row([...values,...detail,data.sources[context ? values[4] : key][1]]);
+    const sourceId = context ? values[4] : key === 'supplementalMonetary' ? values[5] :
+      values[4] === 'measurementGap' ? 'latestHcp' : key;
+    return row([...values,...detail,data.sources[sourceId][1]]);
   })].join('\r\n');
   await writeFile(new URL(key + '.csv',csvFolder), '\uFEFF' + csv + '\r\n');
 }

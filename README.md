@@ -1,6 +1,6 @@
-# Poverty in Morocco, 1959–2024
+# Poverty in Morocco, 1959–2025
 
-A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The 1984–2000 update adds national, urban and rural poverty rates from three household surveys, a later published series, and the modeled 1994 poverty map. The project also includes earlier archival evidence and later household-survey and census trends.
+A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The 2000–2025 update adds supplemental poverty estimates, household panel data, vulnerability, and multidimensional poverty by residence. The last HCP national-line survey point is 2022. The 2024 census and the World Bank’s modeled 2025 rates have their own definitions.
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).

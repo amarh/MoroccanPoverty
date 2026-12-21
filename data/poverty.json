@@ -21,7 +21,20 @@
     "survey1999": ["World Bank / IHSN catalog, ENNVM 1998–99, sampling and coverage", "https://datacatalog.ihsn.org/catalog/3932"],
     "depfRetrospective": ["Ministry of Finance (DEPF), Tableau de bord social 2019, p. 54", "https://www.finances.gov.ma/Publication/depf/2019/TBS_12_07_2019.pdf#page=54"],
     "map1994": ["Ministry of Finance (DEPF), Tableau de bord social 2009, Niveau de vie", "https://www.finances.gov.ma/Publication/depf/2009/3184_tbnovembre2009.pdf#page=26"],
-    "map1994Method": ["HCP, Expérience nationale en cartographie de la pauvreté", "https://www.hcp.ma/Intervention-de-MM-A-Tetou-et-K-Soudi-Observatoire-des-conditions-de-vie-des-menages-HCP_a314.html"]
+    "map1994Method": ["HCP, Expérience nationale en cartographie de la pauvreté", "https://www.hcp.ma/Intervention-de-MM-A-Tetou-et-K-Soudi-Observatoire-des-conditions-de-vie-des-menages-HCP_a314.html"],
+    "map2004": ["HCP, Carte de la pauvreté 2004, pp. 8 and 12", "https://www.hcp.ma/file/231444/#page=8"],
+    "mdg2009": ["HCP, Rapport national OMD 2009, poverty chart", "https://m.hcp.ma/file/231996/#page=7"],
+    "mdg2012": ["HCP, Rapport national OMD 2012, poverty chart and regional map", "https://m.hcp.ma/file/231987/#page=7"],
+    "sdg2020": ["HCP, Examen national volontaire des ODD 2020, chart 1", "https://www.hcp.ma/file/229720/#page=31"],
+    "covidPanel": ["HCP, COVID-19 and inflation study, pp. 1 and 4", "https://www.hcp.ma/file/234983/#page=4"],
+    "ondhPanel": ["ONDH, Indicateurs de suivi du développement humain 2012–2017, annex tables 1–3", "https://www.ondh.ma/sites/default/files/2020-06/rapport_panel_2012-2017_vf.pdf#page=67"],
+    "monetaryVulnerability": ["HCP, Indicateurs sociaux, table 6.19", "https://www.hcp.ma/file/244142/#page=257"],
+    "extremePoverty": ["HCP, Indicateurs sociaux, table 6.19 ($1.90/day PPP)", "https://www.hcp.ma/file/244142/#page=257"],
+    "surveyMpi": ["HCP, Évolution du niveau de vie de la population, chart 11", "https://www.hcp.ma/file/241059/#page=30"],
+    "legacyCensusMpi": ["HCP, Cartographie de la pauvreté multidimensionnelle 2004–2014, 2017 release", "https://www.hcp.ma/region-eddakhla/attachment/981780/#page=4"],
+    "wbNowcast": ["World Bank, Morocco Macro Poverty Outlook, October 2026, data sheet and note 3", "https://thedocs.worldbank.org/en/doc/7210a1bcbdc24a6d73c62228ee1e3e70-0500042021/related/data-mar.pdf#page=2"],
+    "incomeSurvey": ["HCP, National Survey of Income Sources, coverage and field dates", "https://www.hcp.ma/Evolution-du-niveau-de-vie-des-menages-et-impact-de-la-pandemie-COVID-19-sur-les-inegalites-sociales_a2676.html"],
+    "latestHcp": ["HCP, Revenu et conditions de vie, latest published national-line rate", "https://www.hcp.ma/Revenu-conditions-de-vie_r443.html"]
   },
   "historicalDepf": [
     [1959.5, 55.7, 43.8, 60.0, "1959–60", "muslimHouseholds"],
@@ -77,7 +90,21 @@
     "consumption1985": "ENCDM consumption and expenditure survey, 14,500 households per HCP.",
     "living1991": "ENNVM living standards survey. Weighted estimates use a 1982 census-based frame. 3,323 households interviewed.",
     "living1999": "ENNVM living standards survey. The sample frame uses the 1994 census. Collective households excluded.",
-    "modeled1994": "Modeled from the 1994 population census and the 1998–99 ENNVM. No contemporaneous household poverty survey point."
+    "modeled1994": "Modeled from the 1994 population census and the 1998–99 ENNVM. No contemporaneous household poverty survey point.",
+    "modeledMap": "Modeled from the 2004 population census and 2000–01 ENCDM.",
+    "mdgEstimate": "Published MDG estimate. An independent expenditure survey for this point was not verified.",
+    "imputedMdg": "HCP cross-survey imputation based on 2007 living standards and 2011 employment surveys.",
+    "sdgEstimate": "Intermediate estimate published in the 2020 SDG review. A year-specific method was not specified in the chart.",
+    "imputedSdg": "HCP explicitly identifies the 2018 point as an econometric estimate using survey-to-survey imputation.",
+    "covidEstimate": "HCP estimate using third COVID household panel, fielded October 2021 to February 2022; 2021 reference year.",
+    "measurementGap": "No comparable HCP survey estimate at the national line verified for this reference year.",
+    "ondhWave": "ONDH longitudinal household panel. Separate from HCP survey and imputed series.",
+    "legacyCensus": "Original 2004–2014 HCP census comparison published in 2017. The 2025 publication recalculates the 2014 baseline.",
+    "nowcast": "World Bank modeled national estimate from the 2013 ENCDM distribution. Urban and rural breakdowns unavailable.",
+    "ENCDM": "Consumption and expenditure survey. HCP labels 2000–01 as 2001 and 2013–14 as 2014.",
+    "ENNVM": "Living standards survey. HCP labels the 2006–07 round as 2007.",
+    "ENSR": "Income-source survey of 3,290 households, fielded December 2019 to March 2020; 2019 reference year.",
+    "ENNVM 2022–2023": "Living standards survey of 18,000 households, fielded March 2022 to March 2023; 2022 reference year."
   },
   "contextLabels": {
     "rabatFamilies": "Yacoub el Mansour, Rabat — families in Table I",
@@ -90,7 +117,53 @@
     [2007, 8.9, 4.8, 14.4, "ENNVM"],
     [2014, 4.8, 1.6, 9.5, "ENCDM"],
     [2019, 1.7, 0.5, 3.9, "ENSR"],
-    [2022, 3.9, 2.2, 6.9, "ENNVM 2022–2023"]
+    [2022, 3.9, 2.2, 6.9, "ENNVM 2022–2023"],
+    [2023, null, null, null, "measurementGap"],
+    [2024, null, null, null, "measurementGap"],
+    [2025, null, null, null, "measurementGap"]
+  ],
+  "supplementalMonetary": [
+    [2004, 14.2, 7.9, 22.0, "modeledMap", "map2004"],
+    [2008, 8.8, 4.7, 14.2, "mdgEstimate", "mdg2009"],
+    [2011, 6.2, 3.5, 10.0, "imputedMdg", "mdg2012"],
+    [2015, 4.0, 1.5, 7.7, "sdgEstimate", "sdg2020"],
+    [2016, 3.5, 1.2, 6.8, "sdgEstimate", "sdg2020"],
+    [2017, 3.2, 1.2, 6.4, "sdgEstimate", "sdg2020"],
+    [2018, 2.9, 1.1, 5.9, "imputedSdg", "sdg2020"],
+    [2021, 3.0, 1.0, 6.8, "covidEstimate", "covidPanel"]
+  ],
+  "ondhPanel": [
+    [2012, 7.1, 2.9, 13.0, "ondhWave"],
+    [2013, 3.3, 1.2, 6.3, "ondhWave"],
+    [2015, 3.0, 1.4, 5.3, "ondhWave"],
+    [2017, 1.4, 0.1, 3.4, "ondhWave"]
+  ],
+  "monetaryVulnerability": [
+    [2001, 22.8, 16.6, 30.5, "ENCDM"],
+    [2007, 17.5, 12.7, 23.6, "ENNVM"],
+    [2014, 12.5, 7.9, 19.3, "ENCDM"],
+    [2019, 7.3, 4.6, 11.9, "ENSR"],
+    [2022, 12.9, 9.5, 19.2, "ENNVM 2022–2023"]
+  ],
+  "extremePoverty": [
+    [2014, 0.92, 0.23, 1.94, "ENCDM"],
+    [2019, 0.11, 0.0, 0.30, "ENSR"],
+    [2022, 0.27, 0.04, 0.68, "ENNVM 2022–2023"]
+  ],
+  "surveyMpi": [
+    [2001, 40.0, 13.8, 73.4, "ENCDM"],
+    [2014, 9.1, 2.2, 19.4, "ENCDM"],
+    [2022, 5.7, 2.6, 11.2, "ENNVM 2022–2023"]
+  ],
+  "legacyCensusMpi": [
+    [2004, 25.0, 9.1, 44.6, "legacyCensus"],
+    [2014, 8.2, 2.0, 17.7, "legacyCensus"]
+  ],
+  "wbNowcast": [
+    [2022, 2.6, 8.7, 42.8, "nowcast"],
+    [2023, 2.4, 8.1, 41.3, "nowcast"],
+    [2024, 2.3, 7.4, 39.4, "nowcast"],
+    [2025, 2.0, 6.7, 37.5, "nowcast"]
   ],
   "census": [
     [2014, 11.9, 4.1, 23.6, "RGPH"],
@@ -127,7 +200,14 @@
     "profileLower": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "national_poor_thousands", "urban_poor_thousands", "rural_poor_thousands"],
     "depfRetrospective": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "urban_line_mad_per_person_year", "rural_line_mad_per_person_year"],
     "map1994": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag"],
-    "monetary": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey"],
+    "monetary": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey_or_status"],
+    "supplementalMonetary": ["reference_year", "national_pct", "urban_pct", "rural_pct", "coverage_flag", "source_id"],
+    "ondhPanel": ["reference_year", "national_pct", "urban_pct", "rural_pct", "coverage_flag"],
+    "monetaryVulnerability": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey"],
+    "extremePoverty": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey"],
+    "surveyMpi": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey"],
+    "legacyCensusMpi": ["reference_year", "national_pct", "urban_pct", "rural_pct", "coverage_flag"],
+    "wbNowcast": ["reference_year", "national_pct_3_usd_day_2021_ppp", "national_pct_4_20_usd_day_2021_ppp", "national_pct_8_30_usd_day_2021_ppp", "coverage_flag"],
     "census": ["reference_year", "national_pct", "urban_pct", "rural_pct", "census"],
     "pip": ["reporting_year", "national_pct", "survey", "survey_year", "comparable_spell"],
     "regions": ["region", "region_ar", "poverty_2014_pct", "poverty_2024_pct", "vulnerability_2014_pct", "vulnerability_2024_pct"]
