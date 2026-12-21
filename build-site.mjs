@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
+  earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -16,6 +17,8 @@ const modernRateKeys = new Set(modernKeys.filter(key => !['census', 'pip', 'regi
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
+const rankedEvents = rankEventComparisons(eventResults);
+const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
   if (i === 0) return '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + colors[i] + '"/>';
@@ -111,6 +114,7 @@ function comparisonFigure(text, lang, base) {
     '" viewBox="0 0 904 460" font-size="15">' + eventMarkers(x, lang) + gaps + grid + years + boundaries + marks +
     '</svg></div><figcaption>' + copy.notes.map(note => '<p>' + esc(note) + '</p>').join('') +
     '<p><a href="#reforms-and-shocks">' + esc(text.timeline.title) + '</a> · ' +
+    '<a href="#event-coverage-ranking">' + esc(text.eventRanking.title) + '</a> · ' +
     '<a href="#event-change-chart">' + esc(text.eventChart.title) + '</a> · ' +
     '<a href="#event-comparisons">' + esc(text.eventComparison.title) + '</a> · ' +
     '<a href="#comparison-analysis">' + esc(text.comparisonAnalysis.title) + '</a> · <a href="' + base + 'data/comparison.csv">' +
@@ -153,15 +157,18 @@ function comparisonTimeline(text, lang, base) {
     '</tbody></table></div><p><a href="' + base + 'data/timeline.csv">' + esc(copy.download) + '</a></p></section>';
 }
 
-function eventChangeFigure(text, lang) {
-  const copy = text.eventChart;
+function eventChangeFigure(text, lang, ranking = false) {
+  const copy = ranking ? text.eventRanking : text.eventChart;
+  const events = ranking ? rankedEvents.filter(result => result.ranks) : eventResults;
+  const id = ranking ? 'event-coverage-ranking' : 'event-change-chart';
   const rtl = lang === 'ar';
   const locale = rtl ? 'ar-MA' : lang;
   const tick = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const { min, max, majorUnit } = eventChangeScale;
-  const left = 361, right = 802, top = 52, rowHeight = 48;
-  const bottom = top + rowHeight * eventResults.length;
+  const left = ranking ? 391 : 361;
+  const right = 802, top = 52, rowHeight = 48;
+  const bottom = top + rowHeight * events.length;
   const x = value => left + (value - min) * (right - left) / (max - min);
   const ticks = [];
   for (let value = min; value <= max; value += majorUnit) {
@@ -169,13 +176,15 @@ function eventChangeFigure(text, lang) {
       (value === 0 ? '#50605a' : '#dce5de') + '"/><text x="' + x(value) + '" y="34" text-anchor="middle">' +
       tick.format(value) + '</text>');
   }
-  const rows = eventResults.map(({ event, before, after, annualized, flags }, index) => {
+  const rows = events.map(({ event, before, after, annualized, rankingAnnualized, ranks, flags }, index) => {
     const rowTop = top + index * rowHeight;
     const mid = rowTop + rowHeight / 2;
     const name = event.title[lang];
-    const description = annualized ? annualized.map((value, i) =>
-      text.coverage[i] + ' ' + decimal.format(value) + ' ' + copy.perYear).join(' · ') : copy.missing;
-    const marks = annualized ? annualized.map((value, i) => {
+    const values = ranking ? rankingAnnualized : annualized;
+    const description = values ? values.map((value, i) =>
+      text.coverage[i] + ' ' + decimal.format(value) + ' ' + text.eventChart.perYear +
+      (ranks && ranking ? ' · ' + copy.rank + ' ' + ranks[i] : '')).join(' · ') : copy.missing;
+    const marks = values ? values.map((value, i) => {
       const y = mid + (i - 1) * 12;
       const end = x(value);
       const zero = x(0);
@@ -183,7 +192,8 @@ function eventChangeFigure(text, lang) {
         Math.abs(end - zero) + '" height="9" rx="1.5" fill="' + colors[i] + '"/>' +
         (value === 0 ? '<circle cx="' + zero + '" cy="' + y + '" r="3" fill="' + colors[i] + '"/>' : '') +
         '<text x="' + (end + (value < 0 ? -6 : 6)) + '" y="' + (y + 4) + '" text-anchor="' +
-        (value < 0 ? 'end' : 'start') + '" font-size="11">' + decimal.format(value) + '</text>';
+        (value < 0 ? 'end' : 'start') + '" font-size="11">' +
+        (ranking ? '#' + ranks[i] + ' · ' : '') + decimal.format(value) + '</text>';
     }).join('') : '<rect class="event-change-missing" x="' + left + '" y="' + (rowTop + 5) + '" width="' +
       (right - left) + '" height="' + (rowHeight - 10) + '" rx="3" fill="#f1e9d7"/><text x="' + (left + right) / 2 +
       '" y="' + (mid + 4) + '" text-anchor="middle">' + esc(copy.missing) + '</text>';
@@ -202,14 +212,35 @@ function eventChangeFigure(text, lang) {
   }).join('');
   const legend = text.coverage.map((label, index) => '<li><span class="symbol" aria-hidden="true" style="color:' +
     colors[index] + '">■</span> ' + esc(label) + '</li>').join('');
-  return '<figure id="event-change-chart" class="event-change-figure" aria-labelledby="event-change-title">' +
-    '<h3 id="event-change-title">' + esc(copy.title) + '</h3><ul class="legend">' + legend +
+  return '<figure id="' + id + '" class="event-change-figure" aria-labelledby="' + id + '-title">' +
+    '<h3 id="' + id + '-title">' + esc(copy.title) + '</h3>' + (ranking ? '<p>' + esc(copy.intro) + '</p>' : '') +
+    '<ul class="legend">' + legend +
     '</ul><div class="plot-scroll"><svg class="plot" role="group" aria-label="' + esc(copy.title) +
     '" viewBox="0 0 1054 ' + (bottom + 10) + '" font-size="12"><text x="' + (left + right) / 2 +
     '" y="15" text-anchor="middle">' + esc(copy.axis) + '</text>' + ticks.join('') + rows +
-    '</svg></div><figcaption><p>' + esc(copy.note) + '</p><p><a href="#event-change-analysis">' +
-    esc(text.eventAnalysis.title) + '</a> · <a href="#event-comparison-table">' + esc(copy.table) +
+    '</svg></div><figcaption><p>' + esc(copy.note) + '</p><p>' +
+    (ranking ? '<a href="' + earlyRankingSeries + '">' + esc(copy.early) + '</a> · <a href="' + laterRankingSeries +
+      '">' + esc(copy.late) + '</a> · <a href="#event-ranking-screen">' + esc(copy.screen) :
+      '<a href="#event-change-analysis">' + esc(text.eventAnalysis.title) + '</a> · <a href="#event-comparison-table">' + esc(copy.table)) +
     '</a></p></figcaption></figure>';
+}
+
+function eventRankingScreen(text, lang) {
+  const copy = text.eventRanking;
+  const format = new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero',
+  });
+  const labels = [text.eventComparison.event, copy.state, ...text.coverage, text.eventComparison.limits];
+  const rows = rankedEvents.map(({ event, status, ranks, rankingAnnualized, flags }) =>
+    '<tr><th scope="row"><a href="#window-' + event.id + '"><bdi>' + event.id + '</bdi></a> · ' +
+    esc(event.title[lang]) + '</th><td>' + esc(copy.status[status]) + '</td>' +
+    text.coverage.map((_, index) => '<td>' + (ranks ? '<bdi>#' + ranks[index] + ' · ' +
+      format.format(rankingAnnualized[index]) + '</bdi> ' + esc(text.eventChart.perYear) : '—') + '</td>').join('') +
+    '<td>' + flags.map(flag => esc(text.eventComparison.flags[flag])).join(' · ') + '</td></tr>').join('');
+  return '<details id="event-ranking-screen" open><summary>' + esc(copy.screen) +
+    '</summary><div class="table-scroll timeline-table"><table><thead><tr>' +
+    labels.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows + '</tbody></table></div></details>';
 }
 
 function eventChangeAnalysis(text, lang) {
@@ -249,7 +280,8 @@ function beforeAfterEvents(text, lang, base) {
   }).join('');
   const headers = [copy.event, copy.before, copy.after, text.eventChart.duration, ...text.coverage, copy.limits];
   return '<section class="comparison-analysis event-comparisons" aria-labelledby="event-comparisons"><h3 id="event-comparisons">' +
-    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang) + eventChangeAnalysis(text, lang) +
+    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang, true) +
+    eventRankingScreen(text, lang) + eventChangeFigure(text, lang) + eventChangeAnalysis(text, lang) +
     '<div id="event-comparison-table" class="table-scroll timeline-table"><table><thead><tr>' +
     headers.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows +
     '</tbody></table></div><p><a href="' + base + 'data/event-comparisons.csv">' + esc(copy.download) + '</a></p></section>';
@@ -418,12 +450,20 @@ const eventComparisonRows = [
   ['reference','category','event_date','event_en','before_period','after_period','before_national_pct','before_urban_pct','before_rural_pct',
     'after_national_pct','after_urban_pct','after_rural_pct','national_change_pp','urban_change_pp','rural_change_pp',
     'flags','limits_en','limits_fr','limits_ar','before_source_url','after_source_url','event_source_url',
-    'before_reference_year','after_reference_year','window_years','national_change_pp_per_year','urban_change_pp_per_year','rural_change_pp_per_year'],
-  ...eventResults.map(({ event, before, after, changes, flags, note, years, annualized }) => [
+    'before_reference_year','after_reference_year','window_years','national_change_pp_per_year','urban_change_pp_per_year','rural_change_pp_per_year',
+    'ranking_status','ranking_source_url','rank_input_before_urban_pct','rank_input_after_urban_pct',
+    'ranked_national_pp_per_year','ranked_urban_pp_per_year','ranked_rural_pp_per_year','national_rank','urban_rank','rural_rank'],
+  ...eventResults.map(({ event, before, after, changes, flags, note, years, annualized }) => {
+    const result = rankingById.get(event.id);
+    return [
     event.id, event.kind, event.date, event.title.en, before.period, after?.period, ...before.rates,
     ...(after?.rates ?? [null, null, null]), ...(changes ?? [null, null, null]), flags.join('|'),
     note.en, note.fr, note.ar, data.sources[before.source][1], after && data.sources[after.source][1], event.source[1],
     before.year, after?.year, years, ...(annualized?.map(rate => Number(rate.toFixed(6))) ?? [null, null, null]),
-  ]),
+    result.status, result.rankingSource, result.rankingBefore?.[1], result.rankingAfter?.[1],
+    ...(result.rankingAnnualized?.map(rate => Number(rate.toFixed(6))) ?? [null, null, null]),
+    ...(result.ranks ?? [null, null, null]),
+    ];
+  }),
 ];
 await writeFile(new URL('event-comparisons.csv', csvFolder), '\uFEFF' + eventComparisonRows.map(csvRow).join('\r\n') + '\r\n');

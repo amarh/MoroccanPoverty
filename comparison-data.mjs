@@ -64,3 +64,31 @@ export function eventComparisons(timeline, windows, comparison) {
     return { event, before, after, changes, years, annualized, flags, note };
   });
 }
+
+export const earlyRankingSeries = 'https://www.hcp.ma/file/231436/#page=22';
+export const laterRankingSeries = 'https://www.hcp.ma/Note-sur-les-principaux-resultats-de-l-Enquete-Nationale-sur-le-Niveau-de-Vie-des-Menages-2022-2023_a4061.html';
+export const rankedUrban2007 = 4.9;
+
+export function rankEventComparisons(results) {
+  const pairs = new Map([['2001–2007', earlyRankingSeries], ['2007–2014', earlyRankingSeries], ['2014–2022', laterRankingSeries]]);
+  const screened = results.map(result => {
+    const { before, after, flags, years } = result;
+    const rankingSource = pairs.get(before.year + '–' + after?.year);
+    const status = !after ? 'missing' : flags.includes('break') ? 'break' : rankingSource ? 'ranked' : 'partial';
+    if (status !== 'ranked') return { ...result, status };
+    // Use the urban rate in the joint HCP–World Bank comparison on both sides of 2007.
+    const rates = point => point.year === 2007 ? [point.rates[0], rankedUrban2007, point.rates[2]] : point.rates;
+    const rankingBefore = rates(before);
+    const rankingAfter = rates(after);
+    const rankingAnnualized = rankingAfter.map((value, index) =>
+      Number((value - rankingBefore[index]).toFixed(1)) / years);
+    return { ...result, status, rankingSource, rankingBefore, rankingAfter, rankingAnnualized };
+  });
+  const eligible = screened.filter(result => result.status === 'ranked');
+  const ranked = eligible.map(result => ({
+    ...result,
+    ranks: result.rankingAnnualized.map((value, index) =>
+      1 + eligible.filter(other => other.rankingAnnualized[index] < value).length),
+  })).sort((a, b) => a.ranks[0] - b.ranks[0]);
+  return [...ranked, ...screened.filter(result => result.status !== 'ranked')];
+}

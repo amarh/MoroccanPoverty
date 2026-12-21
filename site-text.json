@@ -1,5 +1,13 @@
 {
   "fr": {
+    "eventRanking": {
+      "title": "Classement à couverture comparable",
+      "axis": "Points de pourcentage par an · rang par milieu",
+      "intro": "Cinq événements, répartis sur trois intervalles, sont retenus. Le rang 1 correspond à la plus forte baisse dans chaque milieu. Un intervalle partagé donne le même rang aux événements concernés. Le classement utilise les comparaisons monétaires publiées par le HCP et conserve les alertes sur les instruments et les dates d’enquête.",
+      "note": "La comparaison conjointe du HCP et de la Banque mondiale donne 4,9 % de pauvreté urbaine en 2007. Le classement utilise cette valeur aux deux extrémités concernées. Le graphique historique, fondé sur la publication rétrospective, conserve 4,8 %. Ce choix modifie l’ordre urbain.",
+      "sources": "Sources de comparabilité", "early": "HCP et Banque mondiale, 2001–2014", "late": "HCP, 2014–2022", "screen": "Admissibilité, rangs et limites des 15 événements", "state": "Admissibilité", "rank": "Rang",
+      "status": {"ranked":"Retenu","break":"Exclu · rupture de champ ou de série","partial":"Exclu · enquête partielle sur les revenus","missing":"Exclu · pas de taux après l’événement"}
+    },
     "eventAnalysis": {
       "title": "Les plus fortes hausses et baisses cumulées",
       "lead": "Onze événements disposent de taux d’enquête avant et après, répartis sur sept intervalles distincts. Les variations ci-dessous sont exprimées en points de pourcentage.",
@@ -167,6 +175,14 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "eventRanking": {
+      "title": "الترتيب حسب المقارنات ذات التغطية المتسقة",
+      "axis": "نقاط مئوية في السنة · الرتبة حسب الوسط",
+      "intro": "أُدرجت خمسة أحداث موزعة على ثلاث فترات مقارنة. وتشير الرتبة الأولى إلى أكبر انخفاض في كل وسط. وتتساوى رتب الأحداث التي تشترك في المسحين نفسيهما. ويستند الترتيب إلى المقارنات المنشورة للمندوبية السامية للتخطيط مع الإبقاء على تنبيهات أدوات المسح وتوقيته.",
+      "note": "تعطي المقارنة المشتركة للمندوبية والبنك الدولي معدل فقر حضري قدره 4.9% في 2007. ويستخدم الترتيب هذه القيمة في الفترتين المعنيتين. ويحتفظ الرسم التاريخي بنسبة 4.8% الواردة في المنشور الاستعادي. ويغير هذا الاختيار ترتيب الانخفاضات الحضرية.",
+      "sources": "مصادر التحقق من قابلية المقارنة", "early": "المندوبية والبنك الدولي، 2001–2014", "late": "المندوبية، 2014–2022", "screen": "الأهلية والرتب وحدود مقارنة الأحداث الخمسة عشر", "state": "الأهلية", "rank": "الرتبة",
+      "status": {"ranked":"مدرج","break":"مستبعد · تغير التغطية أو السلسلة","partial":"مستبعد · مسح دخل جزئي","missing":"مستبعد · لا معدل بعد الحدث"}
+    },
     "eventAnalysis": {
       "title": "أكبر الزيادات والانخفاضات الإجمالية",
       "lead": "تتوفر معدلات مسحية قبل الحدث وبعده لأحد عشر حدثاً، موزعة على سبع فترات مقارنة مختلفة. والتغيرات أدناه بالنقاط المئوية.",
@@ -334,6 +350,14 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "eventRanking": {
+      "title": "Rankings with consistent survey coverage",
+      "axis": "Percentage points per year · rank within each group",
+      "intro": "Five events across three survey windows qualify. Rank 1 is the largest decline within each group. Events sharing a survey window tie. Rankings use published HCP monetary-poverty comparisons and retain instrument and timing flags.",
+      "note": "The joint HCP–World Bank comparison gives 4.9% for urban poverty in 2007. The rankings use this figure in both windows that touch 2007. The historical chart keeps the retrospective release’s 4.8%. The choice changes the urban order.",
+      "sources": "Comparability sources", "early": "HCP and World Bank, 2001–2014", "late": "HCP, 2014–2022", "screen": "Eligibility, ranks and flags for all 15 events", "state": "Eligibility", "rank": "Rank",
+      "status": {"ranked":"Ranked","break":"Excluded · coverage or source break","partial":"Excluded · partial income survey","missing":"Excluded · no post-event rate"}
+    },
     "eventAnalysis": {
       "title": "Largest total increases and declines",
       "lead": "Eleven events have surveys on both sides, drawn from seven distinct windows. The changes below are in percentage points.",

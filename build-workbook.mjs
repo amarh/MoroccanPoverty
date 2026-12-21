@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
+  earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -132,6 +133,7 @@ const overview = sheet('Overview', 'Poverty in Morocco | 1959–2025', [
 table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure', 'Coverage', 'Observations'], [
   ['Poverty comparison', '1959–60', 2022, 'Long-run comparison with coverage and gap markers', 'National, urban, rural', 19],
   ['Before and after events', '1959–60', 2022, 'Survey rates around 15 reforms and shocks', 'National, urban, rural', timeline.length],
+  ['Coverage rankings', 2001, 2022, 'Ranked events with consistent coverage', 'National, urban, rural', 5],
   ['Historical DEPF', '1959–60', '1984–85', 'Historical poverty rate as published by DEPF', 'National, urban, rural', 3],
   ['Historical relative', '1959–60', '1984–85', 'HCP / CERED weighted relative poverty', 'National, urban, rural', 3],
   ['Historical World Bank', '1959–61', 1979, 'Archival absolute-income poverty estimates', 'Urban and rural only', 3],
@@ -152,10 +154,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A29').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A30').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
+const rankedEvents = rankEventComparisons(eventResults);
 const comparisonTab = sheet('Poverty comparison', 'Monetary poverty by residence, 1959–2025', [
   'National, urban and rural rates. Filled symbols show survey-based rates, and crosses show supplemental estimates.',
   'Unconnected points mark the available reference years. Gray squares mark breaks and gold diamonds mark major gaps.',
@@ -322,6 +325,63 @@ eventChart.series.items.forEach((item, index) => {
   // Preserve all event categories without caching trailing missing rates as zero.
   item.values = eventResults.slice(0, lastPairedIndex + 1).map(result => result.annualized?.[index]);
 });
+
+const rankingTab = sheet('Coverage rankings', 'Annualized poverty rankings with consistent survey coverage', [
+  'Five events qualify across three survey windows. Rank 1 is the largest decline within each group. Events sharing endpoints tie.',
+  'The rankings use 4.9% for urban poverty in 2007 from the joint comparison. The historical chart retains the retrospective series at 4.8%.',
+  'Instrument and timing flags remain visible. The rows below the chart also show why ten events are excluded.',
+], [44, 17, 34, 36, 15, 11, 15, 11, 15, 11, 15, 27]);
+sourceLink(rankingTab, 6, 'A', 'HCP and World Bank, 2001–2014', earlyRankingSeries);
+sourceLink(rankingTab, 6, 'C', 'HCP, 2014–2022', laterRankingSeries);
+sourceLink(rankingTab, 6, 'D', 'Go to eligibility table', "#'Coverage rankings'!A26");
+rankingTab.getRange('K3').values = [['2007 urban (%)']];
+rankingTab.getRange('L3').values = [[rankedUrban2007]];
+rankingTab.getRange('L3').setNumberFormat(percent);
+const rankingLabels = translations.en.eventRanking.status;
+const rankingHeaderRow = 26;
+const firstRankingRow = rankingHeaderRow + 1;
+const lastRankedRow = rankingHeaderRow + rankedEvents.filter(result => result.ranks).length;
+const lastRankingRow = rankingHeaderRow + rankedEvents.length;
+table(rankingTab, ['Event', 'Survey window', 'Eligibility', 'Flags', 'National (pp/yr)', 'National rank', 'Urban (pp/yr)', 'Urban rank',
+  'Rural (pp/yr)', 'Rural rank', 'Chart label', 'Comparison source'], rankedEvents.map(result => {
+  const { event, before, after, status, flags } = result;
+  return [event.id + ' · ' + event.title.en, before.period + ' → ' + (after?.period ?? '—'), rankingLabels[status],
+    flags.map(flag => flagLabels[flag]).join(' · '), null, null, null, null, null, null, eventChartLabel(result), null];
+}), { headerRow: rankingHeaderRow, frozenRows: 6 });
+const rankingBody = rankingTab.getRange('A' + firstRankingRow + ':L' + lastRankingRow);
+rankingBody.format.rowHeight = 35;
+rankingBody.format.wrapText = true;
+for (const col of ['E', 'G', 'I']) {
+  rankingTab.getRange(col + firstRankingRow + ':' + col + lastRankingRow).setNumberFormat('+0.00" pp/yr";-0.00" pp/yr";0.00" pp/yr"');
+}
+const eventTableRows = new Map(eventResults.map(({ event }, index) => [event.id, index + 8]));
+rankedEvents.forEach(({ event, before, after, ranks, rankingSource }, index) => {
+  const row = firstRankingRow + index;
+  if (!ranks) {
+    rankingTab.getRange('E' + row + ':J' + row).format.fill = '#F1E9D7';
+    return;
+  }
+  const sourceRow = eventTableRows.get(event.id);
+  const eventCell = col => "'Before and after events'!" + col + sourceRow;
+  const beforeUrban = before.year === 2007 ? '$L$3' : eventCell('E');
+  const afterUrban = after.year === 2007 ? '$L$3' : eventCell('I');
+  const rank = col => '=IF(ISNUMBER(' + col + row + '),RANK(' + col + row + ',$' + col + '$' + firstRankingRow +
+    ':$' + col + '$' + lastRankedRow + ',1),"")';
+  rankingTab.getRange('E' + row + ':J' + row).formulas = [[
+    '=' + eventCell('T'), rank('E'),
+    '=IF(COUNT(' + beforeUrban + ',' + afterUrban + ',' + eventCell('S') + ')=3,ROUND(' + afterUrban + '-' +
+      beforeUrban + ',1)/' + eventCell('S') + ',"")', rank('G'),
+    '=' + eventCell('V'), rank('I'),
+  ]];
+  sourceLink(rankingTab, row, 'L', rankingSource === earlyRankingSeries ? 'HCP and World Bank' : 'HCP', rankingSource);
+});
+const rankingChart = plot(rankingTab, 'bar', 'Ranked survey windows (percentage points per year)', 'A8', 'J25');
+rankingChart.barOptions = { grouping: 'clustered', gapWidth: 70, overlap: 0 };
+rankingChart.xAxis = { tickLabelPosition: 'low' };
+rankingChart.yAxis = { ...eventChangeScale, numberFormatCode: '0.0" pp/yr"', numberFormatSourceLinked: false };
+workbook.recalculate();
+['National', 'Urban', 'Rural'].forEach((label, index) =>
+  series(rankingTab, rankingChart, label, 'K', ['E', 'G', 'I'][index], firstRankingRow, lastRankedRow, index, false));
 
 const archiveFlags = {
   muslimHouseholds: 'Moroccan Muslim households',
@@ -533,7 +593,7 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 19);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 20);
 const savedComparison = saved.worksheets.getItem('Poverty comparison');
 assert.equal(comparison.length, 19);
 const comparisonSeries = savedComparison.charts.items[0].series.items;
@@ -548,6 +608,17 @@ const firstGap = tableStart + ordered.length;
 assert.ok(savedComparison.getRange('C' + firstGap + ':E' + (firstGap + comparisonGaps.length - 1))
   .values.flat().every(value => value == null || value === ''));
 const savedEvents = saved.worksheets.getItem('Before and after events');
+const savedRanking = saved.worksheets.getItem('Coverage rankings');
+assert.equal(savedRanking.charts.items[0].series.items.length, 3);
+rankedEvents.forEach(({ ranks, rankingAnnualized }, index) => {
+  const row = firstRankingRow + index;
+  const actual = savedRanking.getRange('E' + row + ':J' + row).values[0];
+  if (ranks) {
+    assert.deepEqual(actual, rankingAnnualized.flatMap((value, j) => [value, ranks[j]]));
+  } else {
+    assert.ok(actual.every(value => value == null || value === ''));
+  }
+});
 const savedEventSeries = savedEvents.charts.items[0].series.items;
 assert.equal(savedEventSeries.length, 3);
 for (const [index, item] of savedEventSeries.entries()) {
@@ -580,9 +651,10 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const [name, range] of [['Overview', 'A1:F30'], ['Poverty comparison', 'A1:I46'], ['Before and after events', 'A24:M61']]) {
+  for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
+    ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, nineteen charts, and all fifteen before-and-after event comparisons.');
+console.log('Verified saved workbook, twenty charts, and coverage rankings and exclusions for all fifteen events.');
