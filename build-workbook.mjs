@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
   earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
 import { loadProvinceMaps, nationalProvinceRates, provinceSources, workbookAtlas } from './province-maps.mjs';
+import { indicatorDimensions, loadProvinceDeprivations } from './province-deprivations.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -156,9 +157,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
   ['Province maps', 2014, 2024, 'Six census deprivation maps', '75 provinces and prefectures', 75],
   ['Province data', 2014, 2024, 'HCP rates, census population and estimated counts', '75 provinces and prefectures', 75],
+  ['MPI dimensions', 2014, 2024, 'Education, health and living conditions', 'National and 75 areas', 76],
+  ['MPI indicators', 2014, 2024, 'Contribution and prevalence for ten deprivations', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A32').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A34').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -616,6 +619,87 @@ provinceTab.getRange('I8:L' + provinceLast).formulas = provinces.map((_, index) 
   ];
 });
 
+const deprivation = await loadProvinceDeprivations(provinces);
+const deprivationCopy = translations.en.deprivations;
+const dimensionTab = sheet('MPI dimensions', 'Education, health and living conditions in the MPI', [
+  'HCP’s published shares describe the decline of the index and the composition of the remaining index in 2024.',
+  'The MPI is scaled to 0–100. A share of the decline describes index accounting and does not measure policy effects.',
+  'Education leads the decline in 69 of 75 areas and is the largest dimension of the 2024 index in all 75.',
+], [12, 39, 14, 14, 17, 17, 17, 17, 17, 17, 17, 13, 13, 24, 16, 16]);
+sourceLink(dimensionTab, 6, 'B', 'HCP census MPI spreadsheet', provinceSources.rates);
+sourceLink(dimensionTab, 6, 'D', 'Go to provincial breakdown', "#'MPI dimensions'!A26");
+const dimensionHeaders = ['HCP code', 'Area', 'MPI 2014 (0–100)', 'MPI 2024 (0–100)', 'MPI decline (points)',
+  ...deprivationCopy.dimensions.map(label => label + ' (% of decline)'),
+  ...deprivationCopy.dimensions.map(label => label + ' (% of 2024 MPI)'), 'Source row 2014', 'Source row 2024'];
+const dimensionStart = 27;
+const dimensionLast = dimensionStart + deprivation.length - 1;
+table(dimensionTab, dimensionHeaders, deprivation.map(unit => [
+  unit.code, unit.name, unit.mpi2014, unit.mpi2024, null, ...unit.dimensions.map(item => item.fallShare),
+  ...unit.dimensions.map(item => item.share2024), unit.row2014, unit.row2024,
+]), { headerRow: dimensionStart - 1, frozenRows: 6 });
+dimensionTab.getRange('A26:M26').format.rowHeight = 32;
+dimensionTab.getRange('C' + dimensionStart + ':E' + dimensionLast).setNumberFormat('0.000');
+dimensionTab.getRange('F' + dimensionStart + ':K' + dimensionLast).setNumberFormat(percent);
+dimensionTab.getRange('E' + dimensionStart + ':E' + dimensionLast).formulas =
+  deprivation.map((_, index) => ['=C' + (dimensionStart + index) + '-D' + (dimensionStart + index)]);
+dimensionTab.getRange('N7:P10').values = [
+  ['Dimension', 'Share of decline', 'Share of 2024 MPI'],
+  ...deprivationCopy.dimensions.map(name => [name, null, null]),
+];
+dimensionTab.getRange('O8:P10').formulas = ['F', 'G', 'H'].map((col, index) =>
+  ['=' + col + dimensionStart, '=' + ['I', 'J', 'K'][index] + dimensionStart]);
+const dimensionChart = plot(dimensionTab, 'bar', 'National MPI decomposition (percent share)', 'A7', 'M25');
+dimensionChart.barOptions = { grouping: 'clustered', gapWidth: 75, overlap: 0 };
+dimensionChart.yAxis = { min: 0, max: 60, majorUnit: 10, numberFormatCode: '0"%"', numberFormatSourceLinked: false };
+workbook.recalculate();
+series(dimensionTab, dimensionChart, 'Share of decline', 'N', 'O', 8, 10, 0, false);
+series(dimensionTab, dimensionChart, 'Share of 2024 MPI', 'N', 'P', 8, 10, 1, false);
+
+const indicatorTab = sheet('MPI indicators', 'Ten deprivation indicators by province and prefecture', [
+  'Prevalence means the percentage of the population reporting each deprivation. It is distinct from the share of the MPI.',
+  'Positive decline values show contributions to a lower MPI. Negative values mark increases in the indicator’s MPI component.',
+  'The chart shows national contributions on a common MPI-point scale (0–100 index). Full provincial results follow.',
+], [12, 39, 39, 17, 14, 14, 16, 16, 17, 17, 19, 19, 13, 13, 40, 17, 17]);
+sourceLink(indicatorTab, 6, 'B', 'HCP census MPI spreadsheet', provinceSources.rates);
+sourceLink(indicatorTab, 6, 'D', 'Go to indicator breakdown', "#'MPI indicators'!A31");
+const indicatorHeaders = ['HCP code', 'Area', 'Indicator', 'Dimension', 'MPI 2014 (0–100)', 'MPI 2024 (0–100)',
+  'Share of 2014 MPI (%)', 'Share of 2024 MPI (%)', 'Decline (MPI points)', 'Share of MPI decline (%)',
+  'Population deprived 2014 (%)', 'Population deprived 2024 (%)', 'Source row 2014', 'Source row 2024'];
+const indicatorStart = 32;
+const indicatorLast = indicatorStart + deprivation.length * deprivationCopy.indicators.length - 1;
+table(indicatorTab, indicatorHeaders, deprivation.flatMap(unit => unit.indicators.map((item, index) => [
+  unit.code, unit.name, deprivationCopy.indicators[index], deprivationCopy.dimensions[indicatorDimensions[index]],
+  unit.mpi2014, unit.mpi2024, item.share2014, item.share2024, null, null, item.prevalence2014, item.prevalence2024,
+  unit.row2014, unit.row2024,
+])), { headerRow: indicatorStart - 1, frozenRows: 6 });
+indicatorTab.getRange('A31:N31').format.rowHeight = 34;
+indicatorTab.getRange('E' + indicatorStart + ':F' + indicatorLast).setNumberFormat('0.000');
+indicatorTab.getRange('G' + indicatorStart + ':H' + indicatorLast).setNumberFormat(percent);
+indicatorTab.getRange('I' + indicatorStart + ':I' + indicatorLast).setNumberFormat('+0.000;-0.000;0.000');
+indicatorTab.getRange('J' + indicatorStart + ':L' + indicatorLast).setNumberFormat(percent);
+indicatorTab.getRange('I' + indicatorStart + ':J' + indicatorLast).formulas =
+  Array.from({ length: indicatorLast - indicatorStart + 1 }, (_, index) => {
+    const row = indicatorStart + index;
+    return ['=(E' + row + '*G' + row + '-F' + row + '*H' + row + ')/100',
+      '=IF(E' + row + '>F' + row + ',100*I' + row + '/(E' + row + '-F' + row + '),"")'];
+  });
+const sortedIndicators = deprivation[0].indicators.map((item, index) => ({ index, fall: item.fallPoints }))
+  .sort((a,b) => a.fall - b.fall);
+indicatorTab.getRange('O7:Q17').values = [
+  ['Indicator', 'Contribution to decline', '2024 component'],
+  ...sortedIndicators.map(({ index }) => [deprivationCopy.indicators[index], null, null]),
+];
+indicatorTab.getRange('P8:Q17').formulas = sortedIndicators.map(({ index }) => {
+  const row = indicatorStart + index;
+  return ['=I' + row, '=F' + row + '*H' + row + '/100'];
+});
+const indicatorChart = plot(indicatorTab, 'bar', 'National MPI decline and remaining deprivation (MPI points)', 'A7', 'N30');
+indicatorChart.barOptions = { direction: 'bar', grouping: 'clustered', gapWidth: 70, overlap: 0 };
+indicatorChart.yAxis = { min: 0, max: 0.9, majorUnit: 0.1, numberFormatCode: '0.0', numberFormatSourceLinked: false };
+workbook.recalculate();
+series(indicatorTab, indicatorChart, 'Contribution to decline', 'O', 'P', 8, 17, 0, false);
+series(indicatorTab, indicatorChart, '2024 component', 'O', 'Q', 8, 17, 1, false);
+
 workbook.recalculate();
 const folder = new URL('docs/assets/', import.meta.url);
 await mkdir(folder, { recursive: true });
@@ -648,7 +732,18 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 20);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 22);
+const savedDimensions = saved.worksheets.getItem('MPI dimensions');
+const savedIndicators = saved.worksheets.getItem('MPI indicators');
+assert.equal(savedDimensions.getRange('A' + dimensionStart + ':A' + dimensionLast).values.length, 76);
+assert.deepEqual(savedDimensions.getRange('F' + dimensionStart + ':K' + dimensionLast).values,
+  deprivation.map(unit => [...unit.dimensions.map(item => item.fallShare), ...unit.dimensions.map(item => item.share2024)]));
+const computedIndicators = savedIndicators.getRange('I' + indicatorStart + ':J' + indicatorLast).values;
+assert.equal(computedIndicators.length, 760);
+deprivation.flatMap(unit => unit.indicators).forEach((item, index) => {
+  assert.ok(Math.abs(computedIndicators[index][0] - item.fallPoints) < 1e-9);
+  assert.ok(Math.abs(computedIndicators[index][1] - item.fallShare) < 1e-9);
+});
 const savedProvinces = saved.worksheets.getItem('Province data');
 assert.deepEqual(savedProvinces.getRange('A8:A' + provinceLast).values.flat(), provinces.map(province => province.code));
 assert.deepEqual(savedProvinces.getRange('I8:L' + provinceLast).values,
@@ -713,9 +808,10 @@ saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
-    ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53']]) {
+    ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],
+    ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified the saved workbook, the atlas and calculated counts for all 75 provinces and prefectures, and existing charts.');
+console.log('Verified the saved workbook, all 76 MPI dimension profiles, 760 indicator comparisons, and existing charts.');

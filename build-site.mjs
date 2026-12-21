@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
   earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
 import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
+import { dimensionColors, dimensionKeys, indicatorDimensions, indicatorKeys, loadProvinceDeprivations } from './province-deprivations.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -20,6 +21,7 @@ const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
 const rankedEvents = rankEventComparisons(eventResults);
 const provinces = await loadProvinceMaps();
+const deprivation = await loadProvinceDeprivations(provinces);
 const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
@@ -409,13 +411,75 @@ function provinceAtlas(text, lang, base) {
     esc(analysis.report) + '</a></p></section>';
   return '<section class="archives province-atlas" id="province-poverty"><h2>' + esc(copy.title) + '</h2><p>' +
     esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-analysis">' + esc(analysis.title) +
-    '</a> · <a href="#province-data">' + esc(copy.table) +
+    '</a> · <a href="#province-deprivations">' + esc(text.deprivations.title) + '</a> · <a href="#province-data">' + esc(copy.table) +
     '</a> · <a href="' + base + 'data/provinces.csv">' + esc(copy.download) + '</a></p>' + defs +
     '<div class="figures atlas-grid">' + views + '</div><p>' + esc(copy.method) + '</p><p>' + sources +
     ' · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>' + analysisSection +
     '<div class="table-scroll" id="province-data"><table><thead><tr>' +
     headings.map(label => '<th scope="col">' + esc(label) + '</th>').join('') +
     '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+}
+
+function deprivationSection(text, lang, base) {
+  const copy = text.deprivations;
+  const [national, ...areas] = deprivation;
+  const locale = lang === 'ar' ? 'ar-MA' : lang;
+  const rate = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const points = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const areaName = unit => lang === 'ar' ? unit.ar : unit.code === '0' ? text.coverage[0] : unit.name;
+  const headers = labels => '<thead><tr>' + labels.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead>';
+  const cells = values => values.map(value => '<td><bdi>' + esc(value) + '</bdi></td>').join('');
+  const nationalBars = ['fallShare', 'share2024'].map((field, index) =>
+    '<figure><h4>' + esc(index === 0 ? copy.fallShare : copy.remaining) + '</h4><ul class="dimension-bars">' +
+    national.dimensions.map((item, i) => '<li><span>' + esc(copy.dimensions[i]) + '</span><bdi>' + rate.format(item[field]) +
+      '%</bdi><span class="dimension-track" aria-hidden="true"><span style="width:' + item[field] + '%;background:' +
+      dimensionColors[i] + '"></span></span></li>').join('') + '</ul></figure>').join('');
+  const residualTypes = [...new Set(areas.map(unit => unit.leading2024Indicator))].sort((a,b) => a-b);
+  const maps = [
+    { title: copy.mapFall, labels: copy.dimensions, colors: dimensionColors, category: unit => unit.leadingFallDimension },
+    { title: copy.mapRemaining, labels: residualTypes.map(index => copy.indicators[index]),
+      colors: residualTypes.map(index => dimensionColors[indicatorDimensions[index]]),
+      category: unit => residualTypes.indexOf(unit.leading2024Indicator) },
+  ].map(({ title, labels, colors, category }) => {
+    const shapes = areas.map(unit => {
+      const index = category(unit);
+      return '<a href="#dimension-' + unit.code + '" tabindex="-1"><title>' + esc(areaName(unit) + ' · ' + labels[index]) +
+        '</title><use href="#shape-' + unit.code + '" fill="' + colors[index] + '"/></a>';
+    }).join('');
+    const legend = labels.map((label, index) => '<li><span aria-hidden="true" style="background:' + colors[index] +
+      '"></span>' + esc(label) + '</li>').join('');
+    return '<figure><h4>' + esc(title) + '</h4><svg class="province-map deprivation-map" role="img" aria-label="' +
+      esc(title) + '" viewBox="0 0 ' + mapWidth + ' ' + mapHeight + '">' + shapes + '</svg><ul class="atlas-legend">' +
+      legend + '</ul></figure>';
+  }).join('');
+  const dimensionHeaders = [copy.area, '2014 ' + copy.index, '2024 ' + copy.index,
+    ...copy.dimensions.map(dimension => dimension + ' · ' + copy.fallShare),
+    ...copy.dimensions.map(dimension => dimension + ' · ' + copy.remaining)];
+  const dimensionRows = deprivation.map(unit => '<tr id="dimension-' + unit.code + '"><th scope="row">' + esc(areaName(unit)) +
+    '</th>' + cells([points.format(unit.mpi2014), points.format(unit.mpi2024),
+      ...unit.dimensions.map(item => rate.format(item.fallShare)),
+      ...unit.dimensions.map(item => rate.format(item.share2024))]) + '</tr>').join('');
+  const indicatorHeaders = [copy.indicator, copy.fallPoints, copy.fallShare, copy.remaining, copy.prev2014, copy.prev2024];
+  const indicatorTables = deprivation.map(unit => '<section data-indicator-panel="' + unit.code + '"><h4>' + esc(areaName(unit)) +
+    '</h4><div class="table-scroll"><table>' + headers(indicatorHeaders) + '<tbody>' +
+    unit.indicators.map((item, index) => '<tr><th scope="row">' + esc(copy.indicators[index]) + '</th>' +
+      cells([points.format(item.fallPoints), rate.format(item.fallShare), rate.format(item.share2024),
+        rate.format(item.prevalence2014), rate.format(item.prevalence2024)]) + '</tr>').join('') +
+    '</tbody></table></div></section>').join('');
+  return '<section class="archives province-atlas" id="province-deprivations"><h2>' + esc(copy.title) + '</h2><p>' +
+    esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><div class="figures atlas-grid" aria-label="' +
+    esc(copy.national) + '">' + nationalBars + '</div><p>' + esc(copy.local) + '</p><p>' + esc(copy.persisted) + '</p><div class="figures atlas-grid">' + maps +
+    '</div><p><a href="#province-dimension-table">' + esc(copy.provinceTable) + '</a> · <a href="#province-indicator-table">' +
+    esc(copy.indicatorTable) + '</a></p><div class="table-scroll" id="province-dimension-table"><table>' + headers(dimensionHeaders) +
+    '<tbody>' + dimensionRows + '</tbody></table></div><details id="province-indicator-table"><summary>' + esc(copy.indicatorTable) +
+    '</summary><p><label for="indicator-area">' + esc(copy.area) + '</label> <select id="indicator-area">' +
+    deprivation.map(unit => '<option value="' + unit.code + '">' + esc(areaName(unit)) + '</option>').join('') +
+    '</select></p>' + indicatorTables + '</details><p>' + esc(copy.scope) + '</p><p><a href="' + base +
+    'data/province-dimensions.csv">' + esc(copy.dimensionsCsv) + '</a> · <a href="' + base + 'data/province-indicators.csv">' +
+    esc(copy.indicatorsCsv) + '</a> · <a href="' + esc(provinceSources.rates) + '">' + esc(text.provinces.sources[0]) + '</a></p>' +
+    '<script>{const area=document.querySelector("#indicator-area");const panels=document.querySelectorAll("[data-indicator-panel]");' +
+    'const show=()=>{for(const panel of panels)panel.hidden=panel.dataset.indicatorPanel!==area.value;};' +
+    'area.addEventListener("change",show);show();}</script></section>';
 }
 
 const route = { fr:'', ar:'ar/', en:'en/' };
@@ -435,6 +499,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
     '<a href="#comparison">' + esc(text.comparison.jump) + '</a>',
     '<a href="#province-poverty">' + esc(text.provinces.title) + '</a>',
+    '<a href="#province-deprivations">' + esc(text.deprivations.title) + '</a>',
     '<a href="#archives">' + esc(text.archiveTitle) + '</a>',
     '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
@@ -453,6 +518,7 @@ for (const [lang, text] of Object.entries(translations)) {
       ' <a href="' + esc(data.sources.latestHcp[1]) + '">' + esc(text.latestHcpLabel) + '</a></p><div class="figures">' +
       modernKeys.map(key => figure(key,text,lang)).join('') + '</div></section>',
     provinceAtlas(text,lang,base),
+    deprivationSection(text,lang,base),
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
     '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...modernKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
@@ -540,3 +606,23 @@ const provincesCsv = [
   ]),
 ];
 await writeFile(new URL('provinces.csv', csvFolder), '\uFEFF' + provincesCsv.map(csvRow).join('\r\n') + '\r\n');
+
+const deprivationHeaders = ['hcp_code','area','area_ar','mpi_2014_out_of_100','mpi_2024_out_of_100','hcp_row_2014','hcp_row_2024'];
+const decompositionHeaders = ['share_of_2014_mpi_pct','share_of_2024_mpi_pct','decline_mpi_points','share_of_mpi_decline_pct'];
+const deprivationCells = unit => [unit.code, unit.name, unit.ar, unit.mpi2014, unit.mpi2024, unit.row2014, unit.row2024];
+const componentCells = item => [item.share2014, item.share2024, item.fallPoints, item.fallShare];
+const dimensionCsv = [
+  [...deprivationHeaders,'dimension',...decompositionHeaders,'source_url'],
+  ...deprivation.flatMap(unit => unit.dimensions.map((item, index) => [
+    ...deprivationCells(unit), dimensionKeys[index], ...componentCells(item), provinceSources.rates,
+  ])),
+];
+const indicatorCsv = [
+  [...deprivationHeaders,'indicator','dimension',...decompositionHeaders,'prevalence_2014_pct','prevalence_2024_pct','source_url'],
+  ...deprivation.flatMap(unit => unit.indicators.map((item, index) => [
+    ...deprivationCells(unit), indicatorKeys[index], dimensionKeys[indicatorDimensions[index]],
+    ...componentCells(item), item.prevalence2014, item.prevalence2024, provinceSources.rates,
+  ])),
+];
+await writeFile(new URL('province-dimensions.csv', csvFolder), '\uFEFF' + dimensionCsv.map(csvRow).join('\r\n') + '\r\n');
+await writeFile(new URL('province-indicators.csv', csvFolder), '\uFEFF' + indicatorCsv.map(csvRow).join('\r\n') + '\r\n');

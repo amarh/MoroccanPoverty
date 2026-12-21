@@ -1,5 +1,20 @@
 {
   "fr": {
+    "deprivations": {
+      "title": "Éducation, santé et conditions de vie par province",
+      "intro": "L’IPM combine la proportion de personnes en situation de pauvreté multidimensionnelle et l’intensité de leurs privations. Les parts de la baisse mesurent la contribution à la diminution de l’indice. Les parts de 2024 décrivent ce qui compose l’indice restant.",
+      "findings": "Au niveau national, l’éducation représente 50,2 % de la baisse de l’IPM, devant les conditions de vie (31,4 %) et la santé (18,4 %). C’est la première source de baisse dans 69 des 75 territoires et la première composante de l’IPM de 2024 dans les 75.",
+      "local": "Le manque d’années de scolarité représente 28,8 % de la baisse nationale, suivi de la non-scolarisation des enfants (21,4 %) et du handicap (17,2 %). Les conditions de vie contribuent le plus à la baisse dans cinq territoires, dont Figuig et Azilal. La santé arrive en tête dans la préfecture de Casablanca.",
+      "persisted": "Le nombre insuffisant d’années de scolarité représente la principale privation dans l’IPM de 2024 dans 46 territoires, et le handicap dans les 29 autres. À l’échelle nationale, la privation liée au mode de cuisson a augmenté de 3,8 % à 5,1 % de la population, même si sa contribution absolue à l’IPM a légèrement diminué.",
+      "scope": "Le tableau des indicateurs distingue la part dans l’IPM de la fréquence de chaque privation dans la population. Une contribution négative à la baisse signifie que la composante de l’IPM a augmenté. Cette décomposition ne mesure pas l’effet des politiques.",
+      "dimensions": ["Éducation", "Santé", "Conditions de vie"],
+      "indicators": ["Mortalité infantile", "Handicap", "Non-scolarisation des enfants", "Nombre insuffisant d’années de scolarité", "Électricité", "Eau", "Assainissement", "Logement", "Mode de cuisson", "Moyens de communication"],
+      "national": "Composition nationale de l’IPM", "fallShare": "Part de la baisse de l’IPM (%)", "remaining": "Part de l’IPM en 2024 (%)",
+      "mapFall": "Dimension qui contribue le plus à la baisse", "mapRemaining": "Indicateur dominant dans l’IPM de 2024",
+      "provinceTable": "Voir les trois dimensions par territoire", "indicatorTable": "Explorer les dix indicateurs par territoire",
+      "indicator": "Indicateur", "area": "Territoire", "index": "IPM (sur 100)", "fallPoints": "Baisse (points d’IPM)", "prev2014": "Population privée en 2014 (%)", "prev2024": "Population privée en 2024 (%)",
+      "dimensionsCsv": "Télécharger les dimensions (CSV)", "indicatorsCsv": "Télécharger les indicateurs (CSV)"
+    },
     "provinceAnalysis": {
       "title": "Où la pauvreté a le plus reculé et où elle reste élevée",
       "sections": [
@@ -195,6 +210,21 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "deprivations": {
+      "title": "التعليم والصحة وظروف العيش حسب الإقليم والعمالة",
+      "intro": "يجمع مؤشر الفقر متعدد الأبعاد بين نسبة الأشخاص الذين يعيشون في فقر متعدد الأبعاد وشدة حرمانهم. وتوضح حصص الانخفاض مساهمة كل بُعد في تراجع المؤشر. أما حصص 2024 فتبيّن مكونات المؤشر المتبقية.",
+      "findings": "ساهم التعليم بنحو 50.2% من انخفاض المؤشر وطنياً، تليه ظروف العيش (31.4%) ثم الصحة (18.4%). وكان التعليم أكبر مساهم في الانخفاض في 69 من أصل 75 إقليماً وعمالة، وأكبر مكوّن للمؤشر في 2024 في جميعها.",
+      "local": "ساهم تراجع الحرمان المرتبط بنقص سنوات الدراسة بـ28.8% من الانخفاض الوطني، يليه تراجع عدم تمدرس الأطفال (21.4%) والإعاقة (17.2%). وكانت ظروف العيش أكبر مساهم في الانخفاض في خمس وحدات، من بينها فجيج وأزيلال، فيما تصدرت الصحة في عمالة الدار البيضاء.",
+      "persisted": "كان نقص سنوات الدراسة أهم مؤشر حرمان في مؤشر الفقر لعام 2024 في 46 إقليماً وعمالة، فيما كانت الإعاقة في المقدمة في الـ29 الأخرى. ووطنياً، ارتفع الحرمان المرتبط بطريقة الطهي من 3.8% إلى 5.1% من السكان، رغم انخفاض مساهمته المطلقة في المؤشر بشكل طفيف.",
+      "scope": "يميّز جدول المؤشرات بين الحصة من المؤشر وانتشار الحرمان بين السكان. وتعني المساهمة السالبة في الانخفاض أن مكوّن المؤشر ارتفع. ولا يقيس هذا التفكيك أثر السياسات.",
+      "dimensions": ["التعليم", "الصحة", "ظروف العيش"],
+      "indicators": ["وفيات الأطفال", "الإعاقة", "عدم تمدرس الأطفال", "نقص سنوات الدراسة", "الكهرباء", "الماء", "الصرف الصحي", "السكن", "طريقة الطهي", "وسائل الاتصال"],
+      "national": "مكونات المؤشر على المستوى الوطني", "fallShare": "الحصة من انخفاض المؤشر (%)", "remaining": "الحصة من مؤشر 2024 (%)",
+      "mapFall": "أكبر بُعد مساهم في الانخفاض", "mapRemaining": "أكبر مؤشر حرمان في مؤشر 2024",
+      "provinceTable": "عرض الأبعاد الثلاثة حسب الإقليم والعمالة", "indicatorTable": "استكشاف المؤشرات العشرة لكل إقليم وعمالة",
+      "indicator": "المؤشر", "area": "الإقليم أو العمالة", "index": "المؤشر من 100", "fallPoints": "الانخفاض بنقاط المؤشر", "prev2014": "نسبة السكان المحرومين في 2014 (%)", "prev2024": "نسبة السكان المحرومين في 2024 (%)",
+      "dimensionsCsv": "تنزيل بيانات الأبعاد (CSV)", "indicatorsCsv": "تنزيل بيانات المؤشرات (CSV)"
+    },
     "provinceAnalysis": {
       "title": "أين تراجع الفقر أكثر وأين ظل مرتفعاً؟",
       "sections": [
@@ -390,6 +420,21 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "deprivations": {
+      "title": "Education, health and living conditions by province",
+      "intro": "The Multidimensional Poverty Index (MPI) combines the poverty rate with the intensity of deprivation. The share of the decline measures how much each component contributed to the fall in the index. The 2024 share shows what makes up the remaining index.",
+      "findings": "Nationally, education accounted for 50.2% of the MPI decline, followed by living conditions (31.4%) and health (18.4%). Education contributed most to the decline in 69 of 75 areas and was the largest component of the 2024 MPI in all 75.",
+      "local": "Insufficient years of schooling accounted for 28.8% of the national index decline, followed by child non-attendance (21.4%) and disability (17.2%). Living conditions contributed most in five areas, including Figuig and Azilal. Health contributed most in Casablanca prefecture.",
+      "persisted": "Insufficient years of schooling was the largest individual contributor to the 2024 MPI in 46 areas and disability in the other 29. Nationally, cooking deprivation became more common, rising from 3.8% to 5.1% of the population, even as its absolute MPI contribution fell slightly.",
+      "scope": "The indicator table distinguishes shares of the MPI from the prevalence of each deprivation in the population. A negative contribution to the decline means the MPI component increased. The decomposition cannot identify policy effects.",
+      "dimensions": ["Education", "Health", "Living conditions"],
+      "indicators": ["Child mortality", "Disability", "Child non-attendance", "Insufficient years of schooling", "Electricity", "Water", "Sanitation", "Housing", "Cooking method", "Communication assets"],
+      "national": "National MPI composition", "fallShare": "Share of MPI decline (%)", "remaining": "Share of 2024 MPI (%)",
+      "mapFall": "Dimension contributing most to the decline", "mapRemaining": "Largest indicator in the 2024 MPI",
+      "provinceTable": "View all three dimensions by area", "indicatorTable": "Explore the ten indicators by area",
+      "indicator": "Indicator", "area": "Area", "index": "MPI (out of 100)", "fallPoints": "Decline (MPI points)", "prev2014": "Population deprived in 2014 (%)", "prev2024": "Population deprived in 2024 (%)",
+      "dimensionsCsv": "Download dimension data (CSV)", "indicatorsCsv": "Download indicator data (CSV)"
+    },
     "provinceAnalysis": {
       "title": "Where poverty fell most and where it remained high",
       "sections": [

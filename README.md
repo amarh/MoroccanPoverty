@@ -8,6 +8,7 @@ A research project on the evolution of poverty in Morocco, following the data, c
 - [Compare event rankings with consistent survey coverage](https://amarh.github.io/MoroccanPoverty/en/#event-coverage-ranking).
 - [Explore provincial multidimensional poverty in 2014 and 2024](https://amarh.github.io/MoroccanPoverty/en/#province-poverty).
 - [Read the analysis of provincial declines, persistent deprivation and estimated counts](analysis/provincial-poverty-2014-2024.md).
+- [Explore education, health and living conditions in provincial multidimensional poverty](https://amarh.github.io/MoroccanPoverty/en/#province-deprivations).
 - [Read the analysis of the largest observed increases and declines](analysis/event-changes.md).
 - [Read the analysis of the long-run poverty comparison](analysis/comparison-1959-2025.md).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).

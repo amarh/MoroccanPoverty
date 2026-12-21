@@ -8,6 +8,11 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+PREVALENCE_COLS = "I J K L M N O P Q R".split()
+INDICATOR_SHARE_COLS = "S T U V W X Y Z AA AB".split()
+DIMENSION_SHARE_COLS = "AD AC AE".split()
+DECLINE_SHARE_COLS = "AH AG AI".split()
+
 
 def worksheet_rows(path, sheet_number):
     with ZipFile(path) as workbook:
@@ -67,9 +72,22 @@ def extract(sources, output):
     assert len(ids) == 75
     populations = read_population(sources)
     provinces = {}
+    deprivations = {}
     for row, cells in worksheet_rows(sources / "hcp-converted.xlsx", 1):
         if cells.get("C") == "région":
             region = int(cells["B"])
+        if cells.get("C") in ("national", "province"):
+            code, year = cells["B"], cells["D"]
+            unit = deprivations.setdefault(code, {"code": code})
+            unit[year] = {
+                "row": row,
+                "mpi": float(cells["E"]),
+                "prevalence": [float(cells[col]) for col in PREVALENCE_COLS],
+                "indicatorShares": [float(cells[col]) for col in INDICATOR_SHARE_COLS],
+                "dimensionShares": [float(cells[col]) for col in DIMENSION_SHARE_COLS],
+            }
+            if year == "2024":
+                unit["declineShares"] = [float(cells[col]) for col in DECLINE_SHARE_COLS]
         if cells.get("C") != "province":
             continue
         name, code, year = cells["A"], cells["B"], int(cells["D"])
@@ -91,6 +109,11 @@ def extract(sources, output):
     assert all("2014" in item and "2024" in item for item in provinces.values())
     output.joinpath("provinces.json").write_text(
         json.dumps(list(provinces.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    assert set(deprivations) == {"0", *provinces}
+    assert all({"2014", "2024", "declineShares"}.issubset(unit) for unit in deprivations.values())
+    output.joinpath("province-deprivations.json").write_text(
+        json.dumps(list(deprivations.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     output.joinpath("province-boundaries.geojson").write_bytes(boundary_path.read_bytes())
 
