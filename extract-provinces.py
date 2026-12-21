@@ -14,6 +14,16 @@ DIMENSION_SHARE_COLS = "AD AC AE".split()
 DECLINE_SHARE_COLS = "AH AG AI".split()
 
 
+def deprivation_cells(row, cells):
+    return {
+        "row": row,
+        "mpi": float(cells["E"]),
+        "prevalence": [float(cells[col]) for col in PREVALENCE_COLS],
+        "indicatorShares": [float(cells[col]) for col in INDICATOR_SHARE_COLS],
+        "dimensionShares": [float(cells[col]) for col in DIMENSION_SHARE_COLS],
+    }
+
+
 def worksheet_rows(path, sheet_number):
     with ZipFile(path) as workbook:
         strings = [
@@ -79,13 +89,7 @@ def extract(sources, output):
         if cells.get("C") in ("national", "province"):
             code, year = cells["B"], cells["D"]
             unit = deprivations.setdefault(code, {"code": code})
-            unit[year] = {
-                "row": row,
-                "mpi": float(cells["E"]),
-                "prevalence": [float(cells[col]) for col in PREVALENCE_COLS],
-                "indicatorShares": [float(cells[col]) for col in INDICATOR_SHARE_COLS],
-                "dimensionShares": [float(cells[col]) for col in DIMENSION_SHARE_COLS],
-            }
+            unit[year] = deprivation_cells(row, cells)
             if year == "2024":
                 unit["declineShares"] = [float(cells[col]) for col in DECLINE_SHARE_COLS]
         if cells.get("C") != "province":
@@ -114,6 +118,16 @@ def extract(sources, output):
     assert all({"2014", "2024", "declineShares"}.issubset(unit) for unit in deprivations.values())
     output.joinpath("province-deprivations.json").write_text(
         json.dumps(list(deprivations.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    residence = {code: {"code": code, "urban": {}, "rural": {}} for code in deprivations}
+    for sheet, setting in [(2, "urban"), (3, "rural")]:
+        for row, cells in worksheet_rows(sources / "hcp-converted.xlsx", sheet):
+            if cells.get("C") in ("national", "province"):
+                by_year = residence[cells["B"]][setting]
+                assert cells["D"] not in by_year
+                by_year[cells["D"]] = deprivation_cells(row, cells)
+    output.joinpath("province-residence.json").write_text(
+        json.dumps(list(residence.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     output.joinpath("province-boundaries.geojson").write_bytes(boundary_path.read_bytes())
 

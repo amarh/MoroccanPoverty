@@ -3,6 +3,7 @@ import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, ev
   earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
 import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
 import { dimensionColors, dimensionKeys, indicatorDimensions, indicatorKeys, loadProvinceDeprivations } from './province-deprivations.mjs';
+import { levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -22,6 +23,7 @@ const eventResults = eventComparisons(timeline, eventWindows, comparison);
 const rankedEvents = rankEventComparisons(eventResults);
 const provinces = await loadProvinceMaps();
 const deprivation = await loadProvinceDeprivations(provinces);
+const residence = await loadProvinceResidence(provinces);
 const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
@@ -482,6 +484,70 @@ function deprivationSection(text, lang, base) {
     'area.addEventListener("change",show);show();}</script></section>';
 }
 
+function residenceSection(text, lang, base) {
+  const copy = text.residenceGaps;
+  const dimensions = text.deprivations.dimensions;
+  const [national, ...areas] = residence;
+  const display = new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
+  const format = value => value == null ? '—' : display.format(value);
+  const name = unit => lang === 'ar' ? unit.ar : unit.code === '0' ? text.coverage[0] : unit.name;
+  const coverage = unit => unit.missing.map(key => copy[key.slice(0, -4)] + ' ' + key.slice(-4)).join(' · ');
+  const head = labels => '<thead><tr>' + labels.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead>';
+  const numericCells = item => [item.urban2014, item.rural2014, item.gap2014, item.urban2024, item.rural2024, item.gap2024, item.change]
+    .map(value => '<td><bdi>' + format(value) + '</bdi></td>').join('') + '<td>' + esc(copy.trends[item.trend]) + '</td>';
+  const gapHeaders = ['2014','2024'].flatMap(year => [copy.urban,copy.rural,copy.gap].map(label => label + ' ' + year));
+  gapHeaders.push(copy.change, copy.trend);
+  const missingCell = unit => '<td class="gap-coverage">' + esc(coverage(unit) || '—') + '</td>';
+  const maps = dimensions.map((dimension, index) => [
+    { field: 'trend', title: copy.trend, colors: trendColors, labels: copy.trends },
+    { field: 'level', title: copy.level, colors: levelColors, labels: copy.levels },
+  ].map(({ field, title, colors, labels }) => {
+    const heading = dimension + ' · ' + title;
+    const paths = areas.map(unit => {
+      const item = unit.dimensions[index];
+      const tooltip = name(unit) + ' · ' + format(item.gap2014) + ' → ' + format(item.gap2024) +
+        (unit.missing.length ? ' · ' + copy.missing + ' · ' + coverage(unit) : '');
+      return '<a href="#res-gap-' + unit.code + '-' + index + '" tabindex="-1"><title>' + esc(tooltip) +
+        '</title><use href="#shape-' + unit.code + '" fill="' + colors[item[field]] + '"/></a>';
+    }).join('');
+    const legend = Object.entries(colors).map(([key, color]) =>
+      '<li><span aria-hidden="true" style="background:' + color + '"></span>' + esc(labels[key]) + '</li>').join('');
+    return '<figure><h4>' + esc(heading) + '</h4><svg class="province-map residence-map" role="img" aria-label="' +
+      esc(heading) + '" viewBox="0 0 ' + mapWidth + ' ' + mapHeight + '">' + paths + '</svg><ul class="atlas-legend">' +
+      legend + '</ul></figure>';
+  }).join('')).join('');
+  const nationalRows = national.dimensions.map((item,i) => '<tr><th scope="row">' + esc(dimensions[i]) + '</th>' +
+    numericCells(item) + '</tr>').join('');
+  const provinceRows = areas.map(unit => unit.dimensions.map((item,i) =>
+    '<tr id="res-gap-' + unit.code + '-' + i + '"><th scope="row">' + esc(name(unit)) + '</th><td>' +
+    esc(dimensions[i]) + '</td>' + numericCells(item) + missingCell(unit) + '</tr>').join('')).join('');
+  const indicatorPanels = residence.map(unit =>
+    '<section data-residence-panel="' + unit.code + '"><h4>' + esc(name(unit)) + '</h4>' +
+    (unit.missing.length ? '<p>' + esc(copy.missing + ' · ' + coverage(unit)) + '</p>' : '') +
+    '<div class="table-scroll"><table>' + head([text.deprivations.indicator, ...gapHeaders]) + '<tbody>' +
+    unit.indicators.map((item, i) => '<tr><th scope="row">' + esc(text.deprivations.indicators[i]) + '</th>' +
+      numericCells(item) + '</tr>').join('') + '</tbody></table></div></section>').join('');
+  return '<section class="archives province-atlas" id="province-residence-gaps"><h2>' + esc(copy.title) + '</h2><p>' +
+    esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-residence-table">' + esc(copy.dimensionsTable) +
+    '</a> · <a href="#residence-indicator-table">' + esc(copy.indicatorsTable) + '</a></p><h3>' + esc(copy.national) +
+    '</h3><div class="table-scroll"><table>' + head([copy.dimension, ...gapHeaders]) + '<tbody>' +
+    nationalRows + '</tbody></table></div><div class="figures atlas-grid">' + maps + '</div><p>' + esc(copy.coverage) +
+    '</p><p>' + esc(copy.method) + '</p><details id="province-residence-table" open><summary>' + esc(copy.dimensionsTable) +
+    '</summary><div class="table-scroll"><table>' + head([text.provinces.place, copy.dimension, ...gapHeaders, copy.missing]) +
+    '<tbody>' + provinceRows + '</tbody></table></div></details><p>' + esc(copy.indicators) +
+    '</p><details id="residence-indicator-table"><summary>' + esc(copy.indicatorsTable) +
+    '</summary><p><label for="residence-area">' + esc(text.deprivations.area) + '</label> <select id="residence-area">' +
+    residence.map(unit => '<option value="' + unit.code + '">' + esc(name(unit)) + '</option>').join('') +
+    '</select></p>' + indicatorPanels + '</details><p><a href="' + base + 'data/province-residence-dimensions.csv">' +
+    esc(copy.dimensionsCsv) + '</a> · <a href="' + base + 'data/province-residence-indicators.csv">' + esc(copy.indicatorsCsv) +
+    '</a> · <a href="' + esc(provinceSources.rates) + '">' + esc(text.provinces.sources[0]) + '</a></p>' +
+    '<script>{const area=document.querySelector("#residence-area");const panels=document.querySelectorAll("[data-residence-panel]");' +
+    'const show=()=>{for(const panel of panels)panel.hidden=panel.dataset.residencePanel!==area.value;};' +
+    'area.addEventListener("change",show);show();}</script></section>';
+}
+
 const route = { fr:'', ar:'ar/', en:'en/' };
 const names = { fr:'Français', ar:'العربية', en:'English' };
 for (const [lang, text] of Object.entries(translations)) {
@@ -500,6 +566,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a href="#comparison">' + esc(text.comparison.jump) + '</a>',
     '<a href="#province-poverty">' + esc(text.provinces.title) + '</a>',
     '<a href="#province-deprivations">' + esc(text.deprivations.title) + '</a>',
+    '<a href="#province-residence-gaps">' + esc(text.residenceGaps.title) + '</a>',
     '<a href="#archives">' + esc(text.archiveTitle) + '</a>',
     '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
@@ -519,6 +586,7 @@ for (const [lang, text] of Object.entries(translations)) {
       modernKeys.map(key => figure(key,text,lang)).join('') + '</div></section>',
     provinceAtlas(text,lang,base),
     deprivationSection(text,lang,base),
+    residenceSection(text,lang,base),
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
     '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...modernKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
@@ -626,3 +694,17 @@ const indicatorCsv = [
 ];
 await writeFile(new URL('province-dimensions.csv', csvFolder), '\uFEFF' + dimensionCsv.map(csvRow).join('\r\n') + '\r\n');
 await writeFile(new URL('province-indicators.csv', csvFolder), '\uFEFF' + indicatorCsv.map(csvRow).join('\r\n') + '\r\n');
+
+for (const [kind, keys] of [['dimensions', dimensionKeys], ['indicators', indicatorKeys]]) {
+  const rows = [
+    ['hcp_code','area','area_ar','series','unit','urban_2014','rural_2014','gap_2014','urban_2024','rural_2024','gap_2024',
+      'change_in_signed_gap','trend','missing_residence_observations','urban_2014_source_row','rural_2014_source_row',
+      'urban_2024_source_row','rural_2024_source_row','source_url'],
+    ...residence.flatMap(unit => unit[kind].map((item, i) => [
+      unit.code, unit.name, unit.ar, keys[i], kind === 'dimensions' ? 'MPI points' : 'percentage points',
+      item.urban2014, item.rural2014, item.gap2014, item.urban2024, item.rural2024, item.gap2024, item.change,
+      item.trend, unit.missing.join('|'), ...unit.rows, provinceSources.rates,
+    ])),
+  ];
+  await writeFile(new URL('province-residence-' + kind + '.csv', csvFolder), '\uFEFF' + rows.map(csvRow).join('\r\n') + '\r\n');
+}

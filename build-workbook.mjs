@@ -5,8 +5,9 @@ import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
 import sharp from 'sharp';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
   earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
-import { loadProvinceMaps, nationalProvinceRates, provinceSources, workbookAtlas } from './province-maps.mjs';
+import { loadProvinceMaps, nationalProvinceRates, provinceSources, renderProvinceAtlas, workbookAtlas } from './province-maps.mjs';
 import { indicatorDimensions, loadProvinceDeprivations } from './province-deprivations.mjs';
+import { gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -159,9 +160,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Province data', 2014, 2024, 'HCP rates, census population and estimated counts', '75 provinces and prefectures', 75],
   ['MPI dimensions', 2014, 2024, 'Education, health and living conditions', 'National and 75 areas', 76],
   ['MPI indicators', 2014, 2024, 'Contribution and prevalence for ten deprivations', 'National and 75 areas', 760],
+  ['Residence dimension gaps', 2014, 2024, 'Urban and rural gaps by MPI dimension', 'National and 75 areas', 228],
+  ['Residence indicator gaps', 2014, 2024, 'Urban and rural gaps in deprivation prevalence', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A34').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A36').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -700,6 +703,82 @@ workbook.recalculate();
 series(indicatorTab, indicatorChart, 'Contribution to decline', 'O', 'P', 8, 17, 0, false);
 series(indicatorTab, indicatorChart, '2024 component', 'O', 'Q', 8, 17, 1, false);
 
+const residence = await loadProvinceResidence(provinces);
+const residenceCopy = translations.en.residenceGaps;
+const trendLabels = residenceCopy.trends;
+const residenceDimensions = sheet('Residence dimension gaps', 'Urban–rural gaps by MPI dimension', [
+  'The rural minus urban gap is measured in MPI points. Positive values indicate higher rural deprivation.',
+  'Fahs-Anjra and Aousserd have gaps for 2024 only. Rural figures are absent for Rabat and Casablanca in both years.',
+  'A narrowing gap can still be large. Urban and rural classifications follow each census.',
+], [13, 39, 18, 14, 14, 14, 14, 14, 14, 15, 21, 32, 14, 14, 14, 14]);
+const residenceIndicators = sheet('Residence indicator gaps', 'Urban–rural gaps for the ten deprivation indicators', [
+  'Gap = rural minus urban prevalence, in percentage points. A positive gap indicates higher rural deprivation.',
+  'Comparisons with missing residence observations are blank. The coverage column lists the missing observations.',
+  'The trend compares the size of the gap with a 0.01-point tolerance and reports sign reversals separately.',
+], [13, 39, 36, 14, 14, 14, 14, 14, 14, 15, 21, 32, 14, 14, 14, 14]);
+sourceLink(residenceDimensions, 6, 'A', 'HCP residence tables', provinceSources.rates);
+sourceLink(residenceDimensions, 6, 'C', 'Go to comparison table', "#'Residence dimension gaps'!A58");
+sourceLink(residenceDimensions, 6, 'F', 'Boundary data · © OpenStreetMap, ODbL', provinceSources.boundaries);
+sourceLink(residenceIndicators, 6, 'A', 'HCP residence tables', provinceSources.rates);
+const residenceHeaders = ['HCP code','Area','Series','Urban 2014','Rural 2014','Gap 2014','Urban 2024','Rural 2024',
+  'Gap 2024','Change in gap','Trend','Missing observations','Urban 2014 row','Rural 2014 row','Urban 2024 row','Rural 2024 row'];
+const residenceTables = [
+  { tab: residenceDimensions, field: 'dimensions', labels: deprivationCopy.dimensions, header: 58 },
+  { tab: residenceIndicators, field: 'indicators', labels: deprivationCopy.indicators, header: 7 },
+];
+const fmtMissing = unit => unit.missing.map(key => residenceCopy[key.slice(0, -4)] + ' ' + key.slice(-4)).join(' · ');
+for (const { tab, field, labels, header } of residenceTables) {
+  const records = residence.flatMap(unit => unit[field].map((item, i) => ({ unit, item, label: labels[i] })));
+  table(tab, residenceHeaders, records.map(({ unit, item, label }) => [
+    unit.code, unit.name, label, item.urban2014, item.rural2014, null, item.urban2024, item.rural2024,
+    null, null, null, fmtMissing(unit) || null, ...unit.rows.map(value => value ?? null),
+  ]), { headerRow: header, frozenRows: field === 'dimensions' ? 6 : 7 });
+  const last = header + records.length;
+  tab.getRange('D' + (header + 1) + ':J' + last).setNumberFormat('0.00;-0.00;0.00');
+  tab.getRange('L' + (header + 1) + ':L' + last).format.wrapText = true;
+  records.forEach(({ unit }, index) => {
+    const row = index + header + 1;
+    const older = 'F' + row;
+    const newer = 'I' + row;
+    const absoluteChange = 'ABS(' + newer + ')-ABS(' + older + ')';
+    tab.getRange(older).formulas = [['=IF(COUNT(D' + row + ':E' + row + ')=2,E' + row + '-D' + row + ',"")']];
+    tab.getRange(newer + ':K' + row).formulas = [[
+      '=IF(COUNT(G' + row + ':H' + row + ')=2,H' + row + '-G' + row + ',"")',
+      '=IF(COUNT(' + older + ',' + newer + ')=2,' + newer + '-' + older + ',"")',
+      '=IF(COUNT(' + older + ',' + newer + ')<>2,"' + trendLabels.missing +
+        '",IF(AND(ABS(' + older + ')>=' + gapTolerance + ',ABS(' + newer + ')>=' + gapTolerance + ',' +
+        older + '*' + newer + '<0),"' + trendLabels.reversed + '",IF(' + absoluteChange + '>=' + gapTolerance + ',"' +
+        trendLabels.widened + '",IF(' + absoluteChange + '<=-' + gapTolerance + ',"' + trendLabels.narrowed +
+        '","' + trendLabels.stable + '"))))',
+    ]];
+    if (unit.missing.length) tab.getRange('K' + row + ':L' + row).format.fill = '#F1E9D7';
+  });
+}
+residenceDimensions.getRange('A7:D10').values = [
+  ['National gap', '2014 MPI points', '2024 MPI points', 'Change'],
+  ...deprivationCopy.dimensions.map((label, i) => {
+    const item = residence[0].dimensions[i];
+    return [label, item.gap2014, item.gap2024, item.change];
+  }),
+];
+residenceDimensions.getRange('A7:D7').format.fill = '#DBEBE5';
+residenceDimensions.getRange('B8:D10').setNumberFormat('0.00;-0.00;0.00');
+const gapMapViews = [
+  { field: 'trend', title: 'Gap trend', colors: trendColors, labels: { ...trendLabels, missing: 'Missing' } },
+  { field: 'level', title: '2024 gap (MPI points)', colors: levelColors, labels: { ...residenceCopy.levels, missing: 'Missing' } },
+].flatMap(({ field, title, colors, labels }) => deprivationCopy.dimensions.map((name, i) => ({
+  title: name + ' · ' + title,
+  colors: Object.values(colors),
+  legendFontSize: field === 'level' ? 10 : 12,
+  labels: Object.keys(colors).map(key => labels[key]),
+  color: unit => colors[unit.dimensions[i][field]],
+})));
+const gapAtlasPng = await sharp(Buffer.from(renderProvinceAtlas(residence.slice(1), gapMapViews)), { density: 144 }).png().toBuffer();
+residenceDimensions.images.add({
+  dataUrl: 'data:image/png;base64,' + gapAtlasPng.toString('base64'),
+  anchor: { from: { row: 10, col: 0 }, extent: { widthPx: 1170, heightPx: 895 } },
+});
+
 workbook.recalculate();
 const folder = new URL('docs/assets/', import.meta.url);
 await mkdir(folder, { recursive: true });
@@ -735,6 +814,21 @@ for (const [name, range, expected] of checks) {
 assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 22);
 const savedDimensions = saved.worksheets.getItem('MPI dimensions');
 const savedIndicators = saved.worksheets.getItem('MPI indicators');
+for (const { tab, field, header } of residenceTables) {
+  const sheet = saved.worksheets.getItem(tab.name);
+  const expected = residence.flatMap(unit => unit[field]);
+  const results = sheet.getRange('D' + (header + 1) + ':K' + (header + expected.length)).values;
+  expected.forEach((item, index) => {
+    const values = [item.urban2014, item.rural2014, item.gap2014, item.urban2024, item.rural2024, item.gap2024, item.change];
+    values.forEach((value, j) => {
+      const actual = results[index][j];
+      if (value == null) assert.ok(actual == null || actual === '');
+      else assert.ok(Math.abs(actual - value) < 1e-10);
+    });
+    assert.equal(results[index][7], trendLabels[item.trend]);
+  });
+}
+assert.equal(saved.worksheets.getItem('Residence dimension gaps').images.items.length, 1);
 assert.equal(savedDimensions.getRange('A' + dimensionStart + ':A' + dimensionLast).values.length, 76);
 assert.deepEqual(savedDimensions.getRange('F' + dimensionStart + ':K' + dimensionLast).values,
   deprivation.map(unit => [...unit.dimensions.map(item => item.fallShare), ...unit.dimensions.map(item => item.share2024)]));
@@ -809,9 +903,9 @@ assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
     ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],
-    ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41']]) {
+    ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41'], ['Residence dimension gaps', 'A1:K60']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified the saved workbook, all 76 MPI dimension profiles, 760 indicator comparisons, and existing charts.');
+console.log('Verified residence gaps, missing observations, both atlases, existing MPI tables and charts.');

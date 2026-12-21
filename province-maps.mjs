@@ -74,21 +74,27 @@ export const englishMapTitles = [
 ];
 
 export function workbookAtlas(provinces) {
-  const panels = [0, 1, 4, 2, 3, 5].map((index, position) => {
-    const view = atlasViews[index];
+  const views = [0, 1, 4, 2, 3, 5].map(index => ({
+    ...atlasViews[index], title: englishMapTitles[index], color: province => provinceColor(province, atlasViews[index]),
+  }));
+  return renderProvinceAtlas(provinces, views);
+}
+
+export function renderProvinceAtlas(provinces, views) {
+  const panels = views.map((view, position) => {
     const x = 18 + position % 3 * 385;
     const y = 10 + Math.floor(position / 3) * 442;
-    const paths = provinces.map(province => '<path d="' + province.path + '" fill="' + provinceColor(province, view) +
+    const paths = provinces.map(province => '<path d="' + province.path + '" fill="' + view.color(province) +
       '" stroke="#ffffff" stroke-width=".65" fill-rule="evenodd"/>').join('');
     const swatches = view.labels.map((label, i) => {
       const width = 360 / view.labels.length;
       const offset = (i + .5) * width;
       return '<rect x="' + (offset - 8) + '" y="400" width="16" height="10" rx="2" fill="' + view.colors[i] +
         '" stroke="#536d63" stroke-width=".35"/><text x="' + offset +
-        '" y="426" text-anchor="middle" font-size="12">' + label.replaceAll('<', '&lt;') + '</text>';
+        '" y="426" text-anchor="middle" font-size="' + (view.legendFontSize ?? 12) + '">' + label.replaceAll('<', '&lt;') + '</text>';
     }).join('');
     return '<g transform="translate(' + x + ' ' + y + ')"><text x="0" y="22" font-size="17" font-weight="700">' +
-      englishMapTitles[index] + '</text><g transform="translate(0 30)">' + paths + '</g>' + swatches + '</g>';
+      view.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</text><g transform="translate(0 30)">' + paths + '</g>' + swatches + '</g>';
   }).join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="895" viewBox="0 0 1170 895">' +
     '<rect width="100%" height="100%" fill="#ffffff"/><g font-family="Arial,sans-serif" fill="#253d36">' + panels + '</g></svg>';

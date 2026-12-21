@@ -1,5 +1,19 @@
 {
   "fr": {
+    "residenceGaps": {
+      "title": "Écarts de privation entre milieux rural et urbain par province",
+      "intro": "L’écart est la composante rurale moins la composante urbaine, en points d’IPM sur 100. Les cartes de gauche montrent où l’écart s’est resserré, creusé ou inversé. Celles de droite montrent l’écart qui subsiste en 2024.",
+      "findings": "Sur 71 territoires comparables, l’écart s’est resserré dans 69 pour l’éducation, 68 pour la santé et 70 pour les conditions de vie. En 2024, les privations liées aux conditions de vie pesaient davantage dans l’IPM rural dans les 73 territoires observables. Figuig conservait les plus forts écarts d’éducation (7,93 points d’IPM) et de conditions de vie (7,71 points). Taza enregistrait le plus fort écart de santé (1,70 point).",
+      "indicators": "Au niveau national, l’écart d’accès à l’eau a reculé de 32,3 à 19,2 points de pourcentage. Pour le mode de cuisson, il s’est creusé de 8,8 à 12,9 points.",
+      "coverage": "Fahs-Anjra et Aousserd ont un écart exploitable en 2024 seulement. Rabat et Casablanca n’ont aucun taux rural publié dans ces tableaux. Les codes provinciaux sont appariés, et le classement urbain ou rural reflète chaque recensement.",
+      "method": "Un écart positif indique une privation plus élevée en milieu rural. La classification repose sur l’évolution de l’écart absolu, avec une marge de 0,01 point. Les inversions sont signalées séparément. Les dix indicateurs utilisent des écarts de prévalence en points de pourcentage.",
+      "trend": "Évolution de l’écart", "level": "Écart en 2024", "national": "Écarts nationaux par dimension",
+      "dimensionsTable": "Voir les écarts par province et dimension", "indicatorsTable": "Explorer les écarts des dix indicateurs",
+      "urban": "Urbain", "rural": "Rural", "gap": "Écart", "change": "Variation de l’écart", "missing": "Données manquantes", "dimension": "Dimension",
+      "trends": {"narrowed":"Resserrement","widened":"Creusement","reversed":"Inversion","stable":"Quasi stable","missing":"Comparaison manquante"},
+      "levels": {"ruralHigh":"Rural ≥3","ruralMid":"Rural 1–<3","ruralLow":"Rural <1","urban":"Urbain plus élevé","even":"Quasi nul","missing":"Données manquantes"},
+      "dimensionsCsv": "Télécharger les écarts par dimension (CSV)", "indicatorsCsv": "Télécharger les écarts par indicateur (CSV)"
+    },
     "deprivations": {
       "title": "Éducation, santé et conditions de vie par province",
       "intro": "L’IPM combine la proportion de personnes en situation de pauvreté multidimensionnelle et l’intensité de leurs privations. Les parts de la baisse mesurent la contribution à la diminution de l’indice. Les parts de 2024 décrivent ce qui compose l’indice restant.",
@@ -210,6 +224,20 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "residenceGaps": {
+      "title": "فجوات الحرمان بين الوسطين القروي والحضري حسب الإقليم",
+      "intro": "الفجوة هي المكوّن القروي مطروحاً منه المكوّن الحضري، بنقاط مؤشر الفقر من 100. وتبين خرائط التغير أين تقلصت الفجوة وأين اتسعت أو انعكس اتجاهها. وتوضح خرائط 2024 الفجوة المتبقية.",
+      "findings": "من أصل 71 إقليماً وعمالة قابلة للمقارنة، تقلصت الفجوة في 69 في التعليم و68 في الصحة و70 في ظروف العيش. وفي 2024 كانت مساهمة الحرمان في ظروف العيش أعلى في المؤشر القروي في جميع المناطق الـ73 التي تتوفر فيها بيانات الوسطين. وسجلت فجيج أكبر فجوتين في التعليم (7.93 نقاط من المؤشر) وظروف العيش (7.71)، وسجلت تازة أكبر فجوة صحية (1.70 نقطة).",
+      "indicators": "وطنياً، تقلصت فجوة الحرمان من الماء من 32.3 إلى 19.2 نقطة مئوية. واتسعت فجوة الحرمان المرتبط بطريقة الطهي من 8.8 إلى 12.9 نقطة مئوية.",
+      "coverage": "تتوفر فجوة قابلة للحساب في فحص أنجرة وأوسرد في 2024 فقط. ولا تنشر هذه الجداول معدلات قروية للرباط والدار البيضاء. وطوبقت الرموز الإقليمية، بينما يعكس التصنيف الحضري والقروي كل إحصاء على حدة.",
+      "method": "تعني الفجوة الموجبة حرماناً أعلى في الوسط القروي. ويستند التصنيف إلى تغير القيمة المطلقة للفجوة بهامش 0.01 نقطة، مع تمييز انعكاس الاتجاه. وتعبر المؤشرات العشرة عن فروق في انتشار الحرمان بالنقاط المئوية.",
+      "trend": "تغير الفجوة", "level": "الفجوة في 2024", "national": "الفجوات الوطنية حسب البُعد",
+      "dimensionsTable": "عرض الفجوات حسب الإقليم والبُعد", "indicatorsTable": "استكشاف فجوات المؤشرات العشرة",
+      "urban": "حضري", "rural": "قروي", "gap": "الفجوة", "change": "تغير الفجوة", "missing": "بيانات غير متاحة", "dimension": "البُعد",
+      "trends": {"narrowed":"تقلصت","widened":"اتسعت","reversed":"انعكس الاتجاه","stable":"شبه مستقرة","missing":"المقارنة غير متاحة"},
+      "levels": {"ruralHigh":"قروي 3 فأكثر","ruralMid":"قروي 1 إلى أقل من 3","ruralLow":"قروي أقل من 1","urban":"أعلى في الحضر","even":"شبه منعدمة","missing":"بيانات غير متاحة"},
+      "dimensionsCsv": "تنزيل فجوات الأبعاد (CSV)", "indicatorsCsv": "تنزيل فجوات المؤشرات (CSV)"
+    },
     "deprivations": {
       "title": "التعليم والصحة وظروف العيش حسب الإقليم والعمالة",
       "intro": "يجمع مؤشر الفقر متعدد الأبعاد بين نسبة الأشخاص الذين يعيشون في فقر متعدد الأبعاد وشدة حرمانهم. وتوضح حصص الانخفاض مساهمة كل بُعد في تراجع المؤشر. أما حصص 2024 فتبيّن مكونات المؤشر المتبقية.",
@@ -420,6 +448,20 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "residenceGaps": {
+      "title": "Urban–rural deprivation gaps by province",
+      "intro": "The gap is the rural component minus the urban component, in MPI points on a 0–100 scale. The change maps show where the gap narrowed, widened or reversed. The 2024 maps show how much of the gap remained.",
+      "findings": "Of 71 comparable areas, gaps narrowed in 69 for education, 68 for health and 70 for living conditions. In 2024 the living-conditions component remained higher in rural areas in all 73 places with both residence figures. Figuig had the largest education and living-conditions gaps, at 7.93 and 7.71 MPI points. Taza had the largest health gap at 1.70 points.",
+      "indicators": "Nationally, the water-deprivation gap narrowed from 32.3 to 19.2 percentage points. The gap in cooking deprivation widened from 8.8 to 12.9 points.",
+      "coverage": "Fahs-Anjra and Aousserd have calculable gaps in 2024 only. Rabat and Casablanca have no rural figures in these tables. Province codes match across years, and urban and rural classifications follow each census.",
+      "method": "Positive gaps mean higher rural deprivation. The trend uses the change in the absolute gap with a 0.01-point tolerance. Sign reversals are flagged separately. For the ten individual indicators, gaps measure differences in prevalence in percentage points.",
+      "trend": "Change in the gap", "level": "2024 gap", "national": "National gaps by dimension",
+      "dimensionsTable": "View gaps by province and dimension", "indicatorsTable": "Explore the ten indicator gaps",
+      "urban": "Urban", "rural": "Rural", "gap": "Gap", "change": "Change in gap", "missing": "Missing data", "dimension": "Dimension",
+      "trends": {"narrowed":"Narrowed","widened":"Widened","reversed":"Reversed","stable":"Little change","missing":"Comparison missing"},
+      "levels": {"ruralHigh":"Rural ≥3","ruralMid":"Rural 1–<3","ruralLow":"Rural <1","urban":"Urban higher","even":"Near zero","missing":"Missing data"},
+      "dimensionsCsv": "Download dimension gaps (CSV)", "indicatorsCsv": "Download indicator gaps (CSV)"
+    },
     "deprivations": {
       "title": "Education, health and living conditions by province",
       "intro": "The Multidimensional Poverty Index (MPI) combines the poverty rate with the intensity of deprivation. The share of the decline measures how much each component contributed to the fall in the index. The 2024 share shows what makes up the remaining index.",
