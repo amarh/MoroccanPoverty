@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
+const eventWindows = JSON.parse(await readFile(new URL('data/event-windows.json', import.meta.url), 'utf8'));
+const translations = JSON.parse(await readFile(new URL('site-text.json', import.meta.url), 'utf8'));
 const workbook = Workbook.create({ defaultFont: 'Calibri' });
 const colors = ['#087467', '#275993', '#AA4C2E'];
 const heading = { size: 17, bold: true, color: '#1D3833' };
@@ -129,6 +131,7 @@ const overview = sheet('Overview', 'Poverty in Morocco | 1959–2025', [
 ], [28, 18, 19, 53, 30, 24]);
 table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure', 'Coverage', 'Observations'], [
   ['Poverty comparison', '1959–60', 2022, 'Long-run comparison with coverage and gap markers', 'National, urban, rural', 19],
+  ['Before and after events', '1959–60', 2022, 'Survey rates around 15 reforms and shocks', 'National, urban, rural', timeline.length],
   ['Historical DEPF', '1959–60', '1984–85', 'Historical poverty rate as published by DEPF', 'National, urban, rural', 3],
   ['Historical relative', '1959–60', '1984–85', 'HCP / CERED weighted relative poverty', 'National, urban, rural', 3],
   ['Historical World Bank', '1959–61', 1979, 'Archival absolute-income poverty estimates', 'Urban and rural only', 3],
@@ -152,6 +155,7 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
 overview.getRange('A29').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
+const eventResults = eventComparisons(timeline, eventWindows, comparison);
 const comparisonTab = sheet('Poverty comparison', 'Monetary poverty by residence, 1959–2025', [
   'National, urban and rural rates. Filled symbols show survey-based rates, and crosses show supplemental estimates.',
   'Unconnected points mark the available reference years. Gray squares mark breaks and gold diamonds mark major gaps.',
@@ -233,6 +237,51 @@ for (const { kind, label, firstCol, secondCol, height, symbol, color } of eventS
   series(comparisonTab, comparisonChart, label, firstCol, secondCol, 8, 7 + events.length, 0, true,
     { symbol, color, size: 8 });
 }
+
+const eventTab = sheet('Before and after events', 'Poverty before and after reforms and shocks', [
+  'Each row uses the nearest eligible survey before and after the event. Fieldwork timing takes precedence over the printed year.',
+  'Changes are after minus before, in percentage points (pp). A blank after rate or change means a post-event survey is unavailable.',
+  'Shared windows contain multiple events. Changes in coverage, source or questionnaire limit interpretation. These differences do not isolate effects.',
+], [44, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 29, 68, 23, 23]);
+const eventHeader = ['Event', 'Event date', 'Before survey', 'National', 'Urban', 'Rural', 'After survey', 'National', 'Urban', 'Rural',
+  'National Δ', 'Urban Δ', 'Rural Δ', 'Flags', 'Comparison limits', 'Before source', 'After source'];
+const flagLabels = translations.en.eventComparison.flags;
+table(eventTab, eventHeader, eventResults.map(({ event, before, after, flags, note }) => [
+  event.id + ' · ' + event.title.en, event.date, before.period, null, null, null,
+  after?.period ?? null, null, null, null, null, null, null, flags.map(flag => flagLabels[flag]).join(' · '), note.en, null, null,
+]));
+const eventLast = 7 + eventResults.length;
+eventTab.getRange('A8:Q' + eventLast).format.rowHeight = 53;
+eventTab.getRange('A8:A' + eventLast).format.wrapText = true;
+eventTab.getRange('N8:O' + eventLast).format.wrapText = true;
+eventTab.getRange('C8:C' + eventLast).format.horizontalAlignment = 'center';
+eventTab.getRange('G8:G' + eventLast).format.horizontalAlignment = 'center';
+eventTab.getRange('D8:F' + eventLast).setNumberFormat(percent);
+eventTab.getRange('H8:J' + eventLast).setNumberFormat(percent);
+eventTab.getRange('K8:M' + eventLast).setNumberFormat(change);
+const surveyRows = new Map(ordered.slice(0, surveyCount).map(({ year }, index) => [year, tableStart + index]));
+const rateFormulas = point => ['C', 'D', 'E'].map(col => {
+  const cell = "'Poverty comparison'!" + col + surveyRows.get(point.year);
+  return '=IF(ISNUMBER(' + cell + '),' + cell + ',"")';
+});
+eventResults.forEach(({ before, after }, index) => {
+  const row = index + 8;
+  eventTab.getRange('D' + row + ':F' + row).formulas = [rateFormulas(before)];
+  source(eventTab, before.source, row, 'P', comparisonSources[before.source]);
+  if (!after) {
+    eventTab.getRange('G' + row + ':M' + row).format.fill = '#F1E9D7';
+    return;
+  }
+  eventTab.getRange('H' + row + ':J' + row).formulas = [rateFormulas(after)];
+  eventTab.getRange('K' + row + ':M' + row).formulas = [
+    ['H', 'I', 'J'].map((col, i) => {
+      const baseline = ['D', 'E', 'F'][i] + row;
+      const later = col + row;
+      return '=IF(COUNT(' + baseline + ',' + later + ')<2,"",ROUND(' + later + '-' + baseline + ',1))';
+    }),
+  ];
+  source(eventTab, after.source, row, 'Q', comparisonSources[after.source]);
+});
 
 const archiveFlags = {
   muslimHouseholds: 'Moroccan Muslim households',
@@ -458,6 +507,21 @@ assert.deepEqual(savedComparison.getRange('C' + lastSurvey + ':E' + lastSurvey).
 const firstGap = tableStart + ordered.length;
 assert.ok(savedComparison.getRange('C' + firstGap + ':E' + (firstGap + comparisonGaps.length - 1))
   .values.flat().every(value => value == null || value === ''));
+const savedEvents = saved.worksheets.getItem('Before and after events');
+assert.equal(eventResults.length, 15);
+assert.equal(eventResults.filter(result => result.after).length, 11);
+for (const [index, { before, after, changes }] of eventResults.entries()) {
+  const row = index + 8;
+  assert.deepEqual(savedEvents.getRange('D' + row + ':F' + row).values[0], before.rates);
+  const actualAfter = savedEvents.getRange('H' + row + ':J' + row).values[0];
+  const actualChanges = savedEvents.getRange('K' + row + ':M' + row).values[0];
+  if (after) {
+    assert.deepEqual(actualAfter, after.rates);
+    assert.deepEqual(actualChanges, changes);
+  } else {
+    assert.ok([...actualAfter, ...actualChanges].every(value => value == null || value === ''));
+  }
+}
 const savedBank = saved.worksheets.getItem('Historical World Bank');
 assert.ok(savedBank.getRange('B8:B10').values.flat().every(value => value == null || value === ''));
 assert.equal(savedBank.charts.items[0].series.items.length, 2);
@@ -467,9 +531,9 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I46']]) {
+  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I46'], ['Before and after events', 'Q22']]) {
     const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, eighteen charts, event markers, comparison data and gap handling.');
+console.log('Verified saved workbook, eighteen charts, and all fifteen before-and-after event comparisons.');

@@ -1,5 +1,11 @@
 {
   "fr": {
+    "eventComparison": {
+      "title": "Pauvreté avant et après chaque événement",
+      "intro": "Les taux d’enquête nationaux, urbains et ruraux précèdent et suivent chaque événement lorsque les dates de terrain le permettent. Les variations sont calculées en points de pourcentage, après moins avant. Les estimations intermédiaires sont écartées. Les écarts décrivent des périodes qui peuvent couvrir plusieurs événements.",
+      "open": "Voir la comparaison", "event": "Événement", "before": "Avant", "after": "Après", "change": "Variation", "pp": "points", "limits": "Limites", "download": "Télécharger les comparaisons (CSV)",
+      "flags": {"gap":"Lacune importante","break":"Rupture de champ ou de source","shared":"Intervalle partagé","instrument":"Enquêtes différentes","overlap":"Terrain chevauchant l’événement","wide":"Repère éloigné","missing":"Taux après indisponible"}
+    },
     "timeline": {
       "title": "Réformes et chocs économiques",
       "intro": "Les repères situent les réformes de lutte contre la pauvreté et les chocs dans le temps. Le tableau précise la période couverte par chaque repère. Les dates donnent un contexte historique. Les taux observés ne permettent pas d’isoler l’effet de chaque événement.",
@@ -142,6 +148,12 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "eventComparison": {
+      "title": "الفقر قبل كل حدث وبعده",
+      "intro": "تُعرض معدلات الفقر المسحية وطنياً وحضرياً وقروياً قبل كل حدث وبعده حين تسمح تواريخ العمل الميداني بذلك. ويُحسب التغير بالنقاط المئوية بطرح المعدل السابق من اللاحق. وتُستبعد التقديرات الوسيطة. وتصف الفروق فترات قد تشمل عدة أحداث.",
+      "open": "عرض المقارنة", "event": "الحدث", "before": "قبل", "after": "بعد", "change": "التغير", "pp": "نقطة", "limits": "حدود المقارنة", "download": "تنزيل المقارنات (CSV)",
+      "flags": {"gap":"فجوة كبيرة","break":"تغير في التغطية أو المصدر","shared":"فترة مشتركة","instrument":"أدوات مسح مختلفة","overlap":"تداخل العمل الميداني مع الحدث","wide":"فترة مرجعية بعيدة","missing":"المعدل اللاحق غير متاح"}
+    },
     "timeline": {
       "title": "الإصلاحات والصدمات الاقتصادية",
       "intro": "تحدد العلامات توقيت إصلاحات مكافحة الفقر والصدمات الاقتصادية. ويبين الجدول الفترة التي تغطيها كل علامة. وتوفر التواريخ سياقاً تاريخياً، فيما لا تسمح المعدلات المرصودة بعزل أثر كل حدث.",
@@ -284,6 +296,12 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "eventComparison": {
+      "title": "Poverty before and after each event",
+      "intro": "National, urban and rural survey rates bracket each event where fieldwork dates allow. Changes are after minus before, in percentage points. Supplemental estimates are excluded. The differences describe intervals that may contain several events.",
+      "open": "View the comparison", "event": "Event", "before": "Before", "after": "After", "change": "Change", "pp": "pp", "limits": "Comparison limits", "download": "Download the comparisons (CSV)",
+      "flags": {"gap":"Major data gap","break":"Coverage or source break","shared":"Shared window","instrument":"Different survey instruments","overlap":"Overlapping fieldwork","wide":"Distant benchmark","missing":"No post-event rate"}
+    },
     "timeline": {
       "title": "Reforms and economic shocks",
       "intro": "The markers show when anti-poverty reforms and economic shocks occurred. The table gives the date or period for each marker. The dates provide historical context. The observed rates cannot isolate the effect of any single event.",

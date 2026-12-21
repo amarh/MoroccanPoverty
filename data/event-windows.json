@@ -1,0 +1,62 @@
+{
+  "R1": {"before": 1959.5, "after": 1970.5, "flags": ["gap", "break"], "note": {
+    "en": "The 1961–69 gap separates the surveys. Coverage expanded from Moroccan Muslim households to all resident households and the later survey added imputed rural rent.",
+    "fr": "La lacune de 1961–69 sépare les enquêtes. Le champ est passé des ménages marocains musulmans à tous les ménages résidents, avec ajout du loyer rural imputé.",
+    "ar": "تفصل فجوة 1961–69 بين المسحين. واتسعت التغطية من الأسر المغربية المسلمة إلى جميع الأسر المقيمة، مع إضافة الإيجار القروي المحتسب."}},
+  "S1": {"before": 1970.5, "after": 1984.5, "flags": ["gap", "break", "shared"], "note": {
+    "en": "The 1972–83 gap spans the shock. The 1984–85 benchmark changes source series. The isolated 1979 income estimate uses a different threshold and has no national rate.",
+    "fr": "Le choc tombe dans la lacune de 1972–83. Le repère de 1984–85 change de série. L’estimation isolée de 1979 repose sur un autre seuil de revenu et ne donne aucun taux national.",
+    "ar": "تقع الصدمة داخل فجوة 1972–83. ويتغير مصدر السلسلة عند 1984–85. ويستخدم تقدير الدخل المنفرد لسنة 1979 عتبة مختلفة ولا يقدم معدلاً وطنياً."}},
+  "S2": {"before": 1970.5, "after": 1984.5, "flags": ["gap", "break", "shared"], "note": {
+    "en": "The last survey benchmark before 1983 is 1970–71. The source changes in 1984–85, and the same wide interval also contains the first oil shock.",
+    "fr": "Le dernier repère d’enquête avant 1983 remonte à 1970–71. La source change en 1984–85, et le même intervalle englobe aussi le premier choc pétrolier.",
+    "ar": "تعود آخر نقطة مسحية قبل 1983 إلى 1970–71. ويتغير المصدر عند 1984–85، وتشمل الفترة الطويلة ذاتها الصدمة النفطية الأولى."}},
+  "S3": {"before": 1990.5, "after": 1998.5, "flags": ["break", "shared"], "note": {
+    "en": "Survey frames differ across rounds. The 1994 poverty map uses the later 1998–99 survey. The original profile also flags possible overstatement of 1990–91 consumption.",
+    "fr": "Les bases de sondage changent. La carte de 1994 mobilise l’enquête de 1998–99. Le profil d’origine signale aussi une possible surestimation de la consommation en 1990–91.",
+    "ar": "تختلف أطر المعاينة بين الدورتين. وتستخدم خريطة 1994 مسح 1998–99 اللاحق. كما يشير التقرير الأصلي إلى احتمال المبالغة في تقدير استهلاك 1990–91."}},
+  "R2": {"before": 1990.5, "after": 1998.5, "flags": ["break", "shared"], "note": {
+    "en": "The surveys use different sampling frames. The later round follows the launch in 14 target provinces. These national and residence rates do not track those provinces separately.",
+    "fr": "Les bases de sondage diffèrent. La seconde enquête suit le lancement dans 14 provinces ciblées. Les taux nationaux et par milieu ne suivent pas ces provinces séparément.",
+    "ar": "يختلف إطار المعاينة بين المسحين. وجاء المسح الثاني بعد الإطلاق في 14 إقليماً مستهدفاً. ولا تتتبع المعدلات الوطنية أو الحضرية والقروية تلك الأقاليم على حدة."}},
+  "R3": {"before": 2001, "after": 2007, "flags": ["instrument"], "note": {
+    "en": "HCP’s retrospective series pairs the 2000–01 expenditure survey with the 2006–07 living standards survey. The 2004 map draws on the earlier survey.",
+    "fr": "La série rétrospective du HCP associe l’enquête sur les dépenses de 2000–01 à celle sur le niveau de vie de 2006–07. La carte de 2004 repose sur la première.",
+    "ar": "تجمع سلسلة المندوبية بين مسح الإنفاق 2000–01 ومسح مستوى المعيشة 2006–07. وتستند خريطة 2004 إلى المسح الأول."}},
+  "R4": {"before": 2007, "after": 2014, "flags": ["instrument", "shared"], "note": {
+    "en": "The 2007 living standards and 2014 expenditure surveys bracket the school-transfer pilot. National and residence rates cover households beyond the pilot areas.",
+    "fr": "L’enquête sur le niveau de vie de 2007 et celle sur les dépenses de 2014 encadrent le pilote des transferts scolaires. Les taux couvrent aussi les ménages hors zones pilotes.",
+    "ar": "يقع البرنامج التجريبي للتحويلات المدرسية بين مسح مستوى المعيشة 2007 ومسح الإنفاق 2014. وتشمل المعدلات أيضاً الأسر خارج المناطق التجريبية."}},
+  "S4": {"before": 2007, "after": 2014, "flags": ["instrument", "shared"], "note": {
+    "en": "The 2008 published estimate and 2011 imputed map supply context. The next survey benchmark is 2014, using an expenditure survey, and the window includes other events.",
+    "fr": "L’estimation de 2008 et la carte imputée de 2011 éclairent la période. Le repère d’enquête suivant date de 2014 et repose sur les dépenses. D’autres événements se situent dans le même intervalle.",
+    "ar": "يوفر تقدير 2008 وخريطة 2011 القائمة على الاحتساب سياقاً للفترة. ويأتي المسح التالي سنة 2014 ويقيس الإنفاق. وتشمل الفترة أحداثاً أخرى أيضاً."}},
+  "R5": {"before": 2007, "after": 2014, "flags": ["instrument", "shared"], "note": {
+    "en": "The comparison spans the national rollout, and the preceding 2007 survey also predates the pilot. The 2011 interim figure is imputed and the 2014 survey uses a different instrument.",
+    "fr": "La comparaison encadre le déploiement national, et l’enquête de 2007 précède aussi le pilote. L’estimation intermédiaire de 2011 est imputée et l’enquête de 2014 utilise un autre dispositif.",
+    "ar": "تحيط المقارنة بالتعميم الوطني، ويسبق مسح 2007 المرحلة التجريبية أيضاً. وتقدير 2011 محتسب، بينما يستخدم مسح 2014 أداة مختلفة."}},
+  "S5": {"before": 2014, "after": 2022, "flags": ["overlap", "wide"], "note": {
+    "en": "The 2019 income survey ran through March 2020 and overlaps the onset. Using that near-onset benchmark instead gives +2.2 national, +1.7 urban and +3.0 rural points to 2022. The six-year lead to 2020 in the main comparison limits interpretation.",
+    "fr": "L’enquête sur les revenus de 2019 s’est poursuivie jusqu’en mars 2020 et chevauche le début de la crise. En prenant ce repère, les écarts jusqu’en 2022 sont de +2,2 points au national, +1,7 en ville et +3,0 en milieu rural. Le repère de 2014 est éloigné du choc.",
+    "ar": "استمر مسح الدخل 2019 حتى مارس 2020 فتداخل مع بداية الأزمة. وباستخدامه مرجعاً، تبلغ الزيادات حتى 2022 نحو 2.2 نقطة وطنياً و1.7 حضرياً و3.0 قروياً. ويحد بُعد مسح 2014 عن الصدمة من تفسير المقارنة الأساسية."}},
+  "R6": {"before": 2019, "after": 2022, "flags": ["instrument"], "note": {
+    "en": "The 2019 income-source survey and the March 2022–March 2023 living standards survey use different instruments. The window includes COVID-19 and later shocks.",
+    "fr": "L’enquête sur les revenus de 2019 et celle sur le niveau de vie de mars 2022 à mars 2023 utilisent des dispositifs différents. L’intervalle couvre la COVID-19 et des chocs ultérieurs.",
+    "ar": "يستخدم مسح مصادر الدخل 2019 ومسح مستوى المعيشة من مارس 2022 إلى مارس 2023 أداتين مختلفتين. وتشمل الفترة كوفيد-19 وصدمات لاحقة."}},
+  "S6": {"before": 2019, "after": null, "flags": ["overlap", "missing"], "note": {
+    "en": "The 2022 living standards survey was fielded from March 2022 to March 2023, overlapping the drought and price shock. The next verified non-overlapping survey is absent through 2025.",
+    "fr": "L’enquête sur le niveau de vie, réalisée de mars 2022 à mars 2023, chevauche la sécheresse et le choc des prix. Aucune enquête ultérieure sans chevauchement n’a été vérifiée jusqu’en 2025.",
+    "ar": "يتداخل مسح مستوى المعيشة، المنفذ من مارس 2022 إلى مارس 2023، مع الجفاف وصدمة الأسعار. ولم يُتحقق من مسح لاحق لا يتداخل معهما حتى 2025."}},
+  "R7": {"before": 2019, "after": null, "flags": ["overlap", "missing"], "note": {
+    "en": "The March 2022–March 2023 survey straddles the December 2022 switchover. The 2019 income-source survey is the closest earlier survey ending before the change.",
+    "fr": "L’enquête de mars 2022 à mars 2023 chevauche la bascule de décembre 2022. L’enquête sur les revenus de 2019 est le repère le plus proche dont le terrain s’achève avant la bascule.",
+    "ar": "يتداخل مسح مارس 2022 إلى مارس 2023 مع الانتقال في ديسمبر 2022. ومسح مصادر الدخل 2019 هو أقرب مسح اكتمل قبل الانتقال."}},
+  "S7": {"before": 2022, "after": null, "flags": ["missing"], "note": {
+    "en": "The survey ended in March 2023 before the earthquake. No later national-line survey is verified through 2025. National and residence rates also cannot isolate impacts in affected localities.",
+    "fr": "Le terrain s’est achevé en mars 2023, avant le séisme. Aucune enquête ultérieure au seuil national n’a été vérifiée jusqu’en 2025. Les taux nationaux et par milieu ne permettent pas d’isoler les effets dans les localités touchées.",
+    "ar": "انتهى العمل الميداني في مارس 2023 قبل الزلزال. ولم يُتحقق من مسح لاحق وفق العتبة الوطنية حتى 2025. ولا تعزل المعدلات الوطنية أو حسب الوسط الأثر في المناطق المتضررة."}},
+  "R8": {"before": 2022, "after": null, "flags": ["missing"], "note": {
+    "en": "The final survey ended in March 2023, before Direct Social Benefit began. The 2024 census deprivation measure and modeled 2025 international rates cannot supply the missing national-line survey.",
+    "fr": "La dernière enquête s’est achevée en mars 2023, avant le début de l’aide sociale directe. L’indicateur de privation du recensement de 2024 et les taux internationaux modélisés de 2025 ne remplacent pas l’enquête au seuil national manquante.",
+    "ar": "انتهى آخر مسح في مارس 2023 قبل بدء الدعم الاجتماعي المباشر. ولا يعوض مقياس الحرمان في تعداد 2024 أو المعدلات الدولية المقدرة لسنة 2025 غياب مسح وفق عتبة الفقر الوطنية."}}
+}

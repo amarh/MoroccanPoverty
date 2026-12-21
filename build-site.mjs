@@ -1,8 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
+const eventWindows = JSON.parse(await readFile(new URL('data/event-windows.json', import.meta.url), 'utf8'));
 const translations = JSON.parse(await readFile(new URL('site-text.json', import.meta.url), 'utf8'));
 const root = new URL('docs/', import.meta.url);
 const colors = ['#087467', '#275993', '#AA4C2E'];
@@ -14,6 +15,7 @@ const modernKeys = ['monetary', 'supplementalMonetary', 'ondhPanel', 'monetaryVu
 const modernRateKeys = new Set(modernKeys.filter(key => !['census', 'pip', 'regions'].includes(key)));
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const comparison = comparisonData(data);
+const eventResults = eventComparisons(timeline, eventWindows, comparison);
 
 function dot(x, y, i) {
   if (i === 0) return '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + colors[i] + '"/>';
@@ -109,6 +111,7 @@ function comparisonFigure(text, lang, base) {
     '" viewBox="0 0 904 460" font-size="15">' + eventMarkers(x, lang) + gaps + grid + years + boundaries + marks +
     '</svg></div><figcaption>' + copy.notes.map(note => '<p>' + esc(note) + '</p>').join('') +
     '<p><a href="#reforms-and-shocks">' + esc(text.timeline.title) + '</a> · ' +
+    '<a href="#event-comparisons">' + esc(text.eventComparison.title) + '</a> · ' +
     '<a href="#comparison-analysis">' + esc(text.comparisonAnalysis.title) + '</a> · <a href="' + base + 'data/comparison.csv">' +
     esc(copy.download) + '</a> · <a href="https://github.com/amarh/MoroccanPoverty/blob/main/methodology.md#long-run-comparison-by-residence-19592025">' +
     esc(copy.methods) + '</a></p></figcaption><details><summary>' + esc(text.showData) + '</summary>' +
@@ -141,12 +144,36 @@ function comparisonTimeline(text, lang, base) {
   const rows = timeline.map(({ id, kind, date, title, note, source: [name, url] }) =>
     '<tr id="event-' + id + '"><th scope="row"><bdi>' + id + '</bdi></th><td><bdi>' + esc(date) +
     '</bdi></td><td><strong>' + esc(title[lang]) + '</strong><br><span class="key-' + kind + '">' + esc(copy[kind]) +
-    '</span></td><td>' + esc(note[lang]) + '</td><td><a href="' + esc(url) + '" aria-label="' +
+    '</span><br><a href="#window-' + id + '">' + esc(text.eventComparison.open) + '</a></td><td>' + esc(note[lang]) + '</td><td><a href="' + esc(url) + '" aria-label="' +
     esc(copy.source + ' · ' + title[lang]) + '" title="' + esc(name) + '">' + esc(copy.source) + '</a></td></tr>').join('');
   return '<section class="comparison-analysis" aria-labelledby="reforms-and-shocks"><h3 id="reforms-and-shocks">' +
     esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p><div class="table-scroll timeline-table"><table><thead><tr>' +
     headings.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows +
     '</tbody></table></div><p><a href="' + base + 'data/timeline.csv">' + esc(copy.download) + '</a></p></section>';
+}
+
+function beforeAfterEvents(text, lang, base) {
+  const copy = text.eventComparison;
+  const locale = lang === 'ar' ? 'ar-MA' : lang;
+  const rateFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const changeFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const period = point => point ? '<a href="' + esc(data.sources[point.source][1]) + '" title="' +
+    esc(comparisonSources[point.source]) + '"><bdi>' + esc(point.period) + '</bdi></a>' : '—';
+  const rows = eventResults.map(({ event, before, after, changes, flags, note }) => {
+    const rates = before.rates.map((rate, index) => '<td><span class="event-rates"><bdi>' + rateFormat.format(rate) +
+      '%</bdi> ' + (lang === 'ar' ? '←' : '→') + ' ' + (after ? '<bdi>' + rateFormat.format(after.rates[index]) + '%</bdi>' : '—') +
+      '</span>' + (changes ? '<br><span class="event-change"><bdi>' + changeFormat.format(changes[index]) +
+      '</bdi> ' + esc(copy.pp) + '</span>' : '') + '</td>').join('');
+    return '<tr id="window-' + event.id + '"><th scope="row"><a href="#event-' + event.id + '"><bdi>' + event.id +
+      '</bdi></a> · ' + esc(event.title[lang]) + '</th><td>' + period(before) + '</td><td>' + period(after) + '</td>' +
+      rates + '<td><strong>' + flags.map(flag => esc(copy.flags[flag])).join(' · ') + '</strong><br>' +
+      esc(note[lang]) + '</td></tr>';
+  }).join('');
+  const headers = [copy.event, copy.before, copy.after, ...text.coverage, copy.limits];
+  return '<section class="comparison-analysis event-comparisons" aria-labelledby="event-comparisons"><h3 id="event-comparisons">' +
+    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p><div class="table-scroll timeline-table"><table><thead><tr>' +
+    headers.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows +
+    '</tbody></table></div><p><a href="' + base + 'data/event-comparisons.csv">' + esc(copy.download) + '</a></p></section>';
 }
 
 function comparisonAnalysis(text, lang) {
@@ -245,7 +272,8 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
     '<section class="archives" id="comparison"><h2>' + esc(text.comparison.title) + '</h2>' +
-      comparisonFigure(text,lang,base) + comparisonTimeline(text,lang,base) + comparisonAnalysis(text,lang) + '</section>',
+      comparisonFigure(text,lang,base) + comparisonTimeline(text,lang,base) + beforeAfterEvents(text,lang,base) +
+      comparisonAnalysis(text,lang) + '</section>',
     '<section class="archives" id="archives"><h2>' + esc(text.archiveTitle) + '</h2><p>' + esc(text.archiveScope) +
       ' <a href="' + esc(data.sources.surveyScope[1]) + '">' + esc(text.archiveScopeLink) + '</a></p><div class="figures">' +
       archiveKeys.map(key => figure(key,text,lang)).join('') + archiveContext(text,lang) + '</div></section>',
@@ -306,3 +334,15 @@ const timelineRows = [
     [id, kind, date, year, title.en, note.en, title.fr, note.fr, title.ar, note.ar, ...source]),
 ];
 await writeFile(new URL('timeline.csv', csvFolder), '\uFEFF' + timelineRows.map(csvRow).join('\r\n') + '\r\n');
+
+const eventComparisonRows = [
+  ['reference','category','event_date','event_en','before_period','after_period','before_national_pct','before_urban_pct','before_rural_pct',
+    'after_national_pct','after_urban_pct','after_rural_pct','national_change_pp','urban_change_pp','rural_change_pp',
+    'flags','limits_en','limits_fr','limits_ar','before_source_url','after_source_url','event_source_url'],
+  ...eventResults.map(({ event, before, after, changes, flags, note }) => [
+    event.id, event.kind, event.date, event.title.en, before.period, after?.period, ...before.rates,
+    ...(after?.rates ?? [null, null, null]), ...(changes ?? [null, null, null]), flags.join('|'),
+    note.en, note.fr, note.ar, data.sources[before.source][1], after && data.sources[after.source][1], event.source[1],
+  ]),
+];
+await writeFile(new URL('event-comparisons.csv', csvFolder), '\uFEFF' + eventComparisonRows.map(csvRow).join('\r\n') + '\r\n');

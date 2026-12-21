@@ -45,3 +45,18 @@ export function comparisonData(data) {
   }));
   return observations.sort((a, b) => a.year - b.year);
 }
+
+export function eventComparisons(timeline, windows, comparison) {
+  const surveys = new Map(comparison.filter(point => point.kind === 'survey').map(point => [point.year, point]));
+  if (Object.keys(windows).length !== timeline.length) throw new Error('Event window count differs from timeline');
+  return timeline.map(event => {
+    const { before: beforeYear, after: afterYear, flags, note } = windows[event.id];
+    const before = surveys.get(beforeYear);
+    const after = afterYear == null ? null : surveys.get(afterYear);
+    if (!before || before.year >= event.year || (afterYear != null && (!after || after.year <= event.year))) {
+      throw new Error('Invalid survey window for ' + event.id);
+    }
+    const changes = after?.rates.map((rate, index) => Number((rate - before.rates[index]).toFixed(1))) ?? null;
+    return { event, before, after, changes, flags, note };
+  });
+}
