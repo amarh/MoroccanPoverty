@@ -3,6 +3,7 @@
 A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The 2000–2025 update adds supplemental poverty estimates, household panel data, vulnerability, and multidimensional poverty by residence. The last HCP national-line survey point is 2022. The 2024 census and the World Bank’s modeled 2025 rates have their own definitions.
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
+- [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).
 - [Inspect the inputs and source references](data/poverty.json) or use the [CSV tables](docs/data/).
 - [Read the methods and open research questions](methodology.md).

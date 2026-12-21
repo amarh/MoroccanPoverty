@@ -5,6 +5,21 @@
     "intro": "Cette étude suit l’évolution de la pauvreté au Maroc à partir des archives, des enquêtes auprès des ménages et des recensements. Elle compare les milieux urbain et rural ainsi que les régions, et présente un indicateur international de la Banque mondiale.",
     "languages": "Langue du site",
     "download": "Télécharger le classeur Excel",
+    "comparison": {
+      "title": "Pauvreté monétaire nationale, urbaine et rurale, 1959–2025",
+      "jump": "Graphique 1959–2025",
+      "survey": "Taux issu d’une enquête",
+      "estimate": "Estimation complémentaire",
+      "break": "Rupture de couverture ou de série",
+      "gap": "Lacune de données",
+      "download": "Télécharger les données du graphique (CSV)",
+      "methods": "Sources et méthode",
+      "notes": [
+        "Les symboles pleins indiquent les taux issus des enquêtes. Les croix représentent les cartes de la pauvreté et les estimations complémentaires. Les zones ombrées signalent les lacunes de 1961–1969, 1972–1983 et 2023–2025. Les autres années sans point restent également vides.",
+        "La couverture change en 1970–1971, lorsque l’enquête passe des ménages marocains musulmans à l’ensemble des ménages résidents. Les séries sources changent en 1984–1985 et en 2001. Le taux de 1998–1999 est celui de la DEPF (16,3 % au niveau national). Les points de 2019 et de 2022 proviennent respectivement de l’ENSR et de l’ENNVM.",
+        "La cartographie multidimensionnelle du recensement de 2024 et les estimations internationales de la Banque mondiale pour 2025 utilisent leurs propres définitions. Le dernier taux d’enquête vérifié au seuil national date de 2022."
+      ]
+    },
     "repo": "Consulter le dépôt GitHub",
     "charts": "Graphiques sur la pauvreté",
     "coverage": ["National", "Urbain", "Rural"],
@@ -92,6 +107,21 @@
     "intro": "تتتبع هذه الدراسة تطور الفقر في المغرب بالاستناد إلى الأرشيف وبحوث الأسر والإحصاءات العامة للسكان والسكن. وتقارن بين الوسطين الحضري والقروي وبين الجهات، وتعرض النتائج الوطنية إلى جانب مؤشر دولي للبنك الدولي.",
     "languages": "لغة الموقع",
     "download": "تنزيل مصنف إكسل",
+    "comparison": {
+      "title": "الفقر النقدي وطنياً وفي الوسطين الحضري والقروي، 1959–2025",
+      "jump": "الرسم البياني 1959–2025",
+      "survey": "معدل مستند إلى بحث",
+      "estimate": "تقدير تكميلي",
+      "break": "تغير في التغطية أو مصدر السلسلة",
+      "gap": "فجوة في البيانات",
+      "download": "تنزيل بيانات الرسم (CSV)",
+      "methods": "المصادر والمنهجية",
+      "notes": [
+        "تمثل الرموز الممتلئة المعدلات المستندة إلى البحوث، وتمثل علامات الضرب الخرائط والتقديرات التكميلية. وتشير المساحات المظللة إلى غياب البيانات في 1961–1969 و1972–1983 و2023–2025. وتظل السنوات الأخرى التي تخلو من النقاط فارغة أيضاً.",
+        "تغير نطاق التغطية في 1970–1971 حين انتقل البحث من الأسر المغربية المسلمة إلى جميع الأسر المقيمة. وتغيّر مصدر السلسلة في 1984–1985 وفي 2001. ويستند معدل 1998–1999 إلى منشور وزارة المالية (16.3٪ وطنياً). وتعود نقطتا 2019 و2022 إلى بحث مصادر الدخل وبحث مستوى معيشة الأسر على التوالي.",
+        "تستخدم خريطة الفقر متعدد الأبعاد المستندة إلى إحصاء 2024 وتقديرات البنك الدولي لسنة 2025 تعريفات خاصة بكل منهما. ويعود أحدث معدل متحقق منه وفق العتبة الوطنية في الرسم إلى سنة 2022."
+      ]
+    },
     "repo": "تصفح مستودع غيت هاب",
     "charts": "الرسوم البيانية حول الفقر",
     "coverage": ["وطني", "حضري", "قروي"],
@@ -179,6 +209,21 @@
     "intro": "This study tracks poverty in Morocco using archives, household surveys and population censuses. It examines the national trend, the rural–urban divide and regional differences, alongside a World Bank measure for international comparison.",
     "languages": "Website language",
     "download": "Download the Excel workbook",
+    "comparison": {
+      "title": "National, urban and rural monetary poverty, 1959–2025",
+      "jump": "1959–2025 comparison graph",
+      "survey": "Survey-based rate",
+      "estimate": "Supplemental estimate",
+      "break": "Coverage or source break",
+      "gap": "Data gap",
+      "download": "Download the chart data (CSV)",
+      "methods": "Sources and methods",
+      "notes": [
+        "Filled symbols show survey-based rates. Crosses show poverty-map and other supplemental estimates. Shading marks 1961–69, 1972–83 and 2023–25. Other years without a point are also left blank.",
+        "Coverage changed in 1970–71, when the survey expanded from Moroccan Muslim households to all resident households. Source series change in 1984–85 and 2001. The 1998–99 point uses DEPF’s 16.3% national rate. The 2019 ENSR and 2022 ENNVM use different survey instruments.",
+        "The 2024 census deprivation measure and the World Bank’s modeled 2025 rates use separate definitions. The latest verified survey rate at Morocco’s national poverty line is for 2022."
+      ]
+    },
     "repo": "View the GitHub repository",
     "charts": "Poverty charts",
     "coverage": ["National", "Urban", "Rural"],

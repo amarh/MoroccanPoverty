@@ -29,6 +29,11 @@ figcaption p { margin-block:.55rem; }
 .legend { display:flex; flex-wrap:wrap; gap:.55rem 1rem; padding:0; list-style:none; font-size:.9rem; }
 .symbol { display:inline-block; text-align:center; min-width:1.1rem; font-weight:800; }
 .plot-scroll, .table-scroll { overflow-x:auto; }
+.comparison { margin-block:1rem 2rem; }
+.comparison .plot { min-width:620px; }
+.comparison figcaption { max-width:94ch; }
+.comparison-key { color:#59646b; }
+.key-gap { height:.75rem; background:#f1e9d7; border:1px solid #ccbd9c; vertical-align:middle; }
 .wide .plot { max-width:850px; min-width:510px; margin-inline:auto; }
 summary { cursor:pointer; font-weight:650; color:var(--green); margin-block-start:.8rem; }
 table { width:100%; border-collapse:collapse; text-align:start; font-size:.9rem; margin-block:.6rem; }

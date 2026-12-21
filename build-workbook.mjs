@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const workbook = Workbook.create({ defaultFont: 'Calibri' });
@@ -23,21 +24,21 @@ function sheet(name, title, details, widths) {
   return tab;
 }
 
-function table(tab, headers, rows) {
-  const header = tab.getRangeByIndexes(6, 0, 1, headers.length);
+function table(tab, headers, rows, { headerRow = 7, frozenRows = 7 } = {}) {
+  const header = tab.getRangeByIndexes(headerRow - 1, 0, 1, headers.length);
   header.values = [headers];
   header.format = { fill: '#DBEBE5', font: { bold: true, size: 10, color: '#1D3833' }, rowHeight: 28, wrapText: true };
-  const body = tab.getRangeByIndexes(7, 0, rows.length, headers.length);
+  const body = tab.getRangeByIndexes(headerRow, 0, rows.length, headers.length);
   body.values = rows;
   body.format.font = { size: 10 };
   body.format.rowHeight = 19;
-  tab.freezePanes.freezeRows(7);
+  tab.freezePanes.freezeRows(frozenRows);
 }
 
-function source(tab, key, row, column = 'A') {
+function source(tab, key, row, column = 'A', label) {
   const [name, url] = data.sources[key];
   const cell = tab.getRange(column + row);
-  cell.formulas = [['=HYPERLINK("' + url + '","' + name + '")']];
+  cell.formulas = [['=HYPERLINK("' + url + '","' + (label ?? name) + '")']];
   cell.format.font = { color: '#275993', underline: 'single', size: 10 };
 }
 
@@ -52,7 +53,9 @@ function plot(tab, kind, title, start, end) {
   return chart;
 }
 
-function series(tab, chart, label, axisCol, valueCol, first, last, index, scatter) {
+function series(tab, chart, label, axisCol, valueCol, first, last, index, scatter, {
+  symbol = ['circle', 'diamond', 'triangle'][index], color = colors[index], size = 7,
+} = {}) {
   const reference = col => "'" + tab.name + "'!$" + col + "$" + first + ":$" + col + "$" + last;
   const values = col => tab.getRange(col + first + ':' + col + last).values.flat();
   const item = chart.series.add(label);
@@ -61,12 +64,12 @@ function series(tab, chart, label, axisCol, valueCol, first, last, index, scatte
   if (scatter) {
     item.xValuesSource = reference(axisCol);
     item.xValues = values(axisCol);
-    chart.applySeriesStyle(chart.series.items.length - 1, { marker: { symbol: ['circle', 'diamond', 'triangle'][index], size: 7, fill: colors[index] } });
+    chart.applySeriesStyle(chart.series.items.length - 1, { marker: { symbol, size, fill: color } });
   } else {
     item.categoryFormula = reference(axisCol);
     item.categories = values(axisCol);
   }
-  item.fill = colors[index];
+  item.fill = color;
 }
 
 function residenceGap(tab, column, count) {
@@ -120,6 +123,7 @@ const overview = sheet('Overview', 'Poverty in Morocco | 1959–2025', [
   'HCP national-line survey results end in 2022. The 2024 census and World Bank 2025 nowcasts use separate measures.',
 ], [28, 18, 19, 53, 30, 24]);
 table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure', 'Coverage', 'Observations'], [
+  ['Poverty comparison', '1959–60', 2022, 'Long-run comparison with coverage and gap markers', 'National, urban, rural', 19],
   ['Historical DEPF', '1959–60', '1984–85', 'Historical poverty rate as published by DEPF', 'National, urban, rural', 3],
   ['Historical relative', '1959–60', '1984–85', 'HCP / CERED weighted relative poverty', 'National, urban, rural', 3],
   ['Historical World Bank', '1959–61', 1979, 'Archival absolute-income poverty estimates', 'Urban and rural only', 3],
@@ -140,7 +144,57 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A28').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A29').values = [['Each data tab includes source links and coverage notes.']];
+
+const comparison = comparisonData(data);
+const comparisonTab = sheet('Poverty comparison', 'Monetary poverty by residence, 1959–2025', [
+  'National, urban and rural rates. Filled symbols show survey-based rates, and crosses show supplemental estimates.',
+  'Unconnected points mark the available reference years. Gray squares mark breaks and gold diamonds mark major gaps.',
+  'The 2023–25 national-line survey gap stays blank. Census deprivation and international poverty estimates have their own charts.',
+], [13, 15, 13, 13, 13, 22, 69, 25, 4, 18, 15, 18, 15]);
+const comparisonChart = plot(comparisonTab, 'scatter', 'Monetary poverty by residence, 1959–2025', 'A7', 'I29');
+comparisonChart.xAxis = { min: 1959, max: 2025, majorUnit: 11, numberFormatCode: '0', numberFormatSourceLinked: false };
+comparisonChart.yAxis = { min: 0, max: 72, majorUnit: 10, numberFormatCode: '[<=60]0"%";""', numberFormatSourceLinked: false };
+const comparisonNotes = [
+  'Survey coverage changes in 1970–71. The 1959–60 survey covered Moroccan Muslim households, and the later one covered all resident households.',
+  'Source series change in 1984–85 and 2001. The 1998–99 point uses 16.3% from DEPF 2019, with the 19.0% historical figure on Survey upper line.',
+  '2019 uses the ENSR income-source survey. 2022 refers to the March 2022–March 2023 ENNVM living standards survey.',
+  'Gold diamonds mark the midpoints of 1961–69, 1972–83 and 2023–25. All other years without a plotted rate are also gaps.',
+];
+comparisonTab.getRange('A30:A33').values = comparisonNotes.map(note => [note]);
+comparisonTab.getRange('A30:A33').format.font = { size: 10, color: '#425B56' };
+
+const ordered = [...comparison.filter(point => point.kind === 'survey'), ...comparison.filter(point => point.kind === 'estimate')];
+const tableStart = 37;
+table(comparisonTab, ['Plot year', 'Reference period', 'National', 'Urban', 'Rural', 'Evidence', 'Coverage / method', 'Source'],
+  [...ordered.map(({ year, period, rates, flag, kind }) => [
+    year, period, ...rates, kind === 'survey' ? 'Survey-based rate' : 'Supplemental estimate', data.coverageNotes[flag], null,
+  ]), ...comparisonGaps.map(({ period }) => [
+    null, period, null, null, null, 'Gap', 'No monetary poverty rate plotted in this comparison.', null,
+  ])], { headerRow: tableStart - 1, frozenRows: 6 });
+comparisonTab.getRange('A' + tableStart + ':A' + (tableStart + ordered.length - 1)).setNumberFormat('0.0');
+comparisonTab.getRange('C' + tableStart + ':E' + (tableStart + ordered.length - 1)).setNumberFormat(percent);
+const methodCells = comparisonTab.getRange('G' + tableStart + ':G' + (tableStart + ordered.length - 1));
+methodCells.format.wrapText = true;
+methodCells.format.rowHeight = 27;
+ordered.forEach(({ source: id }, index) => source(comparisonTab, id, tableStart + index, 'H', comparisonSources[id]));
+
+const surveyCount = ordered.filter(point => point.kind === 'survey').length;
+for (const [index, label] of ['National', 'Urban', 'Rural'].entries()) {
+  const col = ['C', 'D', 'E'][index];
+  series(comparisonTab, comparisonChart, label, 'A', col, tableStart, tableStart + surveyCount - 1, index, true);
+  series(comparisonTab, comparisonChart, label + ' estimate', 'A', col, tableStart + surveyCount,
+    tableStart + ordered.length - 1, index, true, { symbol: 'x', size: 6 });
+}
+comparisonTab.getRange('J7:K12').values = [['Break year', 'Marker height'], ...comparisonBreaks.map(({ year }) => [year, 65])];
+comparisonTab.getRange('L7:M10').values = [
+  ['Gap midpoint', 'Marker height'],
+  ...comparisonGaps.map(({ start, end }) => [(start + end) / 2, 70]),
+];
+series(comparisonTab, comparisonChart, 'Coverage or source break', 'J', 'K', 8, 7 + comparisonBreaks.length, 0, true,
+  { symbol: 'square', color: '#59646B', size: 8 });
+series(comparisonTab, comparisonChart, 'Major gap midpoint', 'L', 'M', 8, 7 + comparisonGaps.length, 0, true,
+  { symbol: 'diamond', color: '#A18249', size: 8 });
 
 const archiveFlags = {
   muslimHouseholds: 'Moroccan Muslim households',
@@ -352,7 +406,13 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 17);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 18);
+const savedComparison = saved.worksheets.getItem('Poverty comparison');
+assert.equal(comparison.length, 19);
+assert.equal(savedComparison.charts.items[0].series.items.length, 8);
+assert.deepEqual(savedComparison.getRange('C37:E37').values[0], [55.7, 43.8, 60]);
+assert.deepEqual(savedComparison.getRange('C46:E46').values[0], [3.9, 2.2, 6.9]);
+assert.ok(savedComparison.getRange('C56:E58').values.flat().every(value => value == null || value === ''));
 const savedBank = saved.worksheets.getItem('Historical World Bank');
 assert.ok(savedBank.getRange('B8:B10').values.flat().every(value => value == null || value === ''));
 assert.equal(savedBank.charts.items[0].series.items.length, 2);
@@ -362,11 +422,9 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const name of ['Overview', 'National poverty line', 'Supplemental monetary', 'ONDH household panel', 'Monetary vulnerability',
-    'Extreme poverty 1.90', 'Survey multidimensional', 'Census poverty 2004–14', 'Census poverty', 'World Bank nowcasts']) {
-    const end = name === 'Overview' ? 'F29' : 'N28';
+  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I36']]) {
     const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, seventeen charts, 2000–2025 rates, and blank-input handling.');
+console.log('Verified saved workbook, eighteen charts, comparison data and gap handling.');
