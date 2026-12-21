@@ -38,6 +38,12 @@ figcaption p { margin-block:.55rem; }
 .comparison-analysis p { margin-block:.45rem .9rem; }
 .comparison-key { color:#59646b; }
 .key-gap { height:.75rem; background:#f1e9d7; border:1px solid #ccbd9c; vertical-align:middle; }
+.key-reform { color:#67409b; }
+.key-shock { color:#a0265b; }
+.event-marker text { fill:currentColor; font-weight:700; }
+.event-marker:hover text, .event-marker:focus text { text-decoration:underline; }
+.timeline-table tbody tr:target { background:#f1e9d7; }
+.timeline-table bdi { white-space:nowrap; }
 .wide .plot { max-width:850px; min-width:510px; margin-inline:auto; }
 summary { cursor:pointer; font-weight:650; color:var(--green); margin-block-start:.8rem; }
 table { width:100%; border-collapse:collapse; text-align:start; font-size:.9rem; margin-block:.6rem; }

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "R1", "kind": "reform", "year": 1961.53, "date": "1961-07-15",
+    "title": {"en": "Promotion Nationale", "fr": "Promotion nationale", "ar": "الإنعاش الوطني"},
+    "note": {"en": "The public works program mobilized unemployed and underemployed workers for labor-intensive projects, particularly in rural areas.", "fr": "Le programme de travaux publics a mobilisé des personnes au chômage ou en sous-emploi, notamment en milieu rural.", "ar": "عبّأ برنامج الأشغال العمومية العاطلين والعاملين في وضعية شغل ناقص لتنفيذ مشاريع كثيفة اليد العاملة، خصوصاً في الوسط القروي."},
+    "source": ["University of Michigan · Historical study of Promotion Nationale", "https://deepblue.lib.umich.edu/bitstream/handle/2027.42/100621/ECON009.pdf?sequence=1#page=27"]
+  },
+  {
+    "id": "S1", "kind": "shock", "year": 1973, "date": "1973–1975",
+    "title": {"en": "Oil shock and phosphate boom", "fr": "Choc pétrolier et essor des phosphates", "ar": "صدمة النفط وطفرة الفوسفات"},
+    "note": {"en": "The first oil shock raised import costs. Higher phosphate export prices initially offset them, then fell from the mid-1970s.", "fr": "Le premier choc pétrolier a renchéri les importations. La hausse des prix à l’exportation des phosphates a d’abord compensé ce coût, avant leur repli à partir du milieu des années 1970.", "ar": "رفعت الصدمة النفطية الأولى كلفة الواردات. وعوّض ارتفاع أسعار الفوسفات المصدّر هذه الكلفة في البداية، قبل أن تتراجع أسعاره ابتداءً من منتصف السبعينيات."},
+    "source": ["IMF · Economic and financial crisis in the early 1980s", "https://www.elibrary.imf.org/display/book/9781557754226/ch02.xml"]
+  },
+  {
+    "id": "S2", "kind": "shock", "year": 1983, "date": "1983",
+    "title": {"en": "Debt crisis and structural adjustment", "fr": "Crise de la dette et ajustement structurel", "ar": "أزمة المديونية والتقويم الهيكلي"},
+    "note": {"en": "A balance-of-payments crisis followed rising borrowing costs and drought. Morocco began a major stabilization and structural adjustment program.", "fr": "La hausse du coût de l’endettement et la sécheresse ont précédé une crise de la balance des paiements. Le Maroc a engagé un programme de stabilisation et d’ajustement structurel.", "ar": "سبقت أزمة ميزان المدفوعات زيادة كلفة الاقتراض والجفاف. وشرع المغرب في تنفيذ برنامج للاستقرار الاقتصادي والتقويم الهيكلي."},
+    "source": ["World Bank · Morocco’s adjustment program", "https://documents1.worldbank.org/curated/en/488061468324562691/pdf/multi0page.pdf#page=9"]
+  },
+  {
+    "id": "S3", "kind": "shock", "year": 1992, "date": "1992–1995",
+    "title": {"en": "Recurrent drought", "fr": "Sécheresses récurrentes", "ar": "موجات الجفاف المتكررة"},
+    "note": {"en": "HCP identifies drought in 1992, 1993 and 1995 among recurring episodes that strained real incomes, especially in rural areas.", "fr": "Le HCP relève notamment les sécheresses de 1992, 1993 et 1995, qui ont pesé sur les revenus réels, surtout en milieu rural.", "ar": "تشير المندوبية السامية للتخطيط إلى جفاف 1992 و1993 و1995 ضمن موجات متكررة أثرت في الدخل الحقيقي، خصوصاً في الوسط القروي."},
+    "source": ["HCP · Dynamiques de la pauvreté au Maroc", "https://www.hcp.ma/file/231445/#page=18"]
+  },
+  {
+    "id": "R2", "kind": "reform", "year": 1996, "date": "1996–1997",
+    "title": {"en": "First Social Priorities Program (BAJ I)", "fr": "Premier programme de priorités sociales (BAJ I)", "ar": "البرنامج الأول للأولويات الاجتماعية"},
+    "note": {"en": "Implementation began in 14 targeted provinces, combining basic education, health, infrastructure and employment projects.", "fr": "Le programme a démarré dans 14 provinces ciblées. Il associait éducation et santé de base, infrastructures et projets d’emploi.", "ar": "بدأ تنفيذ البرنامج في 14 إقليماً مستهدفاً، وجمع بين التعليم والصحة الأساسيين والبنية التحتية ومشاريع التشغيل."},
+    "source": ["World Bank · Morocco poverty report, BAJ I", "https://documents1.worldbank.org/curated/en/160511468280460920/pdf/2822300MOR.pdf#page=51"]
+  },
+  {
+    "id": "R3", "kind": "reform", "year": 2005.38, "date": "2005-05-18",
+    "title": {"en": "National Initiative for Human Development (INDH)", "fr": "Initiative nationale pour le développement humain (INDH)", "ar": "المبادرة الوطنية للتنمية البشرية"},
+    "note": {"en": "The initiative launched with a focus on poor rural communes, disadvantaged urban neighborhoods and vulnerable groups.", "fr": "L’initiative a été lancée en ciblant les communes rurales pauvres, les quartiers urbains défavorisés et les groupes vulnérables.", "ar": "أُطلقت المبادرة مع استهداف الجماعات القروية الفقيرة والأحياء الحضرية المحرومة والفئات الهشة."},
+    "source": ["INDH · Founding speech and program phases", "https://www.indh.ma/"]
+  },
+  {
+    "id": "R4", "kind": "reform", "year": 2008.67, "date": "2008–2009",
+    "title": {"en": "Tayssir school cash-transfer pilot", "fr": "Pilote Tayssir de transferts pour la scolarisation", "ar": "البرنامج التجريبي تيسير لدعم التمدرس"},
+    "note": {"en": "The pilot used cash transfers to support primary school attendance in poor rural communities during the 2008–09 school year.", "fr": "Le pilote a mis en place des transferts monétaires pour soutenir la scolarisation primaire dans des communes rurales pauvres à partir de la rentrée 2008–2009.", "ar": "استخدم البرنامج التجريبي التحويلات النقدية لدعم التمدرس الابتدائي في جماعات قروية فقيرة خلال الموسم الدراسي 2008–2009."},
+    "source": ["World Bank · Tayssir pilot implementation report", "https://documents.worldbank.org/curated/en/993771468753028667/pdf/ISR0Disclosabl026201201346020616573.pdf#page=1"]
+  },
+  {
+    "id": "S4", "kind": "shock", "year": 2009, "date": "2008–2009",
+    "title": {"en": "Global financial crisis spillovers", "fr": "Retombées de la crise financière mondiale", "ar": "تداعيات الأزمة المالية العالمية"},
+    "note": {"en": "In 2009 Morocco faced weaker external demand and a slowdown in nonagricultural activity, prompting targeted economic support.", "fr": "En 2009, la baisse de la demande extérieure et le ralentissement de l’activité non agricole ont conduit à des mesures de soutien ciblées.", "ar": "واجه المغرب في 2009 ضعف الطلب الخارجي وتباطؤ النشاط غير الفلاحي، مما دفع إلى اتخاذ تدابير دعم موجهة."},
+    "source": ["World Bank · Morocco policy report on the global crisis", "https://documents1.worldbank.org/curated/en/680491468323400832/pdf/527490PGD0P117101Official0Use0Only1.pdf#page=80"]
+  },
+  {
+    "id": "R5", "kind": "reform", "year": 2012, "date": "2012",
+    "title": {"en": "National rollout of RAMED", "fr": "Généralisation du RAMED", "ar": "تعميم نظام المساعدة الطبية راميد"},
+    "note": {"en": "After a pilot, the medical assistance scheme for poor and vulnerable households was extended nationwide.", "fr": "Après une phase pilote, le régime d’assistance médicale destiné aux ménages pauvres et vulnérables a été étendu à tout le pays.", "ar": "بعد مرحلة تجريبية، وُسع نظام المساعدة الطبية للأسر الفقيرة والهشة ليشمل جميع أنحاء البلاد."},
+    "source": ["World Bank · Morocco’s subsidized health insurance regime", "https://documents.worldbank.org/curated/en/177741516178542801/pdf/Morocco-s-subsidized-health-insurance-regime-for-the-poor-and-vulnerable-population-achievements-and-challenges.pdf#page=12"]
+  },
+  {
+    "id": "S5", "kind": "shock", "year": 2020, "date": "2020",
+    "title": {"en": "COVID-19 recession", "fr": "Récession liée à la COVID-19", "ar": "الركود المرتبط بجائحة كوفيد-19"},
+    "note": {"en": "Lockdowns and a drop in tourism and trade coincided with an agricultural shock during the 2020 recession.", "fr": "Le confinement et la chute du tourisme et des échanges se sont conjugués à un choc agricole lors de la récession de 2020.", "ar": "تزامنت إجراءات الإغلاق وتراجع السياحة والتجارة مع صدمة فلاحية خلال ركود 2020."},
+    "source": ["World Bank · Morocco Economic Update, April 2021", "https://www.worldbank.org/en/country/morocco/publication/economic-update-april-2021"]
+  },
+  {
+    "id": "R6", "kind": "reform", "year": 2021.22, "date": "2021-03-23",
+    "title": {"en": "Social Protection Framework Law 09-21", "fr": "Loi-cadre 09-21 sur la protection sociale", "ar": "القانون الإطار 09.21 المتعلق بالحماية الاجتماعية"},
+    "note": {"en": "The law set a framework for expanding health insurance, family allowances, pension coverage and job-loss protection.", "fr": "La loi a fixé le cadre de l’extension de l’assurance maladie, des allocations familiales, de la couverture retraite et de l’indemnité pour perte d’emploi.", "ar": "وضع القانون إطاراً لتوسيع التأمين الصحي والتعويضات العائلية والتغطية التقاعدية والتعويض عن فقدان الشغل."},
+    "source": ["Morocco · Framework Law 09-21", "https://adala.justice.gov.ma/api/uploads/2024/05/07/protection%20sociale-1715070598697.pdf#page=2"]
+  },
+  {
+    "id": "S6", "kind": "shock", "year": 2022, "date": "2022",
+    "title": {"en": "Drought and food and energy price shock", "fr": "Sécheresse et choc des prix alimentaires et énergétiques", "ar": "الجفاف وصدمة أسعار الغذاء والطاقة"},
+    "note": {"en": "Drought hurt agriculture while higher global food and energy prices squeezed household purchasing power.", "fr": "La sécheresse a pénalisé l’agriculture tandis que la hausse des prix mondiaux de l’alimentation et de l’énergie a pesé sur le pouvoir d’achat.", "ar": "أضر الجفاف بالنشاط الفلاحي، بينما ضغط ارتفاع أسعار الغذاء والطاقة عالمياً على القدرة الشرائية للأسر."},
+    "source": ["World Bank · Morocco Economic Update: The Recovery Is Running Dry", "https://www.worldbank.org/en/country/morocco/publication/morocco-economic-update-the-recovery-is-running-dry"]
+  },
+  {
+    "id": "R7", "kind": "reform", "year": 2022.91, "date": "2022-12-01",
+    "title": {"en": "AMO-Tadamon replaces RAMED", "fr": "L’AMO-Tadamon remplace le RAMED", "ar": "أمو تضامن يحل محل راميد"},
+    "note": {"en": "RAMED beneficiaries moved into the noncontributory component of mandatory health insurance.", "fr": "Les bénéficiaires du RAMED ont basculé dans le volet non contributif de l’assurance maladie obligatoire.", "ar": "انتقل المستفيدون من راميد إلى النظام غير القائم على الاشتراكات ضمن التأمين الإجباري عن المرض."},
+    "source": ["Morocco · Social Protection Emergency Response Project", "https://documents.worldbank.org/curated/en/099042823201010846/pdf/P1807410103d1204095960475f3a11003b.pdf#page=6"]
+  },
+  {
+    "id": "S7", "kind": "shock", "year": 2023.69, "date": "2023-09-08",
+    "title": {"en": "Al Haouz earthquake", "fr": "Séisme d’Al Haouz", "ar": "زلزال الحوز"},
+    "note": {"en": "The earthquake caused severe localized damage to homes and livelihoods in the High Atlas. Its date falls in the survey gap.", "fr": "Le séisme a gravement touché les logements et les moyens de subsistance dans le Haut Atlas. Il se situe dans une période sans mesure comparable.", "ar": "ألحق الزلزال أضراراً محلية جسيمة بالمساكن وسبل العيش في الأطلس الكبير. ويقع تاريخه ضمن فترة غياب القياسات القابلة للمقارنة."},
+    "source": ["World Bank · Morocco Economic Monitor, Fall 2023", "https://www.worldbank.org/en/country/morocco/publication/morocco-economic-monitor-fall-2023-from-resilience-to-shared-prosperity"]
+  },
+  {
+    "id": "R8", "kind": "reform", "year": 2023.92, "date": "2023-12",
+    "title": {"en": "Direct Social Benefit launch", "fr": "Lancement de l’aide sociale directe", "ar": "إطلاق الدعم الاجتماعي المباشر"},
+    "note": {"en": "The government launched targeted cash assistance for eligible poor and vulnerable households under Law 58-23.", "fr": "Le gouvernement a lancé des transferts monétaires ciblés pour les ménages pauvres et vulnérables éligibles, dans le cadre de la loi 58-23.", "ar": "أطلقت الحكومة إعانات نقدية موجهة للأسر الفقيرة والهشة المستوفية للشروط في إطار القانون 58.23."},
+    "source": ["World Bank · Direct Social Benefit program", "https://www.worldbank.org/en/news/press-release/2025/06/19/world-bank-supports-morocco-s-commitment-to-advancing-social-safety-nets-for-human-development"]
+  }
+]

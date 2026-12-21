@@ -55,3 +55,9 @@ Distinct marks identify the 1994 and 2004 poverty maps and the supplemental mone
 The chart highlights 1961–69, 1972–83 and 2023–25 and leaves every other year without a plotted rate blank too. The archival 1979 estimate uses a different income threshold and lacks a national rate. The 2024 census measures deprivation, and the World Bank’s 2025 figures use international poverty lines with national model estimates only. These three measures retain their own charts.
 
 Source titles, links and page or table references are listed in [the data file](data/poverty.json).
+
+### Reforms and shocks on the comparison chart
+
+The [event catalogue](data/timeline.json) records selected anti-poverty reforms and changes to social protection alongside economic shocks and the localized 2023 Al Haouz earthquake. Markers share the poverty chart’s year axis. Exact dates are placed within the calendar year, and ranges are represented by a single reference point with the full period given in the catalogue. Survey coverage breaks and gaps apply to the poverty rates independently of the events.
+
+Proximity to an event supplies historical context. Changes in observed poverty rates cannot isolate the contribution of individual reforms or shocks. The 1972–83 and 2023–25 gaps limit the assessment of several highlighted events, including the first oil shock and the start of Direct Social Benefit.

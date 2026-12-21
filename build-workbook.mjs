@@ -5,6 +5,7 @@ import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
+const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
 const workbook = Workbook.create({ defaultFont: 'Calibri' });
 const colors = ['#087467', '#275993', '#AA4C2E'];
 const heading = { size: 17, bold: true, color: '#1D3833' };
@@ -37,8 +38,12 @@ function table(tab, headers, rows, { headerRow = 7, frozenRows = 7 } = {}) {
 
 function source(tab, key, row, column = 'A', label) {
   const [name, url] = data.sources[key];
+  sourceLink(tab, row, column, label ?? name, url);
+}
+
+function sourceLink(tab, row, column, label, url) {
   const cell = tab.getRange(column + row);
-  cell.formulas = [['=HYPERLINK("' + url + '","' + (label ?? name) + '")']];
+  cell.formulas = [['=HYPERLINK("' + url + '","' + label + '")']];
   cell.format.font = { color: '#275993', underline: 'single', size: 10 };
 }
 
@@ -151,21 +156,43 @@ const comparisonTab = sheet('Poverty comparison', 'Monetary poverty by residence
   'National, urban and rural rates. Filled symbols show survey-based rates, and crosses show supplemental estimates.',
   'Unconnected points mark the available reference years. Gray squares mark breaks and gold diamonds mark major gaps.',
   'The 2023–25 national-line survey gap stays blank. Census deprivation and international poverty estimates have their own charts.',
-], [13, 15, 13, 13, 13, 22, 69, 25, 4, 18, 15, 18, 15]);
-const comparisonChart = plot(comparisonTab, 'scatter', 'Monetary poverty by residence, 1959–2025', 'A7', 'I29');
+  'Purple pluses mark reforms. Burgundy stars mark economic shocks. Dates and source links appear in the event table below.',
+], [13, 15, 13, 13, 13, 22, 69, 25, 4, 18, 15, 18, 15, 16, 15, 16, 15]);
+const comparisonChart = plot(comparisonTab, 'scatter', 'Monetary poverty by residence, 1959–2025', 'A7', 'I34');
 comparisonChart.xAxis = { min: 1959, max: 2025, majorUnit: 11, numberFormatCode: '0', numberFormatSourceLinked: false };
-comparisonChart.yAxis = { min: 0, max: 72, majorUnit: 10, numberFormatCode: '[<=60]0"%";""', numberFormatSourceLinked: false };
+comparisonChart.yAxis = { min: 0, max: 95, majorUnit: 10, numberFormatCode: '[<=60]0"%";""', numberFormatSourceLinked: false };
 const comparisonNotes = [
   'Survey coverage changes in 1970–71. The 1959–60 survey covered Moroccan Muslim households, and the later one covered all resident households.',
   'Source series change in 1984–85 and 2001. The 1998–99 point uses 16.3% from DEPF 2019, with the 19.0% historical figure on Survey upper line.',
   '2019 uses the ENSR income-source survey. 2022 refers to the March 2022–March 2023 ENNVM living standards survey.',
   'Gold diamonds mark the midpoints of 1961–69, 1972–83 and 2023–25. All other years without a plotted rate are also gaps.',
+  'Event dates provide historical context. The rates cannot isolate the effects of a particular reform or shock.',
 ];
-comparisonTab.getRange('A30:A33').values = comparisonNotes.map(note => [note]);
-comparisonTab.getRange('A30:A33').format.font = { size: 10, color: '#425B56' };
+comparisonTab.getRange('A35:A39').values = comparisonNotes.map(note => [note]);
+comparisonTab.getRange('A35:A39').format.font = { size: 10, color: '#425B56' };
+
+const timelineHeader = 42;
+const timelineEnd = timelineHeader + timeline.length;
+comparisonTab.getRange('A41').values = [['Reforms and economic shocks']];
+comparisonTab.getRange('A41').format.font = heading;
+comparisonTab.getRange('A41').format.rowHeight = 25;
+table(comparisonTab, ['Marker', 'Date', 'Event', null, null, 'Type', 'Context', 'Source'],
+  timeline.map(({ id, date, title, kind, note }) =>
+    [id, date, title.en, null, null, kind === 'reform' ? 'Reform' : 'Economic shock', note.en, null]),
+  { headerRow: timelineHeader, frozenRows: 6 });
+for (let row = timelineHeader; row <= timelineEnd; row++) comparisonTab.getRange('C' + row + ':E' + row).merge();
+comparisonTab.getRange('A' + (timelineHeader + 1) + ':H' + timelineEnd).format.rowHeight = 34;
+comparisonTab.getRange('C' + (timelineHeader + 1) + ':G' + timelineEnd).format.wrapText = true;
+timeline.forEach(({ source: [name, url] }, index) => {
+  sourceLink(comparisonTab, timelineHeader + index + 1, 'H', name.split(' · ')[0], url);
+});
 
 const ordered = [...comparison.filter(point => point.kind === 'survey'), ...comparison.filter(point => point.kind === 'estimate')];
-const tableStart = 37;
+const tableStart = timelineEnd + 4;
+const ratesTitle = comparisonTab.getRange('A' + (tableStart - 2));
+ratesTitle.values = [['Poverty rates and data gaps']];
+ratesTitle.format.font = heading;
+ratesTitle.format.rowHeight = 25;
 table(comparisonTab, ['Plot year', 'Reference period', 'National', 'Urban', 'Rural', 'Evidence', 'Coverage / method', 'Source'],
   [...ordered.map(({ year, period, rates, flag, kind }) => [
     year, period, ...rates, kind === 'survey' ? 'Survey-based rate' : 'Supplemental estimate', data.coverageNotes[flag], null,
@@ -195,6 +222,17 @@ series(comparisonTab, comparisonChart, 'Coverage or source break', 'J', 'K', 8, 
   { symbol: 'square', color: '#59646B', size: 8 });
 series(comparisonTab, comparisonChart, 'Major gap midpoint', 'L', 'M', 8, 7 + comparisonGaps.length, 0, true,
   { symbol: 'diamond', color: '#A18249', size: 8 });
+const eventStyles = [
+  { kind: 'reform', label: 'Reform', firstCol: 'N', secondCol: 'O', height: 78, symbol: 'plus', color: '#67409B' },
+  { kind: 'shock', label: 'Economic shock', firstCol: 'P', secondCol: 'Q', height: 88, symbol: 'star', color: '#A0265B' },
+];
+for (const { kind, label, firstCol, secondCol, height, symbol, color } of eventStyles) {
+  const events = timeline.filter(event => event.kind === kind);
+  comparisonTab.getRange(firstCol + '7:' + secondCol + (7 + events.length)).values =
+    [[label + ' year', 'Marker height'], ...events.map(({ year }) => [year, height])];
+  series(comparisonTab, comparisonChart, label, firstCol, secondCol, 8, 7 + events.length, 0, true,
+    { symbol, color, size: 8 });
+}
 
 const archiveFlags = {
   muslimHouseholds: 'Moroccan Muslim households',
@@ -409,10 +447,17 @@ for (const [name, range, expected] of checks) {
 assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 18);
 const savedComparison = saved.worksheets.getItem('Poverty comparison');
 assert.equal(comparison.length, 19);
-assert.equal(savedComparison.charts.items[0].series.items.length, 8);
-assert.deepEqual(savedComparison.getRange('C37:E37').values[0], [55.7, 43.8, 60]);
-assert.deepEqual(savedComparison.getRange('C46:E46').values[0], [3.9, 2.2, 6.9]);
-assert.ok(savedComparison.getRange('C56:E58').values.flat().every(value => value == null || value === ''));
+const comparisonSeries = savedComparison.charts.items[0].series.items;
+assert.equal(comparisonSeries.length, 10);
+assert.deepEqual(comparisonSeries.slice(8).map(item => item.xValues), eventStyles.map(({ kind }) =>
+  timeline.filter(event => event.kind === kind).map(({ year }) => year)));
+assert.deepEqual(savedComparison.getRange('A43:A' + timelineEnd).values.flat(), timeline.map(({ id }) => id));
+assert.deepEqual(savedComparison.getRange('C' + tableStart + ':E' + tableStart).values[0], [55.7, 43.8, 60]);
+const lastSurvey = tableStart + surveyCount - 1;
+assert.deepEqual(savedComparison.getRange('C' + lastSurvey + ':E' + lastSurvey).values[0], [3.9, 2.2, 6.9]);
+const firstGap = tableStart + ordered.length;
+assert.ok(savedComparison.getRange('C' + firstGap + ':E' + (firstGap + comparisonGaps.length - 1))
+  .values.flat().every(value => value == null || value === ''));
 const savedBank = saved.worksheets.getItem('Historical World Bank');
 assert.ok(savedBank.getRange('B8:B10').values.flat().every(value => value == null || value === ''));
 assert.equal(savedBank.charts.items[0].series.items.length, 2);
@@ -422,9 +467,9 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I36']]) {
+  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I46']]) {
     const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, eighteen charts, comparison data and gap handling.');
+console.log('Verified saved workbook, eighteen charts, event markers, comparison data and gap handling.');

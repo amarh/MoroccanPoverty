@@ -1,5 +1,11 @@
 {
   "fr": {
+    "timeline": {
+      "title": "Réformes et chocs économiques",
+      "intro": "Les repères situent les réformes de lutte contre la pauvreté et les chocs dans le temps. Le tableau précise la période couverte par chaque repère. Les dates donnent un contexte historique. Les taux observés ne permettent pas d’isoler l’effet de chaque événement.",
+      "reform": "Réforme", "shock": "Choc", "reference": "Repère", "date": "Date",
+      "event": "Événement", "description": "Contexte", "source": "Source", "download": "Télécharger la chronologie (CSV)"
+    },
     "brand": "Études sur le Maroc",
     "title": "La pauvreté au Maroc, 1959–2025",
     "intro": "Cette étude suit l’évolution de la pauvreté au Maroc à partir des archives, des enquêtes auprès des ménages et des recensements. Elle compare les milieux urbain et rural ainsi que les régions, et présente un indicateur international de la Banque mondiale.",
@@ -136,6 +142,12 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "timeline": {
+      "title": "الإصلاحات والصدمات الاقتصادية",
+      "intro": "تحدد العلامات توقيت إصلاحات مكافحة الفقر والصدمات الاقتصادية. ويبين الجدول الفترة التي تغطيها كل علامة. وتوفر التواريخ سياقاً تاريخياً، فيما لا تسمح المعدلات المرصودة بعزل أثر كل حدث.",
+      "reform": "إصلاح", "shock": "صدمة", "reference": "الرمز", "date": "التاريخ",
+      "event": "الحدث", "description": "السياق", "source": "المصدر", "download": "تنزيل التسلسل الزمني (CSV)"
+    },
     "brand": "دراسات حول المغرب",
     "title": "تطور الفقر في المغرب، 1959–2025",
     "intro": "تتتبع هذه الدراسة تطور الفقر في المغرب بالاستناد إلى الأرشيف وبحوث الأسر والإحصاءات العامة للسكان والسكن. وتقارن بين الوسطين الحضري والقروي وبين الجهات، وتعرض النتائج الوطنية إلى جانب مؤشر دولي للبنك الدولي.",
@@ -272,6 +284,12 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "timeline": {
+      "title": "Reforms and economic shocks",
+      "intro": "The markers show when anti-poverty reforms and economic shocks occurred. The table gives the date or period for each marker. The dates provide historical context. The observed rates cannot isolate the effect of any single event.",
+      "reform": "Reform", "shock": "Shock", "reference": "Marker", "date": "Date",
+      "event": "Event", "description": "Context", "source": "Source", "download": "Download the timeline (CSV)"
+    },
     "brand": "Studies on Morocco",
     "title": "Poverty in Morocco, 1959–2025",
     "intro": "This study tracks poverty in Morocco using archives, household surveys and population censuses. It examines the national trend, the rural–urban divide and regional differences, alongside a World Bank measure for international comparison.",
