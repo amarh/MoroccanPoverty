@@ -6,6 +6,7 @@ const root = new URL('docs/', import.meta.url);
 const colors = ['#087467', '#275993', '#AA4C2E'];
 const symbols = ['●', '◆', '▲'];
 const archiveKeys = ['historicalDepf', 'historicalRelative', 'historicalBank'];
+const surveyKeys = ['profileUpper', 'profileLower', 'depfRetrospective'];
 const laterKeys = ['monetary', 'pip', 'census', 'regions'];
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
@@ -34,7 +35,7 @@ function ratePlot(key, label, period, lang, gapLabel) {
   for (const row of data[key]) {
     const [year, ...rest] = row;
     const values = key === 'pip' ? [rest[0]] : rest.slice(0,3);
-    const sourcePeriod = archiveKeys.includes(key) ? row[4] : format(year);
+    const sourcePeriod = archiveKeys.includes(key) || surveyKeys.includes(key) ? row[4] : format(year);
     marks += values.map((rate, i) => rate == null ? '' : '<g><title>' + esc(sourcePeriod) + ' · ' + format(rate) + '%</title>' +
       dot(x(year), y(rate), key === 'pip' && year >= 2000 ? 1 : i) + '</g>').join('');
   }
@@ -66,16 +67,22 @@ function figure(key, text, lang) {
   const region = key === 'regions';
   const pip = key === 'pip';
   const archive = archiveKeys.includes(key);
+  const survey = surveyKeys.includes(key);
   const bank = key === 'historicalBank';
   const legend = region ? ['2014', '2024'] : pip ? ['1984–1998','2000–2013'] : text.coverage;
   const periods = { monetary:[2000,2024,4], pip:[1980,2020,10], census:[2012,2024,2] };
-  const plot = region ? regionPlot(title,lang) : ratePlot(key,title,archive ? [1955,1990,5,70] : periods[key],lang,
+  const plot = region ? regionPlot(title,lang) : ratePlot(key,title,archive ? [1955,1990,5,70] : survey ? [1984,2000,4] : periods[key],lang,
     archive && !bank ? text.archiveGap : '');
   const headers = region ? text.regionalHeaders : pip ? [text.year, text.coverage[0], text.spell] :
-    [archive ? text.sourcePeriod : text.year, ...text.coverage, ...(archive ? [text.coverageFlag] : []), ...(bank ? text.thresholds : [])];
-  const rows = data[key].map(row => region ? [row[lang === 'ar' ? 1 : 0], ...row.slice(2)] :
-    pip ? [row[0], row[1], row[4]] : archive ? [row[4], ...row.slice(1,4), text.archiveFlags[row[5]], ...row.slice(6).map(value => '$' + value)] : row.slice(0,4));
-  const heading = archive ? 'h3' : 'h2';
+    [archive || survey ? text.sourcePeriod : text.year, ...text.coverage, ...(archive || survey ? [text.coverageFlag] : []), ...(bank ? text.thresholds : [])];
+  const rows = data[key].map(row => {
+    if (region) return [row[lang === 'ar' ? 1 : 0], ...row.slice(2)];
+    if (pip) return [row[0], row[1], row[4]];
+    if (archive) return [row[4], ...row.slice(1,4), text.archiveFlags[row[5]], ...row.slice(6).map(value => '$' + value)];
+    if (survey) return [row[4], ...row.slice(1,4), text.surveyFlags[row[5]]];
+    return row.slice(0,4);
+  });
+  const heading = archive || survey ? 'h3' : 'h2';
   return '<figure' + (region ? ' class="wide"' : '') + '><' + heading + '>' + esc(title) + '</' + heading + '><ul class="legend">' +
     legend.map((label,i) => bank && i === 0 ? '' : '<li><span class="symbol" aria-hidden="true" style="color:' + colors[i] + '">' + (region ? '■' : symbols[i]) +
       '</span> ' + esc(label) + '</li>').join('') + '</ul><div class="plot-scroll">' + plot +
@@ -90,6 +97,15 @@ function archiveContext(text, lang) {
   return '<article class="archive-context"><h3>' + esc(text.contextTitle) + '</h3><p>' + esc(text.contextNote) + '</p>' +
     table(text.contextHeaders, rows, lang) +
     ['rabat1954', 'surveyHistory'].map((key, i) => '<p><a href="' + esc(data.sources[key][1]) + '">' + esc(text.contextLinks[i]) + '</a></p>').join('') + '</article>';
+}
+
+function mapContext(text, lang) {
+  const [title, note, linkLabel] = text.figures.map1994;
+  const rows = data.map1994.map(row => [row[4], ...row.slice(1,4)]);
+  return '<article class="archive-context"><h3>' + esc(title) + '</h3><p>' + esc(note) + '</p>' +
+    table([text.year, ...text.coverage], rows, lang) +
+    '<p><a href="' + esc(data.sources.map1994[1]) + '">' + esc(linkLabel) + '</a></p>' +
+    '<p><a href="' + esc(data.sources.map1994Method[1]) + '">' + esc(text.mapMethod) + '</a></p></article>';
 }
 
 const route = { fr:'', ar:'ar/', en:'en/' };
@@ -108,14 +124,19 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="intro"><h1>' + esc(text.title) + '</h1><p>' + esc(text.intro) + '</p><div class="actions">',
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
     '<a href="#archives">' + esc(text.archiveTitle) + '</a>',
+    '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
     '<section class="archives" id="archives"><h2>' + esc(text.archiveTitle) + '</h2><p>' + esc(text.archiveScope) +
       ' <a href="' + esc(data.sources.surveyScope[1]) + '">' + esc(text.archiveScopeLink) + '</a></p><div class="figures">' +
       archiveKeys.map(key => figure(key,text,lang)).join('') + archiveContext(text,lang) + '</div></section>',
+    '<section class="archives" id="surveys-1984-2000"><h2>' + esc(text.surveyTitle) + '</h2><p>' + esc(text.surveyScope) + '</p>',
+    '<p><a href="' + esc(data.sources.survey1991[1]) + '">' + esc(text.surveyLinks[0]) + '</a> · <a href="' +
+      esc(data.sources.survey1999[1]) + '">' + esc(text.surveyLinks[1]) + '</a></p>',
+    '<div class="figures">' + surveyKeys.map(key => figure(key,text,lang)).join('') + mapContext(text,lang) + '</div></section>',
     '<section class="figures" aria-label="' + esc(text.charts) + '">' +
       laterKeys.map(key => figure(key,text,lang)).join('') + '</section>',
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
-    '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...laterKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
+    '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...laterKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
     '</main><footer class="wrap">' + esc(text.footer) + '</footer></body></html>',
   ].join('\n');
@@ -129,12 +150,14 @@ await mkdir(csvFolder,{ recursive:true });
 for (const [key, headers] of Object.entries(data.fields)) {
   const row = cells => cells.map(value => '"' + String(value ?? '').replaceAll('"','""') + '"').join(',');
   const archive = archiveKeys.includes(key);
-  const extra = archive ? ['coverage_note','coverage_source_url'] : [];
+  const hasCoverage = archive || surveyKeys.includes(key) || key === 'map1994';
+  const extra = hasCoverage ? ['coverage_note','coverage_source_url'] : [];
   if (key === 'historicalContext') extra.push('statistic');
   const csv = [row([...headers,...extra,'source_url']), ...data[key].map(values => {
     const context = key === 'historicalContext';
-    const scopeSource = key === 'historicalBank' ? 'historicalBank' : values[5] === 'benchmark' ? 'surveyHistory' : 'surveyScope';
-    const detail = archive ? [data.coverageNotes[values[5]], data.sources[scopeSource][1]] :
+    const scopeSource = data.coverageSources[values[5]] ??
+      (key === 'historicalBank' ? 'historicalBank' : values[5] === 'benchmark' ? 'surveyHistory' : 'surveyScope');
+    const detail = hasCoverage ? [data.coverageNotes[values[5]], data.sources[scopeSource][1]] :
       context ? [data.contextLabels[values[1]]] : [];
     return row([...values,...detail,data.sources[context ? values[4] : key][1]]);
   })].join('\r\n');

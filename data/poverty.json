@@ -13,7 +13,15 @@
     "surveyHistory": ["HCP, ENCDM 2000/01, historical survey inventory, p. 374", "https://www.hcp.ma/file/229772/#page=374"],
     "historicalVariant": ["HCP, Les Cahiers du Plan no. 26, 2009, p. 9", "https://www.hcp.ma/file/231621/#page=9"],
     "historicalBankVariant": ["World Bank, Morocco Petroleum Exploration Project, 1979, Annex I", "https://documents1.worldbank.org/curated/en/381291468279867602/pdf/multi-page.pdf#page=25"],
-    "rabat1954": ["Service central des statistiques, Enquête sur l’alimentation et les dépenses, Rabat, Table I", "https://cinumedpub.mmsh.fr/besm/Pdf/78-05.pdf#page=5"]
+    "rabat1954": ["Service central des statistiques, Enquête sur l’alimentation et les dépenses, Rabat, Table I", "https://cinumedpub.mmsh.fr/besm/Pdf/78-05.pdf#page=5"],
+    "profileUpper": ["Direction de la Statistique, Profil de la pauvreté au Maroc, Table 2", "https://www.hcp.ma/file/231460/#page=33"],
+    "profileLower": ["Direction de la Statistique, Profil de la pauvreté au Maroc, Table 2", "https://www.hcp.ma/file/231460/#page=33"],
+    "profileThresholds": ["Direction de la Statistique, Profil de la pauvreté au Maroc, Annex 1, Table 5", "https://www.hcp.ma/file/231460/#page=184"],
+    "survey1991": ["World Bank / IHSN catalog, ENNVM 1990–91, sample design", "https://catalog.ihsn.org/catalog/339"],
+    "survey1999": ["World Bank / IHSN catalog, ENNVM 1998–99, sampling and coverage", "https://datacatalog.ihsn.org/catalog/3932"],
+    "depfRetrospective": ["Ministry of Finance (DEPF), Tableau de bord social 2019, p. 54", "https://www.finances.gov.ma/Publication/depf/2019/TBS_12_07_2019.pdf#page=54"],
+    "map1994": ["Ministry of Finance (DEPF), Tableau de bord social 2009, Niveau de vie", "https://www.finances.gov.ma/Publication/depf/2009/3184_tbnovembre2009.pdf#page=26"],
+    "map1994Method": ["HCP, Expérience nationale en cartographie de la pauvreté", "https://www.hcp.ma/Intervention-de-MM-A-Tetou-et-K-Soudi-Observatoire-des-conditions-de-vie-des-menages-HCP_a314.html"]
   },
   "historicalDepf": [
     [1959.5, 55.7, 43.8, 60.0, "1959–60", "muslimHouseholds"],
@@ -36,12 +44,40 @@
     [1955, "plannedHouseholds", 3036, "households", "surveyHistory"],
     [1955, "surveyedHouseholds", 1406, "households", "surveyHistory"]
   ],
+  "profileUpper": [
+    [1984.5, 21.1, 13.8, 26.7, "1984–85", "consumption1985", 4600, 1300, 3300],
+    [1990.5, 13.1, 7.6, 18.0, "1990–91", "living1991", 3360, 912, 2448],
+    [1998.5, 19.0, 12.0, 27.2, "1998–99", "living1999", 5310, 1814, 3496]
+  ],
+  "profileLower": [
+    [1984.5, 12.5, 6.9, 16.8, "1984–85", "consumption1985", 2726, 650, 2076],
+    [1990.5, 7.0, 2.8, 10.7, "1990–91", "living1991", 1791, 336, 1455],
+    [1998.5, 9.9, 4.3, 16.5, "1998–99", "living1999", 2761, 642, 2119]
+  ],
+  "depfRetrospective": [
+    [1984.5, 21.0, 13.3, 26.8, "1984–85", "consumption1985", 1966, 1760],
+    [1990.5, 13.1, 7.6, 18.0, "1990–91", "living1991", 2725, 2439],
+    [1998.5, 16.3, 9.5, 24.2, "1998–99", "living1999", 3922, 3037]
+  ],
+  "map1994": [
+    [1994, 16.5, 10.4, 23.0, "1994", "modeled1994"]
+  ],
+  "coverageSources": {
+    "consumption1985": "surveyHistory",
+    "living1991": "survey1991",
+    "living1999": "survey1999",
+    "modeled1994": "map1994Method"
+  },
   "coverageNotes": {
     "muslimHouseholds": "Underlying survey covered Moroccan Muslim households.",
     "residentHouseholds": "Underlying survey expanded to all resident households. Harmonization with 1959–60 is unverified.",
     "benchmark": "Post-1983 benchmark. No estimates in this series for 1972–83.",
     "bankWindow": "Approximate date window from the source note. No national rate reported.",
-    "bankEstimate": "1979 estimate in footnote f. No national rate or new survey documented in this table."
+    "bankEstimate": "1979 estimate in footnote f. No national rate or new survey documented in this table.",
+    "consumption1985": "ENCDM consumption and expenditure survey, 14,500 households per HCP.",
+    "living1991": "ENNVM living standards survey. Weighted estimates use a 1982 census-based frame. 3,323 households interviewed.",
+    "living1999": "ENNVM living standards survey. The sample frame uses the 1994 census. Collective households excluded.",
+    "modeled1994": "Modeled from the 1994 population census and the 1998–99 ENNVM. No contemporaneous household poverty survey point."
   },
   "contextLabels": {
     "rabatFamilies": "Yacoub el Mansour, Rabat — families in Table I",
@@ -87,6 +123,10 @@
     "historicalRelative": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag"],
     "historicalBank": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "urban_line_usd_per_capita", "rural_line_usd_per_capita"],
     "historicalContext": ["year", "statistic_id", "value", "unit", "source_id"],
+    "profileUpper": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "national_poor_thousands", "urban_poor_thousands", "rural_poor_thousands"],
+    "profileLower": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "national_poor_thousands", "urban_poor_thousands", "rural_poor_thousands"],
+    "depfRetrospective": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag", "urban_line_mad_per_person_year", "rural_line_mad_per_person_year"],
+    "map1994": ["plot_year", "national_pct", "urban_pct", "rural_pct", "source_period", "coverage_flag"],
     "monetary": ["reference_year", "national_pct", "urban_pct", "rural_pct", "survey"],
     "census": ["reference_year", "national_pct", "urban_pct", "rural_pct", "census"],
     "pip": ["reporting_year", "national_pct", "survey", "survey_year", "comparable_spell"],

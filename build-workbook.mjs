@@ -68,17 +68,22 @@ function series(tab, chart, label, axisCol, valueCol, first, last, index, scatte
   item.fill = colors[index];
 }
 
+function residenceGap(tab, column, count) {
+  const range = tab.getRange(column + '8:' + column + (7 + count));
+  range.formulas = Array.from({ length: count }, (_, index) => {
+    const r = index + 8;
+    return ['=IF(COUNT(C' + r + ':D' + r + ')<2,"",ROUND(D' + r + '-C' + r + ',1))'];
+  });
+  range.setNumberFormat(change);
+}
+
 function ratesTab(key, name, title, details) {
   const tab = sheet(name, title, details, [15, 15, 15, 15, 26, 18, 4, 14, 14, 14, 14, 14, 14]);
   const rows = data[key];
   table(tab, ['Reference year', 'National', 'Urban', 'Rural', 'Survey / census', 'Rural − urban'], rows.map(row => [...row, null]));
   const last = 7 + rows.length;
   tab.getRange('B8:D' + last).setNumberFormat(percent);
-  tab.getRange('F8:F' + last).formulas = rows.map((_, index) => {
-    const r = index + 8;
-    return ['=IF(COUNT(C' + r + ':D' + r + ')<2,"",ROUND(D' + r + '-C' + r + ',1))'];
-  });
-  tab.getRange('F8:F' + last).setNumberFormat(change);
+  residenceGap(tab, 'F', rows.length);
   source(tab, key, last + 3);
   const chart = plot(tab, 'scatter', title, 'H7', 'N27');
   chart.xAxis = { min: 2000, max: 2025, majorUnit: 5, numberFormatCode: '0', numberFormatSourceLinked: false };
@@ -96,12 +101,16 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Historical relative', '1959–60', '1984–85', 'HCP / CERED weighted relative poverty', 'National, urban, rural', 3],
   ['Historical World Bank', '1959–61', 1979, 'Archival absolute-income poverty estimates', 'Urban and rural only', 3],
   ['Protectorate evidence', 1954, 1955, 'Local food spending and survey sample counts', 'Limited study coverage', 4],
+  ['Survey upper line', '1984–85', '1998–99', 'Historical profile, upper line and counts', 'National, urban, rural', 3],
+  ['Survey lower line', '1984–85', '1998–99', 'Historical profile, lower line and counts', 'National, urban, rural', 3],
+  ['DEPF retrospective', '1984–85', '1998–99', 'Later published figures and nominal thresholds', 'National, urban, rural', 3],
+  ['1994 poverty map', 1994, 1994, 'Modeled estimates based on census and survey', 'National, urban, rural', 1],
   ['National poverty line', 2001, 2022, 'HCP monetary poverty headcount', 'National, urban, rural', 5],
   ['International line', 1984, 2013, 'World Bank $3.00/day, 2021 PPP', 'National', 6],
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A17').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A21').values = [['Each data tab includes source links and coverage notes.']];
 
 const archiveFlags = {
   muslimHouseholds: 'Moroccan Muslim households',
@@ -160,6 +169,54 @@ data.historicalContext.forEach((row, index) => {
   cell.format.font = { color: '#275993', underline: 'single', size: 10 };
 });
 
+const surveyFlags = {
+  consumption1985: 'ENCDM expenditure survey',
+  living1991: 'ENNVM · 1982 census frame',
+  living1999: 'ENNVM · 1994 census frame',
+  modeled1994: 'Modeled from census and survey',
+};
+const surveyGaps = 'Survey observations only. Other years through 2000 are blank. The 1994 map has its own worksheet.';
+function periodRates(key, name, title, details, supplementalHeaders, supplementalSource) {
+  const tab = sheet(name, title, details, [13, 12, 12, 12, 16, 31, 16, 18, 18, 18]);
+  const rows = data[key];
+  table(tab, ['Plot year', 'National', 'Urban', 'Rural', 'Source period', 'Survey or coverage', 'Rural − urban', ...supplementalHeaders],
+    rows.map(([year, national, urban, rural, period, flag, ...extra]) =>
+      [year, national, urban, rural, period, surveyFlags[flag], null, ...extra]));
+  const last = 7 + rows.length;
+  tab.getRange('A8:A' + last).setNumberFormat(key === 'map1994' ? '0' : '0.0');
+  tab.getRange('B8:D' + last).setNumberFormat(percent);
+  residenceGap(tab, 'G', rows.length);
+  if (supplementalHeaders.length) tab.getRangeByIndexes(7, 7, rows.length, supplementalHeaders.length).setNumberFormat('#,##0');
+  source(tab, key, 12);
+  const ids = [...new Set(rows.map(row => data.coverageSources[row[5]]))];
+  if (supplementalSource) ids.push(supplementalSource);
+  ids.forEach((id, index) => source(tab, id, 13 + index));
+  if (key === 'map1994') return;
+  const chart = plot(tab, 'scatter', title, 'A18', 'I40');
+  chart.xAxis = { min: 1984, max: 2000, majorUnit: 4, numberFormatCode: '0', numberFormatSourceLinked: false };
+  ['National', 'Urban', 'Rural'].forEach((label, index) => series(tab, chart, label, 'A', ['B', 'C', 'D'][index], 8, last, index, true));
+}
+
+const poorCounts = ['National poor (000s)', 'Urban poor (000s)', 'Rural poor (000s)'];
+periodRates('profileUpper', 'Survey upper line', 'Monetary poverty at the upper line', [
+  surveyGaps,
+  'The profile flags possible consumption overestimation in 1990–91. Its indicative alternative is 14.6% nationally.',
+  'The chart uses the published 13.1%. The 1998–99 thresholds were recalculated for each residence group.',
+], poorCounts, 'profileThresholds');
+periodRates('profileLower', 'Survey lower line', 'Monetary poverty at the lower line', [
+  surveyGaps,
+  'The lower-line population is included in the upper-line population. Counts are in thousands of people.',
+], poorCounts);
+periodRates('depfRetrospective', 'DEPF retrospective', 'Poverty rates in the later DEPF publication', [
+  surveyGaps,
+  'The later publication gives 16.3% nationally in 1998–99. The historical profile gives 19.0% for the same round.',
+  'The two publications show the same 1998–99 nominal thresholds. The difference in the rates is unresolved.',
+], ['Urban line (MAD/person/year)', 'Rural line (MAD/person/year)']);
+periodRates('map1994', '1994 poverty map', '1994 poverty map | Modeled estimates', [
+  'HCP and the World Bank combined the 1994 census with the 1998–99 living standards survey.',
+  'This modeled point sits outside the direct household survey series.',
+], []);
+
 ratesTab('monetary', 'National poverty line', 'Monetary poverty at Morocco’s national line', [
   'HCP retrospective series. The 2019 point uses the dedicated ENSR survey.',
   '2022 refers to the 2022–2023 living standards survey. The chart shows observed years only.',
@@ -216,6 +273,12 @@ const checks = [
   ['Historical relative', 'B8:D10', [[53.4,39.4,58.4], [42.3,28.4,49.8], [23.5,13.7,30.9]]],
   ['Historical World Bank', 'C8:D10', [[51,49], [38,45], [28,45]]],
   ['Protectorate evidence', 'C8:C11', [[85], [65.3], [3036], [1406]]],
+  ['Survey upper line', 'B8:D10', [[21.1,13.8,26.7], [13.1,7.6,18], [19,12,27.2]]],
+  ['Survey upper line', 'G8:G10', [[12.9], [10.4], [15.2]]],
+  ['Survey lower line', 'B8:D10', [[12.5,6.9,16.8], [7,2.8,10.7], [9.9,4.3,16.5]]],
+  ['Survey lower line', 'H8:J10', [[2726,650,2076], [1791,336,1455], [2761,642,2119]]],
+  ['DEPF retrospective', 'B8:D10', [[21,13.3,26.8], [13.1,7.6,18], [16.3,9.5,24.2]]],
+  ['1994 poverty map', 'B8:D8', [[16.5,10.4,23]]],
   ['National poverty line', 'F8:F12', [[17.5], [9.6], [7.9], [3.4], [4.7]]],
   ['Census poverty', 'F8:F9', [[19.5], [10.1]]],
   ['Regions', 'H18', [[0.2]]],
@@ -223,7 +286,7 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 7);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 10);
 const savedBank = saved.worksheets.getItem('Historical World Bank');
 assert.ok(savedBank.getRange('B8:B10').values.flat().every(value => value == null || value === ''));
 assert.equal(savedBank.charts.items[0].series.items.length, 2);
@@ -232,9 +295,9 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const [name, end] of [['Overview', 'F18'], ['Historical DEPF', 'P27'], ['Historical relative', 'P27'], ['Historical World Bank', 'P27'], ['Protectorate evidence', 'F13']]) {
+  for (const [name, end] of [['Overview', 'F22'], ['Survey upper line', 'J40'], ['Survey lower line', 'J40'], ['DEPF retrospective', 'J40'], ['1994 poverty map', 'J15']]) {
     const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, seven charts, archive observations, and blank-input handling.');
+console.log('Verified saved workbook, ten charts, 1984–2000 rates, and blank-input handling.');

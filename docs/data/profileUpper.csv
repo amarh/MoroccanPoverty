@@ -1,0 +1,4 @@
+﻿"plot_year","national_pct","urban_pct","rural_pct","source_period","coverage_flag","national_poor_thousands","urban_poor_thousands","rural_poor_thousands","coverage_note","coverage_source_url","source_url"
+"1984.5","21.1","13.8","26.7","1984–85","consumption1985","4600","1300","3300","ENCDM consumption and expenditure survey, 14,500 households per HCP.","https://www.hcp.ma/file/229772/#page=374","https://www.hcp.ma/file/231460/#page=33"
+"1990.5","13.1","7.6","18","1990–91","living1991","3360","912","2448","ENNVM living standards survey. Weighted estimates use a 1982 census-based frame. 3,323 households interviewed.","https://catalog.ihsn.org/catalog/339","https://www.hcp.ma/file/231460/#page=33"
+"1998.5","19","12","27.2","1998–99","living1999","5310","1814","3496","ENNVM living standards survey. The sample frame uses the 1994 census. Collective households excluded.","https://datacatalog.ihsn.org/catalog/3932","https://www.hcp.ma/file/231460/#page=33"
