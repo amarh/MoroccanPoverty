@@ -1,0 +1,7 @@
+﻿"reporting_year","national_pct","survey","survey_year","comparable_spell","source_url"
+"1984","22.37","ECDM","1984.5","1984–1998","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"
+"1990","11.25","ENNVM","1990.77","1984–1998","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"
+"1998","17.49","ENNVM","1998.15","1984–1998","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"
+"2000","16.79","ENCDM","2000.83","2000–2013","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"
+"2006","9.37","ENNVM","2006.91","2000–2013","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"
+"2013","3.68","ENCDM","2013.5","2000–2013","https://api.worldbank.org/pip/v1/pip?country=MAR&year=all&povline=3&fill_gaps=false&ppp_version=2021"

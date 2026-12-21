@@ -1,0 +1,71 @@
+{
+  "fr": {
+    "brand": "Études sur le Maroc",
+    "title": "La pauvreté au Maroc, 1984–2024",
+    "intro": "Cette première étude suit l’évolution de la pauvreté au Maroc à partir des enquêtes auprès des ménages et des recensements. Elle compare les milieux urbain et rural ainsi que les régions, et situe les résultats nationaux à côté d’un indicateur international de la Banque mondiale.",
+    "languages": "Langue du site",
+    "download": "Télécharger le classeur Excel",
+    "repo": "Consulter le dépôt GitHub",
+    "charts": "Graphiques sur la pauvreté",
+    "coverage": ["National", "Urbain", "Rural"],
+    "year": "Année",
+    "spell": "Période comparable",
+    "showData": "Afficher les données",
+    "regionalHeaders": ["Région", "Pauvreté 2014", "Pauvreté 2024", "Vulnérabilité 2014", "Vulnérabilité 2024"],
+    "figures": {
+      "monetary": ["Pauvreté monétaire au seuil national", "Le taux national passe de 15,3 % en 2001 à 1,7 % en 2019, puis remonte à 3,9 % en 2022. Entre 2019 et 2022, la hausse atteint 3,0 points en milieu rural et 1,7 point en milieu urbain.", "HCP • Série rétrospective"],
+      "pip": ["Pauvreté au seuil de 3,00 $ par jour (PPA de 2021)", "Les points représentent les enquêtes disponibles. La Banque mondiale distingue deux périodes de comparabilité. Les années suivent la convention de la plateforme PIP.", "Banque mondiale • Données des enquêtes"],
+      "census": ["Pauvreté multidimensionnelle au recensement", "Le taux national recule de 11,9 % en 2014 à 6,8 % en 2024. L’écart entre milieux rural et urbain se resserre de 19,5 à 10,1 points.", "HCP • Résultats des recensements"],
+      "regions": ["Pauvreté multidimensionnelle par région", "Le taux de pauvreté multidimensionnelle recule dans les douze régions publiées par le HCP. En 2024, il varie de 2,4 % à 9,8 %. Le tableau présente aussi la vulnérabilité, mesurée séparément.", "HCP • Tableau régional"]
+    },
+    "limits": "Couverture et données à télécharger",
+    "notes": ["Les années sans point sont des lacunes de la série. Aucune valeur annuelle n’est interpolée. La mesure au seuil national, celle au seuil international et l’indicateur de privations du recensement ont chacun leur propre définition.", "Le point de 2019 est issu de l’enquête ENSR. Le point de 2022 correspond à l’enquête sur le niveau de vie menée en 2022–2023. La période antérieure à 1984 reste à documenter dans les archives. Les écarts observés ne permettent pas d’isoler l’effet des politiques publiques."],
+    "footer": "MoroccanPoverty · Première publication des données comparables"
+  },
+  "ar": {
+    "brand": "دراسات حول المغرب",
+    "title": "تطور الفقر في المغرب، 1984–2024",
+    "intro": "تتتبع هذه الدراسة الأولية تطور الفقر في المغرب بالاستناد إلى بحوث الأسر ونتائج الإحصاءات العامة للسكان والسكن. وتقارن بين الوسطين الحضري والقروي وبين الجهات، وتعرض النتائج الوطنية إلى جانب مؤشر دولي للبنك الدولي.",
+    "languages": "لغة الموقع",
+    "download": "تنزيل مصنف إكسل",
+    "repo": "تصفح مستودع غيت هاب",
+    "charts": "الرسوم البيانية حول الفقر",
+    "coverage": ["وطني", "حضري", "قروي"],
+    "year": "السنة",
+    "spell": "الفترة القابلة للمقارنة",
+    "showData": "عرض البيانات",
+    "regionalHeaders": ["الجهة", "الفقر 2014", "الفقر 2024", "الهشاشة 2014", "الهشاشة 2024"],
+    "figures": {
+      "monetary": ["الفقر النقدي وفق العتبة الوطنية", "انخفض المعدل الوطني من 15.3٪ سنة 2001 إلى 1.7٪ سنة 2019، ثم ارتفع إلى 3.9٪ سنة 2022. وبين 2019 و2022 بلغ الارتفاع 3.0 نقاط مئوية في الوسط القروي و1.7 نقطة في الوسط الحضري.", "المندوبية السامية للتخطيط • السلسلة الزمنية"],
+      "pip": ["الفقر عند عتبة 3.00 دولارات يومياً (تعادل القوة الشرائية لسنة 2021)", "تمثل النقاط نتائج البحوث المتاحة. ويحدد البنك الدولي فترتين منفصلتين للمقارنة. وترد السنوات وفق اعتماد منصة الفقر وعدم المساواة.", "البنك الدولي • بيانات البحوث"],
+      "census": ["الفقر متعدد الأبعاد حسب الإحصاء", "تراجع المعدل الوطني من 11.9٪ سنة 2014 إلى 6.8٪ سنة 2024. وتقلص الفارق بين الوسطين القروي والحضري من 19.5 إلى 10.1 نقاط مئوية.", "المندوبية السامية للتخطيط • نتائج الإحصاء"],
+      "regions": ["الفقر متعدد الأبعاد حسب الجهة", "انخفض معدل الفقر متعدد الأبعاد في الجهات الاثنتي عشرة الواردة في منشور المندوبية السامية للتخطيط. وتراوح المعدل سنة 2024 بين 2.4٪ و9.8٪. ويعرض الجدول أيضاً الهشاشة بوصفها مؤشراً مستقلاً.", "المندوبية السامية للتخطيط • جدول الجهات"]
+    },
+    "limits": "التغطية وتنزيل البيانات",
+    "notes": ["تشير السنوات الخالية من النقاط إلى غياب البيانات في السلسلة. ولم تُقدّر قيم للسنوات الواقعة بين المشاهدات. ولكل من عتبة الفقر الوطنية والعتبة الدولية ومؤشر الحرمان المستمد من الإحصاء تعريفه الخاص.", "تعود بيانات 2019 إلى البحث الوطني حول مصادر الدخل. وتمثل بيانات 2022 نتائج البحث حول مستوى معيشة الأسر المنجز في 2022–2023. وتتطلب الفترة السابقة لسنة 1984 بحثاً في الأرشيف. ولا تتيح الفروق المرصودة عزل أثر السياسات العمومية."],
+    "footer": "MoroccanPoverty · الإصدار الأول من البيانات القابلة للمقارنة"
+  },
+  "en": {
+    "brand": "Studies on Morocco",
+    "title": "Poverty in Morocco, 1984–2024",
+    "intro": "This first study tracks poverty in Morocco using household surveys and population censuses. It examines the national trend, the rural–urban divide and regional differences, alongside a World Bank measure for international comparison.",
+    "languages": "Website language",
+    "download": "Download the Excel workbook",
+    "repo": "View the GitHub repository",
+    "charts": "Poverty charts",
+    "coverage": ["National", "Urban", "Rural"],
+    "year": "Year",
+    "spell": "Comparable period",
+    "showData": "Show the data",
+    "regionalHeaders": ["Region", "Poverty 2014", "Poverty 2024", "Vulnerability 2014", "Vulnerability 2024"],
+    "figures": {
+      "monetary": ["Monetary poverty at the national line", "The national rate fell from 15.3% in 2001 to 1.7% in 2019, then rose to 3.9% in 2022. From 2019 to 2022, it rose by 3.0 percentage points in rural areas and 1.7 points in urban areas.", "HCP • Retrospective series"],
+      "pip": ["Poverty at $3.00 a day (2021 PPP)", "The dots show available surveys. The World Bank identifies two separate periods of comparability. Years follow the Poverty and Inequality Platform’s reporting convention.", "World Bank • Survey data"],
+      "census": ["Multidimensional poverty in the census", "The national rate fell from 11.9% in 2014 to 6.8% in 2024. The rural–urban gap narrowed from 19.5 to 10.1 percentage points.", "HCP • Census results"],
+      "regions": ["Multidimensional poverty by region", "The multidimensional poverty rate fell in all 12 regions reported by HCP. In 2024 it ranged from 2.4% to 9.8%. The table also includes vulnerability, a separate indicator.", "HCP • Regional table"]
+    },
+    "limits": "Coverage and data downloads",
+    "notes": ["Years without a point are gaps in the selected series. Annual values are left unfilled. The national line, international line and census measure of deprivation each have their own definitions.", "The 2019 point comes from the ENSR survey. The 2022 point refers to the living standards survey conducted in 2022–2023. The period before 1984 requires archival work. The observed changes do not isolate the effects of public policies."],
+    "footer": "MoroccanPoverty · First release of comparable data"
+  }
+}
