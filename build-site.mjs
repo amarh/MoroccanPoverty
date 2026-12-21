@@ -399,11 +399,20 @@ function provinceAtlas(text, lang, base) {
   }).join('');
   const sources = Object.values(provinceSources).map((url, index) => '<a href="' + esc(url) + '">' +
     esc(copy.sources[index]) + '</a>').join(' · ');
+  const analysis = text.provinceAnalysis;
+  const namesByCode = new Map(provinces.map(province => [province.code, name(province)]));
+  const sections = analysis.sections.map(([title, body, codes]) => '<h4>' + esc(title) + '</h4><p>' + esc(body) +
+    '</p><p class="province-analysis-links">' + codes.map(code => '<a href="#province-' + code + '">' +
+      esc(namesByCode.get(code)) + '</a>').join(' · ') + '</p>').join('');
+  const analysisSection = '<section class="comparison-analysis" aria-labelledby="province-analysis"><h3 id="province-analysis">' +
+    esc(analysis.title) + '</h3>' + sections + '<p><a href="https://github.com/amarh/MoroccanPoverty/blob/main/analysis/provincial-poverty-2014-2024.md">' +
+    esc(analysis.report) + '</a></p></section>';
   return '<section class="archives province-atlas" id="province-poverty"><h2>' + esc(copy.title) + '</h2><p>' +
-    esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-data">' + esc(copy.table) +
+    esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-analysis">' + esc(analysis.title) +
+    '</a> · <a href="#province-data">' + esc(copy.table) +
     '</a> · <a href="' + base + 'data/provinces.csv">' + esc(copy.download) + '</a></p>' + defs +
     '<div class="figures atlas-grid">' + views + '</div><p>' + esc(copy.method) + '</p><p>' + sources +
-    ' · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>' +
+    ' · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>' + analysisSection +
     '<div class="table-scroll" id="province-data"><table><thead><tr>' +
     headings.map(label => '<th scope="col">' + esc(label) + '</th>').join('') +
     '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';

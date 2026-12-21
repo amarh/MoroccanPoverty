@@ -1,9 +1,18 @@
 {
   "fr": {
+    "provinceAnalysis": {
+      "title": "Où la pauvreté a le plus reculé et où elle reste élevée",
+      "sections": [
+        ["Les plus fortes baisses", "Azilal a enregistré le recul le plus marqué, de 33,7 % à 17,0 %, avec environ 88 900 personnes touchées en moins. Les baisses suivantes sont celles de Chichaoua (14,8 points) et d’Essaouira (13,8 points). En 2024, ces trois provinces dépassaient encore deux fois le taux national.", ["5081", "7161", "7211"]],
+        ["Des écarts qui persistent", "Figuig (24,1 %), Taounate (21,1 %) et Azilal (17,0 %) affichaient les taux les plus élevés en 2024. Six des huit provinces et préfectures de Marrakech-Safi étaient au-dessus du taux national aux deux dates. Nador, El Hajeb et Sefrou sont passés au-dessus du taux national malgré une baisse locale, car le taux national a diminué plus vite.", ["2251", "3531", "5081", "2381", "3171", "3451"]],
+        ["Le taux et l’effectif éclairent des réalités différentes", "Taounate comptait le plus de personnes touchées, environ 129 500. Kénitra, avec un taux de 7,2 %, en comptait environ 92 300, le troisième effectif estimé le plus élevé. La préfecture de Casablanca en comptait environ 64 500, avec un taux de 2,0 %, contre 34 800 à Figuig malgré son taux de 24,1 %. À Nouaceur et Médiouna, la population a environ doublé. Ce sont les deux seuls territoires où l’effectif estimé a augmenté malgré la baisse du taux.", ["3531", "4281", "6141", "2251", "6385", "6355"]]
+      ],
+      "report": "Lire l’analyse détaillée en anglais dans le dépôt"
+    },
     "provinces": {
       "title": "Pauvreté multidimensionnelle par province, 2014–2024",
       "intro": "Les six cartes couvrent les 75 provinces et préfectures des recensements marocains. Elles utilisent le taux de 2014 recalculé dans la même publication du HCP que le taux de 2024. Le HCP mesure les privations en éducation, santé et conditions de vie.",
-      "findings": "Le taux a reculé dans les 75 territoires. Dans 37, il restait au-dessus du taux national aux deux dates. En 2024, Figuig avait le taux le plus élevé (24,1 %) et Taounate comptait le plus de personnes touchées (environ 129 500). À Nouaceur et Médiouna, les effectifs estimés ont augmenté malgré la baisse du taux.",
+      "findings": "Le taux a reculé dans les 75 territoires. Dans 37, il restait au-dessus du taux national aux deux dates.",
       "method": "Les effectifs sont estimés en multipliant le taux publié par la population légale de chaque territoire. Les deux cartes de taux, comme les deux cartes d’effectifs, partagent la même échelle. Les limites statistiques de 2017 sont utilisées pour les deux dates et suivent le périmètre des territoires recensés.",
       "titles": ["Taux de pauvreté · 2014", "Taux de pauvreté · 2024", "Personnes touchées (est.) · 2014", "Personnes touchées (est.) · 2024", "Baisse du taux · points", "Au-dessus du taux national"],
       "above": ["Aucune des deux dates", "2014 seulement", "2024 seulement", "Les deux dates"],
@@ -186,10 +195,19 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "provinceAnalysis": {
+      "title": "أين تراجع الفقر أكثر وأين ظل مرتفعاً؟",
+      "sections": [
+        ["أكبر الانخفاضات", "سجل إقليم أزيلال أكبر انخفاض، من 33.7% إلى 17.0%، مع تراجع العدد التقديري للمتأثرين بنحو 88,900 شخص. وجاء بعده إقليما شيشاوة (14.8 نقطة) والصويرة (13.8 نقطة). وفي 2024 ظلت معدلات الأقاليم الثلاثة أعلى من ضعف المعدل الوطني.", ["5081", "7161", "7211"]],
+        ["استمرار الفوارق المجالية", "سجلت فجيج (24.1%) وتاونات (21.1%) وأزيلال (17.0%) أعلى المعدلات في 2024. وتجاوزت ستة من أقاليم وعمالات جهة مراكش–آسفي الثمانية المعدل الوطني في السنتين. وأصبحت معدلات الناظور والحاجب وصفرو أعلى من المعدل الوطني رغم انخفاضها محلياً، لأن المعدل الوطني انخفض بوتيرة أسرع.", ["2251", "3531", "5081", "2381", "3171", "3451"]],
+        ["ما الذي توضحه المعدلات والأعداد؟", "سجلت تاونات أكبر عدد تقديري للمتأثرين، نحو 129,500 شخص. وبلغ المعدل في القنيطرة 7.2%، لكن عدد المتأثرين بلغ نحو 92,300 شخص، وهو ثالث أكبر عدد تقديري. وبلغ العدد في عمالة الدار البيضاء نحو 64,500 عند معدل 2.0%، مقابل 34,800 في فجيج حيث بلغ المعدل 24.1%. وفي النواصر ومديونة تضاعف عدد السكان تقريباً، وهما الحالتان الوحيدتان اللتان ارتفع فيهما العدد التقديري رغم انخفاض المعدل.", ["3531", "4281", "6141", "2251", "6385", "6355"]]
+      ],
+      "report": "قراءة التحليل المفصل باللغة الإنجليزية في المستودع"
+    },
     "provinces": {
       "title": "الفقر متعدد الأبعاد حسب الإقليم والعمالة، 2014–2024",
       "intro": "تغطي الخرائط الست الأقاليم والعمالات الخمس والسبعين في الإحصاءين المغربيين. وتستخدم معدل 2014 المعاد احتسابه في منشور المندوبية السامية للتخطيط نفسه الذي أورد معدل 2024. ويقيس المؤشر الحرمان في التعليم والصحة وظروف العيش.",
-      "findings": "انخفض المعدل في جميع الأقاليم والعمالات الـ75، وظل أعلى من المعدل الوطني في 37 منها في السنتين. وفي 2024 سجل إقليم فجيج أعلى معدل (24.1%)، فيما سجل إقليم تاونات أكبر عدد تقديري للمتأثرين (نحو 129,500 شخص). وارتفع العدد التقديري في النواصر ومديونة رغم انخفاض المعدل.",
+      "findings": "انخفض المعدل في جميع الأقاليم والعمالات الـ75، وظل أعلى من المعدل الوطني في 37 منها في السنتين.",
       "method": "تُقدر الأعداد بضرب المعدل المنشور في عدد السكان القانونيين لكل إقليم أو عمالة. وتستخدم خريطتا المعدل مقياساً مشتركاً، وكذلك خريطتا العدد. وتُعرض حدود 2017 في السنتين لأغراض إحصائية وفق نطاق الأراضي المشمولة بالإحصاء.",
       "titles": ["معدل الفقر في 2014", "معدل الفقر في 2024", "عدد المتأثرين تقديرياً في 2014", "عدد المتأثرين تقديرياً في 2024", "انخفاض المعدل بالنقاط المئوية", "أعلى من المعدل الوطني"],
       "above": ["ولا سنة", "2014 فقط", "2024 فقط", "في السنتين"],
@@ -372,10 +390,19 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "provinceAnalysis": {
+      "title": "Where poverty fell most and where it remained high",
+      "sections": [
+        ["The largest declines", "Azilal recorded the largest decline, from 33.7% to 17.0%, with about 88,900 fewer people affected. Chichaoua and Essaouira had the next largest rate declines, of 14.8 and 13.8 percentage points. All three still exceeded twice the national rate in 2024.", ["5081", "7161", "7211"]],
+        ["Persistent deprivation", "Figuig (24.1%), Taounate (21.1%) and Azilal (17.0%) had the highest 2024 rates. Six of Marrakech–Safi’s eight provinces and prefectures exceeded the national rate in both years. Nador, El Hajeb and Sefrou moved above the national benchmark even as their own rates fell, because the national rate declined faster.", ["2251", "3531", "5081", "2381", "3171", "3451"]],
+        ["Where rates and counts diverged", "Taounate had the largest estimated count, about 129,500 people. Kénitra’s rate was 7.2%, yet it had the third-largest count, about 92,300. Casablanca prefecture had about 64,500 affected at a 2.0% rate, compared with about 34,800 in Figuig at 24.1%. Nouaceur and Médiouna were the only two areas where estimated counts rose while rates fell, as their populations roughly doubled.", ["3531", "4281", "6141", "2251", "6385", "6355"]]
+      ],
+      "report": "Read the detailed analysis in the repository"
+    },
     "provinces": {
       "title": "Multidimensional poverty by province, 2014–2024",
       "intro": "Six maps cover all 75 provinces and prefectures in the Moroccan censuses. They use the 2014 baseline that HCP recalculated in the same release as the 2024 rates. The measure covers deprivation in education, health and living conditions.",
-      "findings": "The rate fell in all 75 areas. It stayed above the national rate in 37 areas in both years. Figuig had the highest 2024 rate (24.1%), while Taounate had the largest estimated number of people affected (about 129,500). Estimated counts rose in Nouaceur and Médiouna despite falling rates.",
+      "findings": "The rate fell in all 75 areas. It stayed above the national rate in 37 areas in both years.",
       "method": "People affected are estimated by multiplying the published rate by each area’s legal census population. The two rate maps share a scale, as do the two count maps. The same 2017 display boundaries are used for both years and follow the census reporting footprint.",
       "titles": ["Poverty rate · 2014", "Poverty rate · 2024", "Estimated people affected · 2014", "Estimated people affected · 2024", "Decline in rate · percentage points", "Above the national rate"],
       "above": ["Neither year", "2014 only", "2024 only", "Both years"],
