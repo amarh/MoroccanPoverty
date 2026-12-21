@@ -60,7 +60,7 @@ function series(tab, chart, label, axisCol, valueCol, first, last, index, scatte
   if (scatter) {
     item.xValuesSource = reference(axisCol);
     item.xValues = values(axisCol);
-    chart.applySeriesStyle(index, { marker: { symbol: ['circle', 'diamond', 'triangle'][index], size: 7, fill: colors[index] } });
+    chart.applySeriesStyle(chart.series.items.length - 1, { marker: { symbol: ['circle', 'diamond', 'triangle'][index], size: 7, fill: colors[index] } });
   } else {
     item.categoryFormula = reference(axisCol);
     item.categories = values(axisCol);
@@ -86,18 +86,79 @@ function ratesTab(key, name, title, details) {
   return tab;
 }
 
-const overview = sheet('Overview', 'Poverty in Morocco | 1984–2024', [
-  'Observed rates as published. The three poverty measures use different definitions and are shown separately.',
+const overview = sheet('Overview', 'Poverty in Morocco | 1959–2024', [
+  'Poverty estimates start in 1959–60. The 1954–55 evidence describes local living conditions and survey coverage.',
   'Blank years are data gaps. No annual values are interpolated. pp means percentage points.',
-  'The observations start in 1984. The modern HCP monetary series starts in 2001 and ends in 2022 in this release.',
+  'The historical surveys have a coverage break. Archive and modern series appear in separate charts.',
 ], [28, 18, 19, 53, 30, 24]);
 table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure', 'Coverage', 'Observations'], [
+  ['Historical DEPF', '1959–60', '1984–85', 'Historical poverty rate as published by DEPF', 'National, urban, rural', 3],
+  ['Historical relative', '1959–60', '1984–85', 'HCP / CERED weighted relative poverty', 'National, urban, rural', 3],
+  ['Historical World Bank', '1959–61', 1979, 'Archival absolute-income poverty estimates', 'Urban and rural only', 3],
+  ['Protectorate evidence', 1954, 1955, 'Local food spending and survey sample counts', 'Limited study coverage', 4],
   ['National poverty line', 2001, 2022, 'HCP monetary poverty headcount', 'National, urban, rural', 5],
   ['International line', 1984, 2013, 'World Bank $3.00/day, 2021 PPP', 'National', 6],
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A14').values = [['Each data tab includes a source link and the coverage caveat for its series.']];
+overview.getRange('A17').values = [['Each data tab includes source links and coverage notes.']];
+
+const archiveFlags = {
+  muslimHouseholds: 'Moroccan Muslim households',
+  residentHouseholds: 'All resident households',
+  benchmark: 'Later benchmark',
+  bankWindow: 'Approximate date window',
+  bankEstimate: '1979 estimate (footnote f)',
+};
+function archiveRates(key, name, title, details, relatedSources) {
+  const bank = key === 'historicalBank';
+  const headers = ['Plot year', 'National', 'Urban', 'Rural', 'Source period', 'Coverage / status'];
+  if (bank) headers.push('Urban line (US$/person)', 'Rural line (US$/person)');
+  const tab = sheet(name, title, details, [12, 11, 11, 11, 17, 33, 19, 19, 4, 15, 15, 15, 15, 15, 15]);
+  const rows = data[key];
+  table(tab, headers, rows.map(([year, national, urban, rural, period, flag, ...thresholds]) =>
+    [year, national, urban, rural, period, archiveFlags[flag], ...thresholds]));
+  const last = 7 + rows.length;
+  tab.getRange('A8:A' + last).setNumberFormat(bank ? '0' : '0.0');
+  tab.getRange('B8:D' + last).setNumberFormat(percent);
+  if (bank) tab.getRange('G8:H' + last).setNumberFormat('$0');
+  [key, ...relatedSources].forEach((id, index) => source(tab, id, last + 3 + index));
+  const chart = plot(tab, 'scatter', title, 'J7', 'P27');
+  chart.xAxis = { min: 1955, max: 1990, majorUnit: 5, numberFormatCode: '0', numberFormatSourceLinked: false };
+  chart.yAxis = { min: 0, max: 70, majorUnit: 10, numberFormatCode: '0"%"', numberFormatSourceLinked: false };
+  ['National', 'Urban', 'Rural'].forEach((label, index) => {
+    if (!bank || index > 0) series(tab, chart, label, 'A', ['B', 'C', 'D'][index], 8, last, index, true);
+  });
+}
+
+const surveyWarning = 'Coverage changes in 1970–71. Common population and spending coverage have not been verified.';
+const surveyGap = 'No rates in this series before 1959 or in 1972–83. The 1984–85 point is a later benchmark.';
+archiveRates('historicalDepf', 'Historical DEPF', 'Historical poverty rate in the DEPF table', [
+  surveyWarning, surveyGap, 'The DEPF table gives 42.7% in 1970–71. Another HCP publication gives 42.4%.',
+], ['surveyScope', 'historicalVariant']);
+archiveRates('historicalRelative', 'Historical relative', 'Weighted relative poverty in the HCP / CERED table', [
+  surveyWarning, surveyGap, 'Weighted relative measure from Table 3. The modern national-line series uses a separate definition.',
+], ['surveyScope']);
+archiveRates('historicalBank', 'Historical World Bank', 'World Bank archival absolute-income poverty', [
+  'The early labels denote date windows. Footnote f dates the latest estimate to 1979.',
+  'National rates are absent. The 1979 point is an estimate with no new survey documented in this table.',
+  'Thresholds are published US dollars per capita. The World Bank PIP series uses a separate PPP line.',
+], ['historicalBankVariant']);
+
+const protectorate = sheet('Protectorate evidence', 'Protectorate archives | Household budgets and sample coverage', [
+  'The 1954 study covers Yacoub el Mansour in Rabat. Food spending is a share of household expenditure.',
+  'The 1955 count measures the coverage of a separate survey. No national poverty rate was verified before 1959.',
+], [12, 61, 16, 29, 32, 16]);
+table(protectorate, ['Year', 'Statistic', 'Value', 'Unit', 'Source'],
+  data.historicalContext.map(([year, id, value, unit]) => [year, data.contextLabels[id], value, unit, null]));
+protectorate.getRange('C8:C11').setNumberFormat('#,##0');
+protectorate.getRange('C9').setNumberFormat(percent);
+data.historicalContext.forEach((row, index) => {
+  const [, url] = data.sources[row[4]];
+  const cell = protectorate.getRange('E' + (8 + index));
+  cell.formulas = [['=HYPERLINK("' + url + '","' + (row[4] === 'rabat1954' ? 'Rabat household study, Table I' : 'HCP survey inventory, p. 374') + '")']];
+  cell.format.font = { color: '#275993', underline: 'single', size: 10 };
+});
 
 ratesTab('monetary', 'National poverty line', 'Monetary poverty at Morocco’s national line', [
   'HCP retrospective series. The 2019 point uses the dedicated ENSR survey.',
@@ -151,6 +212,10 @@ await (await SpreadsheetFile.exportXlsx(workbook)).save(output);
 
 const saved = await SpreadsheetFile.importXlsx(await FileBlob.load(output));
 const checks = [
+  ['Historical DEPF', 'B8:D10', [[55.7,43.8,60], [42.7,38.3,44.7], [21,13.3,26.8]]],
+  ['Historical relative', 'B8:D10', [[53.4,39.4,58.4], [42.3,28.4,49.8], [23.5,13.7,30.9]]],
+  ['Historical World Bank', 'C8:D10', [[51,49], [38,45], [28,45]]],
+  ['Protectorate evidence', 'C8:C11', [[85], [65.3], [3036], [1406]]],
   ['National poverty line', 'F8:F12', [[17.5], [9.6], [7.9], [3.4], [4.7]]],
   ['Census poverty', 'F8:F9', [[19.5], [10.1]]],
   ['Regions', 'H18', [[0.2]]],
@@ -158,16 +223,18 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 4);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 7);
+const savedBank = saved.worksheets.getItem('Historical World Bank');
+assert.ok(savedBank.getRange('B8:B10').values.flat().every(value => value == null || value === ''));
+assert.equal(savedBank.charts.items[0].series.items.length, 2);
 const monetary = saved.worksheets.getItem('National poverty line');
 monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const tab of workbook.worksheets.items) {
-    const end = tab.name === 'Regions' ? 'P35' : tab.name === 'Overview' ? 'F15' : 'N27';
-    const preview = await workbook.render({ sheetName: tab.name, range: 'A1:' + end, format: 'png', headers: false });
-    await writeFile(new URL('preview-' + tab.name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
+  for (const [name, end] of [['Overview', 'F18'], ['Historical DEPF', 'P27'], ['Historical relative', 'P27'], ['Historical World Bank', 'P27'], ['Protectorate evidence', 'F13']]) {
+    const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
+    await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, four charts, formula results, and blank-input handling.');
+console.log('Verified saved workbook, seven charts, archive observations, and blank-input handling.');

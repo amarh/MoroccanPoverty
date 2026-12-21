@@ -1,0 +1,4 @@
+﻿"plot_year","national_pct","urban_pct","rural_pct","source_period","coverage_flag","coverage_note","coverage_source_url","source_url"
+"1959.5","55.7","43.8","60","1959–60","muslimHouseholds","Underlying survey covered Moroccan Muslim households.","https://cinumedpub.mmsh.fr/besm/Pdf/135-05.pdf#page=1","https://www.finances.gov.ma/Publication/depf/2009/3184_tbnovembre2009.pdf#page=26"
+"1970.5","42.7","38.3","44.7","1970–71","residentHouseholds","Underlying survey expanded to all resident households. Harmonization with 1959–60 is unverified.","https://cinumedpub.mmsh.fr/besm/Pdf/135-05.pdf#page=1","https://www.finances.gov.ma/Publication/depf/2009/3184_tbnovembre2009.pdf#page=26"
+"1984.5","21","13.3","26.8","1984–85","benchmark","Post-1983 benchmark. No estimates in this series for 1972–83.","https://www.hcp.ma/file/229772/#page=374","https://www.finances.gov.ma/Publication/depf/2009/3184_tbnovembre2009.pdf#page=26"

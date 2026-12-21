@@ -1,0 +1,5 @@
+﻿"year","statistic_id","value","unit","source_id","statistic","source_url"
+"1954","rabatFamilies","85","families","rabat1954","Yacoub el Mansour, Rabat — families in Table I","https://cinumedpub.mmsh.fr/besm/Pdf/78-05.pdf#page=5"
+"1954","rabatFoodShare","65.3","percent of expenditure","rabat1954","Yacoub el Mansour, Rabat — food share of expenditure","https://cinumedpub.mmsh.fr/besm/Pdf/78-05.pdf#page=5"
+"1955","plannedHouseholds","3036","households","surveyHistory","1955 survey — households planned","https://www.hcp.ma/file/229772/#page=374"
+"1955","surveyedHouseholds","1406","households","surveyHistory","1955 survey — households interviewed","https://www.hcp.ma/file/229772/#page=374"

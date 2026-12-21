@@ -17,8 +17,11 @@ p { line-height:1.65; }
 .actions { display:flex; flex-wrap:wrap; gap:.75rem 1.3rem; align-items:center; margin-block-start:1.5rem; }
 .button { display:inline-block; border-radius:.4rem; padding:.7rem 1rem; background:var(--green); color:#fff; font-weight:600; text-decoration:none; }
 .figures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-block:2rem; }
-figure { margin:0; padding:clamp(.85rem, 2vw, 1.35rem); border:1px solid var(--line); background:#fff; border-radius:.5rem; }
-figure h2 { font-size:1.25rem; margin-block-end:.4rem; }
+figure, .archive-context { margin:0; padding:clamp(.85rem, 2vw, 1.35rem); border:1px solid var(--line); background:#fff; border-radius:.5rem; }
+figure h2, .archives h3 { font-size:1.25rem; margin-block-end:.4rem; }
+.archives { padding-block-start:2rem; border-bottom:1px solid var(--line); }
+.archives > p { max-width:79ch; }
+.archive-context p { margin-block:.6rem; }
 figcaption p { margin-block:.55rem; }
 .wide { grid-column:1 / -1; }
 .plot { display:block; width:100%; height:auto; direction:ltr; }

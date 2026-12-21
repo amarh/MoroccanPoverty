@@ -1,8 +1,8 @@
 {
   "fr": {
     "brand": "Études sur le Maroc",
-    "title": "La pauvreté au Maroc, 1984–2024",
-    "intro": "Cette première étude suit l’évolution de la pauvreté au Maroc à partir des enquêtes auprès des ménages et des recensements. Elle compare les milieux urbain et rural ainsi que les régions, et situe les résultats nationaux à côté d’un indicateur international de la Banque mondiale.",
+    "title": "La pauvreté au Maroc, 1959–2024",
+    "intro": "Cette étude suit l’évolution de la pauvreté au Maroc à partir des archives, des enquêtes auprès des ménages et des recensements. Elle compare les milieux urbain et rural ainsi que les régions, et présente un indicateur international de la Banque mondiale.",
     "languages": "Langue du site",
     "download": "Télécharger le classeur Excel",
     "repo": "Consulter le dépôt GitHub",
@@ -11,21 +11,48 @@
     "year": "Année",
     "spell": "Période comparable",
     "showData": "Afficher les données",
+    "archiveTitle": "Archives antérieures à 1984",
+    "archiveScope": "L’enquête de 1959–1960 portait sur les ménages marocains musulmans. Celle de 1970–1971 couvrait l’ensemble des ménages résidents et intégrait le loyer imputé en milieu rural. Cette rupture de couverture et de mesure limite les comparaisons directes. Les graphiques laissent les années sans estimation en blanc.",
+    "archiveScopeLink": "Documentation sur les deux enquêtes",
+    "archiveGap": "1972–1983 · lacune",
+    "sourcePeriod": "Période publiée",
+    "coverageFlag": "Couverture",
+    "thresholds": ["Seuil urbain (USD/hab.)", "Seuil rural (USD/hab.)"],
+    "archiveFlags": {
+      "muslimHouseholds": "Ménages marocains musulmans",
+      "residentHouseholds": "Ensemble des ménages résidents",
+      "benchmark": "Point de référence ultérieur",
+      "bankWindow": "Période approximative",
+      "bankEstimate": "Estimation de 1979 (note f)"
+    },
+    "contextTitle": "Conditions de vie sous le Protectorat",
+    "contextNote": "L’enquête de 1954 portait sur le quartier Yacoub el Mansour à Rabat. Les effectifs de 1955 proviennent d’une autre enquête. Ces archives documentent les dépenses et la couverture des enquêtes. Aucun taux national de pauvreté n’a été vérifié avant 1959.",
+    "contextHeaders": ["Année", "Indicateur", "Valeur"],
+    "contextMetrics": {
+      "rabatFamilies": "Familles étudiées à Rabat",
+      "rabatFoodShare": "Part de l’alimentation dans les dépenses",
+      "plannedHouseholds": "Ménages prévus dans l’échantillon",
+      "surveyedHouseholds": "Ménages effectivement enquêtés"
+    },
+    "contextLinks": ["Service central des statistiques • Enquête de Rabat, tableau I", "HCP • Historique des enquêtes, p. 374"],
     "regionalHeaders": ["Région", "Pauvreté 2014", "Pauvreté 2024", "Vulnérabilité 2014", "Vulnérabilité 2024"],
     "figures": {
+      "historicalDepf": ["Taux historique de pauvreté publié par la DEPF", "Le taux national publié passe de 55,7 % en 1959–1960 à 42,7 % en 1970–1971. Le tableau de la DEPF fournit les trois taux. Un autre texte du HCP donne 42,4 % pour 1971. Le point de 1984–1985 sert de repère ultérieur.", "Ministère des Finances • Tableau de bord social"],
+      "historicalRelative": ["Pauvreté relative historique, approche pondérée", "Le HCP et le CERED publient 53,4 % pour 1959–1960 et 42,3 % pour 1970–1971. L’écart rural–urbain publié passe de 19,0 à 21,4 points, avec une rupture de couverture. La série utilise la définition de la pauvreté relative du tableau 3.", "HCP et CERED • Tableau 3"],
+      "historicalBank": ["Estimations historiques de la Banque mondiale", "L’annexe de 1984 date la dernière estimation de 1979. Elle donne 28 % en milieu urbain et 45 % en milieu rural, sans taux national. Les deux premiers points couvrent des périodes approximatives. Les seuils publiés en dollars par habitant figurent dans le tableau.", "Banque mondiale • Annexe I, note f"],
       "monetary": ["Pauvreté monétaire au seuil national", "Le taux national passe de 15,3 % en 2001 à 1,7 % en 2019, puis remonte à 3,9 % en 2022. Entre 2019 et 2022, la hausse atteint 3,0 points en milieu rural et 1,7 point en milieu urbain.", "HCP • Série rétrospective"],
       "pip": ["Pauvreté au seuil de 3,00 $ par jour (PPA de 2021)", "Les points représentent les enquêtes disponibles. La Banque mondiale distingue deux périodes de comparabilité. Les années suivent la convention de la plateforme PIP.", "Banque mondiale • Données des enquêtes"],
       "census": ["Pauvreté multidimensionnelle au recensement", "Le taux national recule de 11,9 % en 2014 à 6,8 % en 2024. L’écart entre milieux rural et urbain se resserre de 19,5 à 10,1 points.", "HCP • Résultats des recensements"],
       "regions": ["Pauvreté multidimensionnelle par région", "Le taux de pauvreté multidimensionnelle recule dans les douze régions publiées par le HCP. En 2024, il varie de 2,4 % à 9,8 %. Le tableau présente aussi la vulnérabilité, mesurée séparément.", "HCP • Tableau régional"]
     },
     "limits": "Couverture et données à télécharger",
-    "notes": ["Les années sans point sont des lacunes de la série. Aucune valeur annuelle n’est interpolée. La mesure au seuil national, celle au seuil international et l’indicateur de privations du recensement ont chacun leur propre définition.", "Le point de 2019 est issu de l’enquête ENSR. Le point de 2022 correspond à l’enquête sur le niveau de vie menée en 2022–2023. La période antérieure à 1984 reste à documenter dans les archives. Les écarts observés ne permettent pas d’isoler l’effet des politiques publiques."],
-    "footer": "MoroccanPoverty · Première publication des données comparables"
+    "notes": ["Les années sans point sont des lacunes de la série. Aucune valeur annuelle n’est interpolée. Les mesures historiques, le seuil national récent, le seuil international et l’indicateur de privations du recensement ont chacun leur propre définition.", "Le point de 2019 est issu de l’enquête ENSR. Le point de 2022 correspond à l’enquête sur le niveau de vie menée en 2022–2023. Les écarts observés ne permettent pas d’isoler l’effet des politiques publiques."],
+    "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
     "brand": "دراسات حول المغرب",
-    "title": "تطور الفقر في المغرب، 1984–2024",
-    "intro": "تتتبع هذه الدراسة الأولية تطور الفقر في المغرب بالاستناد إلى بحوث الأسر ونتائج الإحصاءات العامة للسكان والسكن. وتقارن بين الوسطين الحضري والقروي وبين الجهات، وتعرض النتائج الوطنية إلى جانب مؤشر دولي للبنك الدولي.",
+    "title": "تطور الفقر في المغرب، 1959–2024",
+    "intro": "تتتبع هذه الدراسة تطور الفقر في المغرب بالاستناد إلى الأرشيف وبحوث الأسر والإحصاءات العامة للسكان والسكن. وتقارن بين الوسطين الحضري والقروي وبين الجهات، وتعرض النتائج الوطنية إلى جانب مؤشر دولي للبنك الدولي.",
     "languages": "لغة الموقع",
     "download": "تنزيل مصنف إكسل",
     "repo": "تصفح مستودع غيت هاب",
@@ -34,21 +61,48 @@
     "year": "السنة",
     "spell": "الفترة القابلة للمقارنة",
     "showData": "عرض البيانات",
+    "archiveTitle": "الأرشيف السابق لسنة 1984",
+    "archiveScope": "اقتصر بحث 1959–1960 على الأسر المغربية المسلمة، بينما شمل بحث 1970–1971 جميع الأسر المقيمة وأدرج القيمة الإيجارية المقدّرة للمساكن في الوسط القروي. ويحدّ هذا التغير في التغطية والقياس من المقارنة المباشرة. وتُترك السنوات التي لا تتوفر لها تقديرات فارغة في الرسوم.",
+    "archiveScopeLink": "وثائق حول البحثين",
+    "archiveGap": "غياب البيانات 1972–1983",
+    "sourcePeriod": "الفترة المنشورة",
+    "coverageFlag": "التغطية",
+    "thresholds": ["العتبة الحضرية (دولار للفرد)", "العتبة القروية (دولار للفرد)"],
+    "archiveFlags": {
+      "muslimHouseholds": "الأسر المغربية المسلمة",
+      "residentHouseholds": "جميع الأسر المقيمة",
+      "benchmark": "نقطة مرجعية لاحقة",
+      "bankWindow": "فترة تقريبية",
+      "bankEstimate": "تقدير سنة 1979 (الحاشية f)"
+    },
+    "contextTitle": "ظروف المعيشة في عهد الحماية",
+    "contextNote": "شمل بحث 1954 حي يعقوب المنصور بالرباط، فيما تعود أعداد الأسر لسنة 1955 إلى بحث آخر. وتوثق هذه المصادر النفقات وتغطية البحوث. ولم يُتحقق من أي معدل وطني للفقر قبل سنة 1959.",
+    "contextHeaders": ["السنة", "المؤشر", "القيمة"],
+    "contextMetrics": {
+      "rabatFamilies": "الأسر التي شملها البحث بالرباط",
+      "rabatFoodShare": "حصة الغذاء من النفقات",
+      "plannedHouseholds": "عدد الأسر المقرر إدراجها في العينة",
+      "surveyedHouseholds": "عدد الأسر التي شملها البحث فعلياً"
+    },
+    "contextLinks": ["المصلحة المركزية للإحصاء • بحث الرباط، الجدول الأول", "المندوبية السامية للتخطيط • تاريخ البحوث، ص. 374"],
     "regionalHeaders": ["الجهة", "الفقر 2014", "الفقر 2024", "الهشاشة 2014", "الهشاشة 2024"],
     "figures": {
+      "historicalDepf": ["معدل الفقر التاريخي في جدول وزارة المالية", "انخفض المعدل الوطني المنشور من 55.7٪ في 1959–1960 إلى 42.7٪ في 1970–1971 وفق جدول مديرية الدراسات والتوقعات المالية. ويورد نص آخر للمندوبية السامية للتخطيط نسبة 42.4٪ لسنة 1971. وترد نتيجة 1984–1985 كنقطة مرجعية لاحقة.", "وزارة المالية • لوحة المؤشرات الاجتماعية"],
+      "historicalRelative": ["الفقر النسبي التاريخي وفق المقاربة الموزونة", "بلغ المعدل الوطني المنشور 53.4٪ في 1959–1960 و42.3٪ في 1970–1971. واتسع الفارق المنشور بين الوسطين القروي والحضري من 19.0 إلى 21.4 نقطة مئوية، مع تغير تغطية البحث. وتستخدم السلسلة تعريف الفقر النسبي الوارد في الجدول الثالث.", "المندوبية السامية للتخطيط ومركز الدراسات والأبحاث الديموغرافية • الجدول الثالث"],
+      "historicalBank": ["التقديرات التاريخية للبنك الدولي", "يؤرخ ملحق 1984 آخر تقدير بسنة 1979، ويورد 28٪ في الوسط الحضري و45٪ في الوسط القروي دون معدل وطني. وتمثل النقطتان الأوليان فترتين تقريبيتين. وترد العتبات المنشورة بالدولار للفرد في الجدول.", "البنك الدولي • الملحق الأول، الحاشية f"],
       "monetary": ["الفقر النقدي وفق العتبة الوطنية", "انخفض المعدل الوطني من 15.3٪ سنة 2001 إلى 1.7٪ سنة 2019، ثم ارتفع إلى 3.9٪ سنة 2022. وبين 2019 و2022 بلغ الارتفاع 3.0 نقاط مئوية في الوسط القروي و1.7 نقطة في الوسط الحضري.", "المندوبية السامية للتخطيط • السلسلة الزمنية"],
       "pip": ["الفقر عند عتبة 3.00 دولارات يومياً (تعادل القوة الشرائية لسنة 2021)", "تمثل النقاط نتائج البحوث المتاحة. ويحدد البنك الدولي فترتين منفصلتين للمقارنة. وترد السنوات وفق اعتماد منصة الفقر وعدم المساواة.", "البنك الدولي • بيانات البحوث"],
       "census": ["الفقر متعدد الأبعاد حسب الإحصاء", "تراجع المعدل الوطني من 11.9٪ سنة 2014 إلى 6.8٪ سنة 2024. وتقلص الفارق بين الوسطين القروي والحضري من 19.5 إلى 10.1 نقاط مئوية.", "المندوبية السامية للتخطيط • نتائج الإحصاء"],
       "regions": ["الفقر متعدد الأبعاد حسب الجهة", "انخفض معدل الفقر متعدد الأبعاد في الجهات الاثنتي عشرة الواردة في منشور المندوبية السامية للتخطيط. وتراوح المعدل سنة 2024 بين 2.4٪ و9.8٪. ويعرض الجدول أيضاً الهشاشة بوصفها مؤشراً مستقلاً.", "المندوبية السامية للتخطيط • جدول الجهات"]
     },
     "limits": "التغطية وتنزيل البيانات",
-    "notes": ["تشير السنوات الخالية من النقاط إلى غياب البيانات في السلسلة. ولم تُقدّر قيم للسنوات الواقعة بين المشاهدات. ولكل من عتبة الفقر الوطنية والعتبة الدولية ومؤشر الحرمان المستمد من الإحصاء تعريفه الخاص.", "تعود بيانات 2019 إلى البحث الوطني حول مصادر الدخل. وتمثل بيانات 2022 نتائج البحث حول مستوى معيشة الأسر المنجز في 2022–2023. وتتطلب الفترة السابقة لسنة 1984 بحثاً في الأرشيف. ولا تتيح الفروق المرصودة عزل أثر السياسات العمومية."],
-    "footer": "MoroccanPoverty · الإصدار الأول من البيانات القابلة للمقارنة"
+    "notes": ["تشير السنوات الخالية من النقاط إلى غياب البيانات في السلسلة. ولم تُقدّر القيم بين المشاهدات. وتختلف تعريفات المقاييس التاريخية وعتبة الفقر الوطنية الحديثة والعتبة الدولية ومؤشر الحرمان المستمد من الإحصاء.", "تعود بيانات 2019 إلى البحث الوطني حول مصادر الدخل. وتمثل بيانات 2022 نتائج البحث حول مستوى معيشة الأسر المنجز في 2022–2023. ولا تتيح الفروق المرصودة عزل أثر السياسات العمومية."],
+    "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
     "brand": "Studies on Morocco",
-    "title": "Poverty in Morocco, 1984–2024",
-    "intro": "This first study tracks poverty in Morocco using household surveys and population censuses. It examines the national trend, the rural–urban divide and regional differences, alongside a World Bank measure for international comparison.",
+    "title": "Poverty in Morocco, 1959–2024",
+    "intro": "This study tracks poverty in Morocco using archives, household surveys and population censuses. It examines the national trend, the rural–urban divide and regional differences, alongside a World Bank measure for international comparison.",
     "languages": "Website language",
     "download": "Download the Excel workbook",
     "repo": "View the GitHub repository",
@@ -57,15 +111,42 @@
     "year": "Year",
     "spell": "Comparable period",
     "showData": "Show the data",
+    "archiveTitle": "Archives before 1984",
+    "archiveScope": "The 1959–60 survey covered Moroccan Muslim households. The 1970–71 survey covered all resident households and included imputed rent in rural areas. These changes in coverage and measurement limit direct comparisons. The charts leave years without estimates blank.",
+    "archiveScopeLink": "Documentation on the two surveys",
+    "archiveGap": "1972–83 · data gap",
+    "sourcePeriod": "Published period",
+    "coverageFlag": "Coverage",
+    "thresholds": ["Urban line (US$/person)", "Rural line (US$/person)"],
+    "archiveFlags": {
+      "muslimHouseholds": "Moroccan Muslim households",
+      "residentHouseholds": "All resident households",
+      "benchmark": "Later benchmark",
+      "bankWindow": "Approximate date window",
+      "bankEstimate": "1979 estimate (footnote f)"
+    },
+    "contextTitle": "Living conditions under the Protectorate",
+    "contextNote": "The 1954 survey covered Yacoub el Mansour in Rabat. The 1955 figures are sample counts from a separate survey. These records describe expenditure and survey coverage. No national poverty rate was verified before 1959.",
+    "contextHeaders": ["Year", "Statistic", "Value"],
+    "contextMetrics": {
+      "rabatFamilies": "Families surveyed in Rabat",
+      "rabatFoodShare": "Food share of expenditure",
+      "plannedHouseholds": "Households planned for the sample",
+      "surveyedHouseholds": "Households interviewed"
+    },
+    "contextLinks": ["Central Statistics Service • Rabat survey, Table I", "HCP • Survey inventory, p. 374"],
     "regionalHeaders": ["Region", "Poverty 2014", "Poverty 2024", "Vulnerability 2014", "Vulnerability 2024"],
     "figures": {
+      "historicalDepf": ["Historical poverty rate published by DEPF", "The published national rate fell from 55.7% in 1959–60 to 42.7% in 1970–71. The DEPF table supplies the three rates. A separate HCP narrative gives 42.4% for 1971. The 1984–85 point is a later benchmark.", "Ministry of Finance • Social indicators"],
+      "historicalRelative": ["Historical weighted relative poverty", "HCP and CERED report 53.4% nationally in 1959–60 and 42.3% in 1970–71. The published rural–urban gap increased from 19.0 to 21.4 percentage points, across a change in survey coverage. This series uses the relative definition from Table 3.", "HCP and CERED • Table 3"],
+      "historicalBank": ["Historical World Bank estimates", "The 1984 annex dates its latest estimate to 1979. It gives 28% urban and 45% rural, with no national rate. The two earlier points represent approximate date windows. The table includes the published thresholds in US dollars per person.", "World Bank • Annex I, footnote f"],
       "monetary": ["Monetary poverty at the national line", "The national rate fell from 15.3% in 2001 to 1.7% in 2019, then rose to 3.9% in 2022. From 2019 to 2022, it rose by 3.0 percentage points in rural areas and 1.7 points in urban areas.", "HCP • Retrospective series"],
       "pip": ["Poverty at $3.00 a day (2021 PPP)", "The dots show available surveys. The World Bank identifies two separate periods of comparability. Years follow the Poverty and Inequality Platform’s reporting convention.", "World Bank • Survey data"],
       "census": ["Multidimensional poverty in the census", "The national rate fell from 11.9% in 2014 to 6.8% in 2024. The rural–urban gap narrowed from 19.5 to 10.1 percentage points.", "HCP • Census results"],
       "regions": ["Multidimensional poverty by region", "The multidimensional poverty rate fell in all 12 regions reported by HCP. In 2024 it ranged from 2.4% to 9.8%. The table also includes vulnerability, a separate indicator.", "HCP • Regional table"]
     },
     "limits": "Coverage and data downloads",
-    "notes": ["Years without a point are gaps in the selected series. Annual values are left unfilled. The national line, international line and census measure of deprivation each have their own definitions.", "The 2019 point comes from the ENSR survey. The 2022 point refers to the living standards survey conducted in 2022–2023. The period before 1984 requires archival work. The observed changes do not isolate the effects of public policies."],
-    "footer": "MoroccanPoverty · First release of comparable data"
+    "notes": ["Years without a point are gaps in the selected series. Annual values are left unfilled. The historical measures, modern national line, international line and census measure of deprivation each have their own definitions.", "The 2019 point comes from the ENSR survey. The 2022 point refers to the living standards survey conducted in 2022–2023. The observed changes do not isolate the effects of public policies."],
+    "footer": "MoroccanPoverty · Archives, surveys and censuses"
   }
 }

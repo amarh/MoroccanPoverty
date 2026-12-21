@@ -1,6 +1,6 @@
-# Poverty in Morocco, 1984–2024
+# Poverty in Morocco, 1959–2024
 
-A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). This first release documents household-survey and census evidence for the national trend, the rural–urban divide and regional disparities.
+A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The archive update adds poverty estimates beginning in 1959–60 and limited evidence on household living conditions from 1954–55. Household surveys and censuses document the later national, rural–urban and regional trends.
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).
