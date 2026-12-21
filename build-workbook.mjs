@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
+import sharp from 'sharp';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
   earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
+import { loadProvinceMaps, nationalProvinceRates, provinceSources, workbookAtlas } from './province-maps.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -152,9 +154,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['World Bank nowcasts', 2022, 2025, 'Model estimates at three 2021 PPP lines', 'National only', 4],
   ['International line', 1984, 2013, 'World Bank $3.00/day, 2021 PPP', 'National', 6],
   ['Census poverty', 2014, 2024, 'HCP multidimensional poverty headcount', 'National, urban, rural', 2],
+  ['Province maps', 2014, 2024, 'Six census deprivation maps', '75 provinces and prefectures', 75],
+  ['Province data', 2014, 2024, 'HCP rates, census population and estimated counts', '75 provinces and prefectures', 75],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A30').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A32').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -561,6 +565,57 @@ regionChart.barOptions.grouping = 'clustered';
 series(regions, regionChart, '2014', 'A', 'C', 8, 19, 0, false);
 series(regions, regionChart, '2024', 'A', 'D', 8, 19, 1, false);
 
+const provinces = await loadProvinceMaps();
+const provinceMaps = sheet('Province maps', 'Multidimensional poverty by province, 2014–2024', [
+  'HCP’s comparable census rates cover all 75 provinces and prefectures. Counts are estimates based on legal census population.',
+  'All 75 rates fell. In 37 areas the rate was above the national rate in both years.',
+  'Both years use the same 2017 display boundaries. Boundaries by geoBoundaries and © OpenStreetMap contributors, ODbL 1.0.',
+], [32, 18, 18, 25, 18, 18, 18, 18, 18, 18, 18]);
+sourceLink(provinceMaps, 6, 'A', 'Go to figures and source rows', "#'Province data'!A7");
+sourceLink(provinceMaps, 6, 'D', 'Boundary source and license', provinceSources.boundaries);
+const atlasPng = await sharp(Buffer.from(workbookAtlas(provinces)), { density: 144 }).png().toBuffer();
+provinceMaps.images.add({
+  dataUrl: 'data:image/png;base64,' + atlasPng.toString('base64'),
+  anchor: { from: { row: 6, col: 0 }, extent: { widthPx: 1170, heightPx: 895 } },
+});
+const provinceTab = sheet('Province data', 'HCP provincial poverty rates and estimated people affected', [
+  'Both poverty rates use the 2025 release. Estimated people affected = published rate × legal census population, rounded to a person.',
+  'A province or prefecture is above the national rate if its unrounded census rate is higher. Change is 2024 minus 2014.',
+  'Source rows identify the official spreadsheet cells behind each rate and population denominator.',
+], [13, 39, 33, 15, 15, 14, 16, 16, 19, 19, 18, 17, 16, 16, 16, 16]);
+sourceLink(provinceTab, 6, 'B', 'HCP poverty rates', provinceSources.rates);
+sourceLink(provinceTab, 6, 'D', 'HCP population 2014', provinceSources.population2014);
+sourceLink(provinceTab, 6, 'G', 'HCP population 2024', provinceSources.population2024);
+provinceTab.getRange('K3:L4').values = [
+  ['National 2014', nationalProvinceRates[2014]], ['National 2024', nationalProvinceRates[2024]],
+];
+provinceTab.getRange('L3:L4').setNumberFormat('0.00"%"');
+const provinceHeaders = ['HCP code', 'Province or prefecture', 'Name in Arabic', 'Rate 2014', 'Rate 2024', 'Rate change (pp)',
+  'Population 2014', 'Population 2024', 'Estimated people 2014', 'Estimated people 2024', 'Estimated count change',
+  'Above national rate', '2014 rate row', '2024 rate row', '2014 population row', '2024 population row'];
+table(provinceTab, provinceHeaders, provinces.map(province => [
+  province.code, province.name, province.ar, province.rate2014, province.rate2024, null, province[2014].population,
+  province[2024].population, null, null, null, null, province[2014].rateRow, province[2024].rateRow,
+  province[2014].populationRow, province[2024].populationRow,
+]));
+const provinceLast = 7 + provinces.length;
+provinceTab.getRange('D8:E' + provinceLast).setNumberFormat('0.00"%"');
+provinceTab.getRange('F8:F' + provinceLast).setNumberFormat('+0.00" pp";-0.00" pp";0.00" pp"');
+provinceTab.getRange('G8:K' + provinceLast).setNumberFormat('#,##0');
+provinceTab.getRange('F8:F' + provinceLast).formulas = provinces.map((_, index) => {
+  const row = index + 8;
+  return ['=E' + row + '-D' + row];
+});
+provinceTab.getRange('I8:L' + provinceLast).formulas = provinces.map((_, index) => {
+  const row = index + 8;
+  return [
+    '=ROUND(D' + row + '*G' + row + '/100,0)',
+    '=ROUND(E' + row + '*H' + row + '/100,0)',
+    '=J' + row + '-I' + row,
+    '=CHOOSE(1+IF(D' + row + '>$L$3,1,0)+IF(E' + row + '>$L$4,2,0),"Neither year","2014 only","2024 only","Both years")',
+  ];
+});
+
 workbook.recalculate();
 const folder = new URL('docs/assets/', import.meta.url);
 await mkdir(folder, { recursive: true });
@@ -594,6 +649,12 @@ for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
 assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 20);
+const savedProvinces = saved.worksheets.getItem('Province data');
+assert.deepEqual(savedProvinces.getRange('A8:A' + provinceLast).values.flat(), provinces.map(province => province.code));
+assert.deepEqual(savedProvinces.getRange('I8:L' + provinceLast).values,
+  provinces.map(province => [province.count2014, province.count2024, province.countChange,
+    ['Neither year','2014 only','2024 only','Both years'][province.above]]));
+assert.equal(saved.worksheets.getItem('Province maps').images.items.length, 1);
 const savedComparison = saved.worksheets.getItem('Poverty comparison');
 assert.equal(comparison.length, 19);
 const comparisonSeries = savedComparison.charts.items[0].series.items;
@@ -652,9 +713,9 @@ saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
-    ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33']]) {
+    ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, twenty charts, and coverage rankings and exclusions for all fifteen events.');
+console.log('Verified the saved workbook, the atlas and calculated counts for all 75 provinces and prefectures, and existing charts.');

@@ -1,0 +1,1427 @@
+[
+  {
+    "code": "1511",
+    "name": "Préfecture de Tanger-Assilah",
+    "ar": "عمالة طنجة-أصيلة",
+    "region": 1,
+    "shape": "96644757B99361415702964",
+    "2024": {
+      "rate": 3.118145436702815,
+      "population": 1494413,
+      "rateRow": 11,
+      "populationRow": 49
+    },
+    "2014": {
+      "rate": 5.582493264142961,
+      "population": 1065601,
+      "rateRow": 12,
+      "populationRow": 13
+    }
+  },
+  {
+    "code": "1573",
+    "name": "Préfecture de M'diq-Fnideq",
+    "ar": "عمالة المضيق-الفنيدق",
+    "region": 1,
+    "shape": "96644757B89687162507810",
+    "2024": {
+      "rate": 4.289567980244589,
+      "population": 254064,
+      "rateRow": 53,
+      "populationRow": 50
+    },
+    "2014": {
+      "rate": 6.5888300508106505,
+      "population": 209897,
+      "rateRow": 54,
+      "populationRow": 15
+    }
+  },
+  {
+    "code": "1571",
+    "name": "Province de Tétouan",
+    "ar": "إقليم تطوان",
+    "region": 1,
+    "shape": "96644757B84561517472973",
+    "2024": {
+      "rate": 6.175057518182493,
+      "population": 611928,
+      "rateRow": 65,
+      "populationRow": 51
+    },
+    "2014": {
+      "rate": 13.629227864766614,
+      "population": 550374,
+      "rateRow": 66,
+      "populationRow": 14
+    }
+  },
+  {
+    "code": "1227",
+    "name": "Province de Fahs-Anjra",
+    "ar": "إقليم الفحص-أنجرة",
+    "region": 1,
+    "shape": "96644757B56432502406176",
+    "2024": {
+      "rate": 7.971803979569803,
+      "population": 100789,
+      "rateRow": 119,
+      "populationRow": 52
+    },
+    "2014": {
+      "rate": 20.413327152694134,
+      "population": 76447,
+      "rateRow": 120,
+      "populationRow": 10
+    }
+  },
+  {
+    "code": "1331",
+    "name": "Province de Larache",
+    "ar": "إقليم العرائش",
+    "region": 1,
+    "shape": "96644757B18768670389586",
+    "2024": {
+      "rate": 9.741283467509525,
+      "population": 510211,
+      "rateRow": 141,
+      "populationRow": 53
+    },
+    "2014": {
+      "rate": 16.825444867861712,
+      "population": 496687,
+      "rateRow": 142,
+      "populationRow": 11
+    }
+  },
+  {
+    "code": "1051",
+    "name": "Province d'Al Hoceima",
+    "ar": "إقليم الحسيمة",
+    "region": 1,
+    "shape": "96644757B99920267922653",
+    "2024": {
+      "rate": 11.979178453488844,
+      "population": 371527,
+      "rateRow": 191,
+      "populationRow": 54
+    },
+    "2014": {
+      "rate": 18.737113714595814,
+      "population": 399654,
+      "rateRow": 192,
+      "populationRow": 8
+    }
+  },
+  {
+    "code": "1151",
+    "name": "Province de Chefchaouen",
+    "ar": "إقليم شفشاون",
+    "region": 1,
+    "shape": "96644757B54306876372793",
+    "2024": {
+      "rate": 12.381689620834548,
+      "population": 412713,
+      "rateRow": 285,
+      "populationRow": 55
+    },
+    "2014": {
+      "rate": 24.794121370912542,
+      "population": 457432,
+      "rateRow": 286,
+      "populationRow": 9
+    }
+  },
+  {
+    "code": "1405",
+    "name": "Province d'Ouezzane",
+    "ar": "إقليم وزان",
+    "region": 1,
+    "shape": "96644757B93440982531475",
+    "2024": {
+      "rate": 13.564919990369338,
+      "population": 274577,
+      "rateRow": 361,
+      "populationRow": 56
+    },
+    "2014": {
+      "rate": 19.14102383962108,
+      "population": 300637,
+      "rateRow": 362,
+      "populationRow": 12
+    }
+  },
+  {
+    "code": "2411",
+    "name": "Préfecture d'Oujda-Angad",
+    "ar": "عمالة وجدة-أنجاد",
+    "region": 2,
+    "shape": "96644757B53695376753874",
+    "2024": {
+      "rate": 3.6513162531349757,
+      "population": 572454,
+      "rateRow": 417,
+      "populationRow": 58
+    },
+    "2014": {
+      "rate": 5.325364062012283,
+      "population": 551767,
+      "rateRow": 418,
+      "populationRow": 23
+    }
+  },
+  {
+    "code": "2381",
+    "name": "Province de Nador",
+    "ar": "إقليم الناضور",
+    "region": 2,
+    "shape": "96644757B25654465299878",
+    "2024": {
+      "rate": 6.816173160101098,
+      "population": 565987,
+      "rateRow": 445,
+      "populationRow": 59
+    },
+    "2014": {
+      "rate": 10.457875089567027,
+      "population": 565426,
+      "rateRow": 446,
+      "populationRow": 22
+    }
+  },
+  {
+    "code": "2167",
+    "name": "Province de Driouch",
+    "ar": "إقليم الدريوش",
+    "region": 2,
+    "shape": "96644757B88930410593624",
+    "2024": {
+      "rate": 11.15128721721478,
+      "population": 188191,
+      "rateRow": 505,
+      "populationRow": 60
+    },
+    "2014": {
+      "rate": 19.714852890253617,
+      "population": 211059,
+      "rateRow": 506,
+      "populationRow": 18
+    }
+  },
+  {
+    "code": "2275",
+    "name": "Province de Jerada",
+    "ar": "إقليم جرادة",
+    "region": 2,
+    "shape": "96644757B21390270390615",
+    "2024": {
+      "rate": 10.798804267051036,
+      "population": 103527,
+      "rateRow": 569,
+      "populationRow": 61
+    },
+    "2014": {
+      "rate": 16.606641846077228,
+      "population": 108727,
+      "rateRow": 570,
+      "populationRow": 21
+    }
+  },
+  {
+    "code": "2113",
+    "name": "Province de Berkane",
+    "ar": "إقليم بركان",
+    "region": 2,
+    "shape": "96644757B69343874835814",
+    "2024": {
+      "rate": 6.181722768963381,
+      "population": 284061,
+      "rateRow": 609,
+      "populationRow": 62
+    },
+    "2014": {
+      "rate": 9.106630103502507,
+      "population": 289137,
+      "rateRow": 610,
+      "populationRow": 17
+    }
+  },
+  {
+    "code": "2533",
+    "name": "Province de Taourirt",
+    "ar": "إقليم تاوريرت",
+    "region": 2,
+    "shape": "96644757B4563753155162",
+    "2024": {
+      "rate": 11.49266940458735,
+      "population": 220157,
+      "rateRow": 649,
+      "populationRow": 63
+    },
+    "2014": {
+      "rate": 18.077180522649144,
+      "population": 233188,
+      "rateRow": 650,
+      "populationRow": 24
+    }
+  },
+  {
+    "code": "2265",
+    "name": "Province de Guercif",
+    "ar": "إقليم جرسيف",
+    "region": 2,
+    "shape": "96644757B63064605054668",
+    "2024": {
+      "rate": 10.590084961812664,
+      "population": 215837,
+      "rateRow": 685,
+      "populationRow": 64
+    },
+    "2014": {
+      "rate": 20.865320160587476,
+      "population": 216717,
+      "rateRow": 686,
+      "populationRow": 20
+    }
+  },
+  {
+    "code": "2251",
+    "name": "Province de Figuig",
+    "ar": "إقليم فجيج",
+    "region": 2,
+    "shape": "96644757B25874170222857",
+    "2024": {
+      "rate": 24.116149676044135,
+      "population": 144451,
+      "rateRow": 711,
+      "populationRow": 65
+    },
+    "2014": {
+      "rate": 36.59063603195959,
+      "population": 138325,
+      "rateRow": 712,
+      "populationRow": 19
+    }
+  },
+  {
+    "code": "3231",
+    "name": "Préfecture de Fès",
+    "ar": "عمالة فاس",
+    "region": 3,
+    "shape": "96644757B2759448404756",
+    "2024": {
+      "rate": 4.2894078460084835,
+      "population": 1256172,
+      "rateRow": 755,
+      "populationRow": 67
+    },
+    "2014": {
+      "rate": 5.370355555119483,
+      "population": 1150131,
+      "rateRow": 756,
+      "populationRow": 29
+    }
+  },
+  {
+    "code": "3061",
+    "name": "Préfecture de Meknès",
+    "ar": "عمالة مكناس",
+    "region": 3,
+    "shape": "96644757B60043813814440",
+    "2024": {
+      "rate": 4.132079410997023,
+      "population": 942945,
+      "rateRow": 785,
+      "populationRow": 68
+    },
+    "2014": {
+      "rate": 5.764496819475533,
+      "population": 835695,
+      "rateRow": 786,
+      "populationRow": 26
+    }
+  },
+  {
+    "code": "3171",
+    "name": "Province d'El Hajeb",
+    "ar": "إقليم الحاجب",
+    "region": 3,
+    "shape": "96644757B90056368806308",
+    "2024": {
+      "rate": 6.817113134630692,
+      "population": 267156,
+      "rateRow": 851,
+      "populationRow": 69
+    },
+    "2014": {
+      "rate": 11.344054846425353,
+      "population": 247016,
+      "rateRow": 852,
+      "populationRow": 28
+    }
+  },
+  {
+    "code": "3271",
+    "name": "Province d'Ifrane",
+    "ar": "إقليم إفران",
+    "region": 3,
+    "shape": "96644757B64717664824106",
+    "2024": {
+      "rate": 8.35464895986427,
+      "population": 160904,
+      "rateRow": 897,
+      "populationRow": 70
+    },
+    "2014": {
+      "rate": 15.513328205593284,
+      "population": 155221,
+      "rateRow": 898,
+      "populationRow": 30
+    }
+  },
+  {
+    "code": "3591",
+    "name": "Province de Moulay Yacoub",
+    "ar": "إقليم مولاي يعقوب",
+    "region": 3,
+    "shape": "96644757B42104761334354",
+    "2024": {
+      "rate": 12.62330184341986,
+      "population": 216954,
+      "rateRow": 929,
+      "populationRow": 71
+    },
+    "2014": {
+      "rate": 19.890779023297462,
+      "population": 174079,
+      "rateRow": 930,
+      "populationRow": 34
+    }
+  },
+  {
+    "code": "3451",
+    "name": "Province de Sefrou",
+    "ar": "إقليم صفرو",
+    "region": 3,
+    "shape": "96644757B1478822582790",
+    "2024": {
+      "rate": 7.5698313042840235,
+      "population": 304748,
+      "rateRow": 961,
+      "populationRow": 72
+    },
+    "2014": {
+      "rate": 11.631892194231394,
+      "population": 286489,
+      "rateRow": 962,
+      "populationRow": 31
+    }
+  },
+  {
+    "code": "3131",
+    "name": "Province de Boulemane",
+    "ar": "إقليم بولمان",
+    "region": 3,
+    "shape": "96644757B81090244987905",
+    "2024": {
+      "rate": 12.431347054782272,
+      "population": 205411,
+      "rateRow": 1019,
+      "populationRow": 73
+    },
+    "2014": {
+      "rate": 21.510570987037866,
+      "population": 197596,
+      "rateRow": 1020,
+      "populationRow": 27
+    }
+  },
+  {
+    "code": "3531",
+    "name": "Province de Taounate",
+    "ar": "إقليم تاونات",
+    "region": 3,
+    "shape": "96644757B36967765471663",
+    "2024": {
+      "rate": 21.135873008442847,
+      "population": 612650,
+      "rateRow": 1075,
+      "populationRow": 74
+    },
+    "2014": {
+      "rate": 30.493721884055045,
+      "population": 662246,
+      "rateRow": 1076,
+      "populationRow": 32
+    }
+  },
+  {
+    "code": "3561",
+    "name": "Province de Taza",
+    "ar": "إقليم تازة",
+    "region": 3,
+    "shape": "96644757B85287588144355",
+    "2024": {
+      "rate": 14.356765824195971,
+      "population": 500971,
+      "rateRow": 1189,
+      "populationRow": 75
+    },
+    "2014": {
+      "rate": 20.22824126949517,
+      "population": 528419,
+      "rateRow": 1190,
+      "populationRow": 33
+    }
+  },
+  {
+    "code": "4421",
+    "name": "Préfecture de Rabat",
+    "ar": "عمالة الرباط",
+    "region": 4,
+    "shape": "96644757B91545835536411",
+    "2024": {
+      "rate": 1.6614441152823158,
+      "population": 515619,
+      "rateRow": 1291,
+      "populationRow": 77
+    },
+    "2014": {
+      "rate": 2.1595308179412758,
+      "population": 577827,
+      "rateRow": 1292,
+      "populationRow": 38
+    }
+  },
+  {
+    "code": "4441",
+    "name": "Préfecture de Salé",
+    "ar": "عمالة سلا",
+    "region": 4,
+    "shape": "96644757B6720908192283",
+    "2024": {
+      "rate": 2.958016359525653,
+      "population": 1089554,
+      "rateRow": 1307,
+      "populationRow": 78
+    },
+    "2014": {
+      "rate": 4.356196404489259,
+      "population": 982163,
+      "rateRow": 1308,
+      "populationRow": 39
+    }
+  },
+  {
+    "code": "4501",
+    "name": "Préfecture de Skhirate-Témara",
+    "ar": "عمالة الصخيرات-تمارة",
+    "region": 4,
+    "shape": "96644757B91342156363380",
+    "2024": {
+      "rate": 2.0843869995728657,
+      "population": 783475,
+      "rateRow": 1329,
+      "populationRow": 79
+    },
+    "2014": {
+      "rate": 3.8885297389951514,
+      "population": 574543,
+      "rateRow": 1330,
+      "populationRow": 42
+    }
+  },
+  {
+    "code": "4281",
+    "name": "Province de Kénitra",
+    "ar": "إقليم القنيطرة",
+    "region": 4,
+    "shape": "96644757B12662883146655",
+    "2024": {
+      "rate": 7.184867680218725,
+      "population": 1284247,
+      "rateRow": 1361,
+      "populationRow": 80
+    },
+    "2014": {
+      "rate": 11.96186568612432,
+      "population": 1061435,
+      "rateRow": 1362,
+      "populationRow": 36
+    }
+  },
+  {
+    "code": "4291",
+    "name": "Province de Khémisset",
+    "ar": "إقليم الخميسات",
+    "region": 4,
+    "shape": "96644757B24539393832458",
+    "2024": {
+      "rate": 10.60814173643826,
+      "population": 563036,
+      "rateRow": 1429,
+      "populationRow": 81
+    },
+    "2014": {
+      "rate": 17.02875738484014,
+      "population": 542221,
+      "rateRow": 1430,
+      "populationRow": 37
+    }
+  },
+  {
+    "code": "4481",
+    "name": "Province de Sidi Kacem",
+    "ar": "إقليم سيدي قاسم",
+    "region": 4,
+    "shape": "96644757B9718685225615",
+    "2024": {
+      "rate": 9.062877491534486,
+      "population": 545509,
+      "rateRow": 1519,
+      "populationRow": 82
+    },
+    "2014": {
+      "rate": 14.16495855634181,
+      "population": 522270,
+      "rateRow": 1520,
+      "populationRow": 40
+    }
+  },
+  {
+    "code": "4491",
+    "name": "Province de Sidi Slimane",
+    "ar": "إقليم سيدي سليمان",
+    "region": 4,
+    "shape": "96644757B64432809888793",
+    "2024": {
+      "rate": 10.274839505731702,
+      "population": 351199,
+      "rateRow": 1593,
+      "populationRow": 83
+    },
+    "2014": {
+      "rate": 13.934823002674298,
+      "population": 320407,
+      "rateRow": 1594,
+      "populationRow": 41
+    }
+  },
+  {
+    "code": "5091",
+    "name": "Province de Béni Mellal",
+    "ar": "إقليم بني ملال",
+    "region": 5,
+    "shape": "96644757B40957387644980",
+    "2024": {
+      "rate": 7.737180451243349,
+      "population": 580327,
+      "rateRow": 1623,
+      "populationRow": 85
+    },
+    "2014": {
+      "rate": 11.956791052777877,
+      "population": 550678,
+      "rateRow": 1624,
+      "populationRow": 45
+    }
+  },
+  {
+    "code": "5081",
+    "name": "Province d'Azilal",
+    "ar": "إقليم أزيلال",
+    "region": 5,
+    "shape": "96644757B10773066300421",
+    "2024": {
+      "rate": 17.00551185226986,
+      "population": 574112,
+      "rateRow": 1687,
+      "populationRow": 86
+    },
+    "2014": {
+      "rate": 33.66926868720878,
+      "population": 554001,
+      "rateRow": 1688,
+      "populationRow": 44
+    }
+  },
+  {
+    "code": "5255",
+    "name": "Province de Fquih Ben Salah",
+    "ar": "إقليم الفقيه بن صالح",
+    "region": 5,
+    "shape": "96644757B50122508033550",
+    "2024": {
+      "rate": 6.57970624161622,
+      "population": 475977,
+      "rateRow": 1797,
+      "populationRow": 87
+    },
+    "2014": {
+      "rate": 10.31675864316489,
+      "population": 502827,
+      "rateRow": 1798,
+      "populationRow": 46
+    }
+  },
+  {
+    "code": "5301",
+    "name": "Province de Khénifra",
+    "ar": "إقليم خنيفرة",
+    "region": 5,
+    "shape": "96644757B52871738396395",
+    "2024": {
+      "rate": 11.995491682203003,
+      "population": 370240,
+      "rateRow": 1841,
+      "populationRow": 88
+    },
+    "2014": {
+      "rate": 21.07310532529768,
+      "population": 371145,
+      "rateRow": 1842,
+      "populationRow": 47
+    }
+  },
+  {
+    "code": "5311",
+    "name": "Province de Khouribga",
+    "ar": "إقليم خريبكة",
+    "region": 5,
+    "shape": "96644757B15248572972708",
+    "2024": {
+      "rate": 5.722680534518775,
+      "population": 525145,
+      "rateRow": 1913,
+      "populationRow": 89
+    },
+    "2014": {
+      "rate": 9.788139144369714,
+      "population": 542125,
+      "rateRow": 1914,
+      "populationRow": 48
+    }
+  },
+  {
+    "code": "6141",
+    "name": "Préfecture de Casablanca",
+    "ar": "عمالة الدار البيضاء",
+    "region": 6,
+    "shape": "96644757B69656421663665",
+    "2024": {
+      "rate": 2.003243153403857,
+      "population": 3218036,
+      "rateRow": 1987,
+      "populationRow": 91
+    },
+    "2014": {
+      "rate": 2.328209778576497,
+      "population": 3359818,
+      "rateRow": 1988,
+      "populationRow": 52
+    }
+  },
+  {
+    "code": "6371",
+    "name": "Préfecture de Mohammadia",
+    "ar": "عمالة المحمدية",
+    "region": 6,
+    "shape": "96644757B27397508075839",
+    "2024": {
+      "rate": 2.7267322087747283,
+      "population": 514057,
+      "rateRow": 2041,
+      "populationRow": 92
+    },
+    "2014": {
+      "rate": 3.5025483509305495,
+      "population": 404648,
+      "rateRow": 2042,
+      "populationRow": 55
+    }
+  },
+  {
+    "code": "6181",
+    "name": "Province d'El Jadida",
+    "ar": "إقليم الجديدة",
+    "region": 6,
+    "shape": "96644757B5863178934624",
+    "2024": {
+      "rate": 8.437221969122522,
+      "population": 914367,
+      "rateRow": 2061,
+      "populationRow": 93
+    },
+    "2014": {
+      "rate": 13.853537985856184,
+      "population": 786716,
+      "rateRow": 2062,
+      "populationRow": 53
+    }
+  },
+  {
+    "code": "6385",
+    "name": "Province de Nouaceur",
+    "ar": "إقليم النواصر",
+    "region": 6,
+    "shape": "96644757B89345886069248",
+    "2024": {
+      "rate": 2.5053018914406864,
+      "population": 672324,
+      "rateRow": 2137,
+      "populationRow": 94
+    },
+    "2014": {
+      "rate": 4.36848052511757,
+      "population": 333604,
+      "rateRow": 2138,
+      "populationRow": 56
+    }
+  },
+  {
+    "code": "6355",
+    "name": "Province de Médiouna",
+    "ar": "إقليم مديونة",
+    "region": 6,
+    "shape": "96644757B92138134403299",
+    "2024": {
+      "rate": 3.2283007064784046,
+      "population": 345787,
+      "rateRow": 2151,
+      "populationRow": 95
+    },
+    "2014": {
+      "rate": 5.460301905668197,
+      "population": 172680,
+      "rateRow": 2152,
+      "populationRow": 54
+    }
+  },
+  {
+    "code": "6111",
+    "name": "Province de Benslimane",
+    "ar": "إقليم بنسليمان",
+    "region": 6,
+    "shape": "96644757B34372354169334",
+    "2024": {
+      "rate": 4.859941933135774,
+      "population": 279517,
+      "rateRow": 2163,
+      "populationRow": 96
+    },
+    "2014": {
+      "rate": 9.03542653671914,
+      "population": 233123,
+      "rateRow": 2164,
+      "populationRow": 50
+    }
+  },
+  {
+    "code": "6117",
+    "name": "Province de Berrechid",
+    "ar": "إقليم برشيد",
+    "region": 6,
+    "shape": "96644757B26045285741175",
+    "2024": {
+      "rate": 4.194981670157636,
+      "population": 640657,
+      "rateRow": 2199,
+      "populationRow": 97
+    },
+    "2014": {
+      "rate": 8.323864998719014,
+      "population": 484518,
+      "rateRow": 2200,
+      "populationRow": 51
+    }
+  },
+  {
+    "code": "6461",
+    "name": "Province de Settat",
+    "ar": "إقليم سطات",
+    "region": 6,
+    "shape": "96644757B9799798831472",
+    "2024": {
+      "rate": 8.71077418757713,
+      "population": 652292,
+      "rateRow": 2251,
+      "populationRow": 98
+    },
+    "2014": {
+      "rate": 14.084134774519242,
+      "population": 634184,
+      "rateRow": 2252,
+      "populationRow": 57
+    }
+  },
+  {
+    "code": "6467",
+    "name": "Province de Sidi Bennour",
+    "ar": "إقليم سيدي بنور",
+    "region": 6,
+    "shape": "96644757B30309850889145",
+    "2024": {
+      "rate": 11.685989618642674,
+      "population": 451930,
+      "rateRow": 2361,
+      "populationRow": 99
+    },
+    "2014": {
+      "rate": 17.84160836018262,
+      "population": 452448,
+      "rateRow": 2362,
+      "populationRow": 58
+    }
+  },
+  {
+    "code": "7351",
+    "name": "Préfecture de Marrakech",
+    "ar": "عمالة مراكش",
+    "region": 7,
+    "shape": "96644757B80339347175881",
+    "2024": {
+      "rate": 3.2324329000867045,
+      "population": 1571580,
+      "rateRow": 2431,
+      "populationRow": 101
+    },
+    "2014": {
+      "rate": 5.468006484809222,
+      "population": 1330468,
+      "rateRow": 2432,
+      "populationRow": 64
+    }
+  },
+  {
+    "code": "7161",
+    "name": "Province de Chichaoua",
+    "ar": "إقليم شيشاوة",
+    "region": 7,
+    "shape": "96644757B46616002618727",
+    "2024": {
+      "rate": 15.062055105923518,
+      "population": 379079,
+      "rateRow": 2491,
+      "populationRow": 102
+    },
+    "2014": {
+      "rate": 29.83702043633918,
+      "population": 369955,
+      "rateRow": 2492,
+      "populationRow": 61
+    }
+  },
+  {
+    "code": "7041",
+    "name": "Province d'Al Haouz",
+    "ar": "إقليم الحوز",
+    "region": 7,
+    "shape": "96644757B698999344864",
+    "2024": {
+      "rate": 9.389104905081922,
+      "population": 642815,
+      "rateRow": 2573,
+      "populationRow": 103
+    },
+    "2014": {
+      "rate": 20.42695887651115,
+      "population": 573128,
+      "rateRow": 2574,
+      "populationRow": 60
+    }
+  },
+  {
+    "code": "7191",
+    "name": "Province d'El Kelâa Des-Sraghna",
+    "ar": "إقليم قلعة السراغنة",
+    "region": 7,
+    "shape": "96644757B21870556317795",
+    "2024": {
+      "rate": 6.683428806018001,
+      "population": 560273,
+      "rateRow": 2677,
+      "populationRow": 104
+    },
+    "2014": {
+      "rate": 13.024658865836825,
+      "population": 537488,
+      "rateRow": 2678,
+      "populationRow": 62
+    }
+  },
+  {
+    "code": "7211",
+    "name": "Province d'Essaouira",
+    "ar": "إقليم الصويرة",
+    "region": 7,
+    "shape": "96644757B53936679900609",
+    "2024": {
+      "rate": 14.829464739811797,
+      "population": 426719,
+      "rateRow": 2777,
+      "populationRow": 105
+    },
+    "2014": {
+      "rate": 28.57950778222424,
+      "population": 450527,
+      "rateRow": 2778,
+      "populationRow": 63
+    }
+  },
+  {
+    "code": "7427",
+    "name": "Province de Rehamna",
+    "ar": "إقليم الرحامنة",
+    "region": 7,
+    "shape": "96644757B21316479060137",
+    "2024": {
+      "rate": 8.853157900838617,
+      "population": 346108,
+      "rateRow": 2907,
+      "populationRow": 106
+    },
+    "2014": {
+      "rate": 18.263516065041006,
+      "population": 315077,
+      "rateRow": 2908,
+      "populationRow": 65
+    }
+  },
+  {
+    "code": "7431",
+    "name": "Province de Safi",
+    "ar": "إقليم آسفي",
+    "region": 7,
+    "shape": "96644757B23117375948520",
+    "2024": {
+      "rate": 8.158252048918932,
+      "population": 719671,
+      "rateRow": 2965,
+      "populationRow": 107
+    },
+    "2014": {
+      "rate": 14.321594632193907,
+      "population": 691983,
+      "rateRow": 2966,
+      "populationRow": 66
+    }
+  },
+  {
+    "code": "7585",
+    "name": "Province de Youssoufia",
+    "ar": "إقليم اليوسفية",
+    "region": 7,
+    "shape": "96644757B54259280648674",
+    "2024": {
+      "rate": 11.903342222866556,
+      "population": 246148,
+      "rateRow": 3029,
+      "populationRow": 108
+    },
+    "2014": {
+      "rate": 23.711712538823875,
+      "population": 251943,
+      "rateRow": 3030,
+      "populationRow": 67
+    }
+  },
+  {
+    "code": "8201",
+    "name": "Province d'Errachidia",
+    "ar": "إقليم الرشيدية",
+    "region": 8,
+    "shape": "96644757B35891480133263",
+    "2024": {
+      "rate": 4.507496879960582,
+      "population": 427572,
+      "rateRow": 3063,
+      "populationRow": 110
+    },
+    "2014": {
+      "rate": 7.031394647931711,
+      "population": 418451,
+      "rateRow": 3064,
+      "populationRow": 69
+    }
+  },
+  {
+    "code": "8401",
+    "name": "Province d'Ouarzazate",
+    "ar": "إقليم ورزازات",
+    "region": 8,
+    "shape": "96644757B41522516415054",
+    "2024": {
+      "rate": 5.797468399160445,
+      "population": 304932,
+      "rateRow": 3135,
+      "populationRow": 111
+    },
+    "2014": {
+      "rate": 11.394280687455703,
+      "population": 297502,
+      "rateRow": 3136,
+      "populationRow": 71
+    }
+  },
+  {
+    "code": "8363",
+    "name": "Province de Midelt",
+    "ar": "إقليم ميدلت",
+    "region": 8,
+    "shape": "96644757B71822601453569",
+    "2024": {
+      "rate": 10.475771512885085,
+      "population": 313769,
+      "rateRow": 3179,
+      "populationRow": 112
+    },
+    "2014": {
+      "rate": 22.013910455094717,
+      "population": 289337,
+      "rateRow": 3180,
+      "populationRow": 70
+    }
+  },
+  {
+    "code": "8577",
+    "name": "Province de Tinghir",
+    "ar": "إقليم تنغير",
+    "region": 8,
+    "shape": "96644757B39685617616684",
+    "2024": {
+      "rate": 8.90307376860064,
+      "population": 323805,
+      "rateRow": 3261,
+      "populationRow": 113
+    },
+    "2014": {
+      "rate": 16.640928510910154,
+      "population": 322412,
+      "rateRow": 3262,
+      "populationRow": 72
+    }
+  },
+  {
+    "code": "8587",
+    "name": "Province de Zagora",
+    "ar": "إقليم زاكورة",
+    "region": 8,
+    "shape": "96644757B83322507681707",
+    "2024": {
+      "rate": 10.038154086227054,
+      "population": 285545,
+      "rateRow": 3325,
+      "populationRow": 114
+    },
+    "2014": {
+      "rate": 17.73657164649524,
+      "population": 307306,
+      "rateRow": 3326,
+      "populationRow": 73
+    }
+  },
+  {
+    "code": "9001",
+    "name": "Préfecture d'Agadir-Ida-Ou-Tanane",
+    "ar": "عمالة أكادير-إدا وتنان",
+    "region": 9,
+    "shape": "96644757B63187791317705",
+    "2024": {
+      "rate": 3.1725751631502384,
+      "population": 721431,
+      "rateRow": 3387,
+      "populationRow": 116
+    },
+    "2014": {
+      "rate": 6.125356346819888,
+      "population": 600599,
+      "rateRow": 3388,
+      "populationRow": 75
+    }
+  },
+  {
+    "code": "9273",
+    "name": "Préfecture d'Inezgane-Aït Melloul",
+    "ar": "عمالة إنزكان-آيت ملول",
+    "region": 9,
+    "shape": "96644757B99662254658575",
+    "2024": {
+      "rate": 2.9441886944817566,
+      "population": 636916,
+      "rateRow": 3423,
+      "populationRow": 117
+    },
+    "2014": {
+      "rate": 4.569851705035438,
+      "population": 541118,
+      "rateRow": 3424,
+      "populationRow": 77
+    }
+  },
+  {
+    "code": "9163",
+    "name": "Province de Chtouka-Aït Baha",
+    "ar": "إقليم اشتوكة-آيت باها",
+    "region": 9,
+    "shape": "96644757B99021473747258",
+    "2024": {
+      "rate": 5.933435254777749,
+      "population": 493623,
+      "rateRow": 3441,
+      "populationRow": 118
+    },
+    "2014": {
+      "rate": 11.512343745754313,
+      "population": 371102,
+      "rateRow": 3442,
+      "populationRow": 76
+    }
+  },
+  {
+    "code": "9541",
+    "name": "Province de Taroudannt",
+    "ar": "إقليم تارودانت",
+    "region": 9,
+    "shape": "96644757B53703826618026",
+    "2024": {
+      "rate": 9.418162392753539,
+      "population": 858162,
+      "rateRow": 3501,
+      "populationRow": 119
+    },
+    "2014": {
+      "rate": 18.027636665500033,
+      "population": 838820,
+      "rateRow": 3502,
+      "populationRow": 78
+    }
+  },
+  {
+    "code": "9581",
+    "name": "Province de Tiznit",
+    "ar": "إقليم تيزنيت",
+    "region": 9,
+    "shape": "96644757B52167870329218",
+    "2024": {
+      "rate": 6.23584192693179,
+      "population": 198542,
+      "rateRow": 3693,
+      "populationRow": 120
+    },
+    "2014": {
+      "rate": 13.280404763346956,
+      "population": 207367,
+      "rateRow": 3694,
+      "populationRow": 80
+    }
+  },
+  {
+    "code": "9551",
+    "name": "Province de Tata",
+    "ar": "إقليم طاطا",
+    "region": 9,
+    "shape": "96644757B26550498921337",
+    "2024": {
+      "rate": 7.728333209190918,
+      "population": 111757,
+      "rateRow": 3751,
+      "populationRow": 121
+    },
+    "2014": {
+      "rate": 15.239024671535685,
+      "population": 117841,
+      "rateRow": 3752,
+      "populationRow": 79
+    }
+  },
+  {
+    "code": "10261",
+    "name": "Province de Guelmim",
+    "ar": "إقليم كلميم",
+    "region": 10,
+    "shape": "96644757B36466177595872",
+    "2024": {
+      "rate": 3.5839297870856344,
+      "population": 196267,
+      "rateRow": 3801,
+      "populationRow": 123
+    },
+    "2014": {
+      "rate": 7.03145074581226,
+      "population": 187808,
+      "rateRow": 3802,
+      "populationRow": 83
+    }
+  },
+  {
+    "code": "10071",
+    "name": "Province d'Assa-Zag",
+    "ar": "إقليم آسا-الزاك",
+    "region": 10,
+    "shape": "96644757B62254917052717",
+    "2024": {
+      "rate": 4.893012974783418,
+      "population": 53298,
+      "rateRow": 3853,
+      "populationRow": 124
+    },
+    "2014": {
+      "rate": 15.793965956627444,
+      "population": 44124,
+      "rateRow": 3854,
+      "populationRow": 82
+    }
+  },
+  {
+    "code": "10521",
+    "name": "Province de Tan-Tan",
+    "ar": "إقليم طانطان",
+    "region": 10,
+    "shape": "96644757B8060198419886",
+    "2024": {
+      "rate": 3.669307173516756,
+      "population": 94519,
+      "rateRow": 3873,
+      "populationRow": 125
+    },
+    "2014": {
+      "rate": 4.99795689568629,
+      "population": 86134,
+      "rateRow": 3874,
+      "populationRow": 85
+    }
+  },
+  {
+    "code": "10473",
+    "name": "Province de Sidi Ifni",
+    "ar": "إقليم سيدي إفني",
+    "region": 10,
+    "shape": "96644757B51161748863193",
+    "2024": {
+      "rate": 8.611526669484231,
+      "population": 104601,
+      "rateRow": 3893,
+      "populationRow": 126
+    },
+    "2014": {
+      "rate": 18.310373157224205,
+      "population": 115691,
+      "rateRow": 3894,
+      "populationRow": 84
+    }
+  },
+  {
+    "code": "11321",
+    "name": "Province de Laâyoune",
+    "ar": "إقليم العيون",
+    "region": 11,
+    "shape": "96644757B90795389022281",
+    "2024": {
+      "rate": 2.1729523164318514,
+      "population": 295555,
+      "rateRow": 3941,
+      "populationRow": 128
+    },
+    "2014": {
+      "rate": 2.745938408280205,
+      "population": 238096,
+      "rateRow": 3942,
+      "populationRow": 89
+    }
+  },
+  {
+    "code": "11121",
+    "name": "Province de Boujdour",
+    "ar": "إقليم بوجدور",
+    "region": 11,
+    "shape": "96644757B48127384361052",
+    "2024": {
+      "rate": 3.0752286275655267,
+      "population": 65381,
+      "rateRow": 3955,
+      "populationRow": 129
+    },
+    "2014": {
+      "rate": 4.781728061269147,
+      "population": 50566,
+      "rateRow": 3956,
+      "populationRow": 87
+    }
+  },
+  {
+    "code": "11537",
+    "name": "Province de Tarfaya",
+    "ar": "إقليم طرفاية",
+    "region": 11,
+    "shape": "96644757B75888110493475",
+    "2024": {
+      "rate": 4.1467316463072565,
+      "population": 16228,
+      "rateRow": 3967,
+      "populationRow": 130
+    },
+    "2014": {
+      "rate": 6.647221312663436,
+      "population": 13082,
+      "rateRow": 3968,
+      "populationRow": 90
+    }
+  },
+  {
+    "code": "11221",
+    "name": "Province d'Es-Semara",
+    "ar": "إقليم السمارة",
+    "region": 11,
+    "shape": "96644757B70524131405695",
+    "2024": {
+      "rate": 2.7026822812403055,
+      "population": 73864,
+      "rateRow": 3983,
+      "populationRow": 131
+    },
+    "2014": {
+      "rate": 3.684334586685879,
+      "population": 66014,
+      "rateRow": 3984,
+      "populationRow": 88
+    }
+  },
+  {
+    "code": "12391",
+    "name": "Province d'Oued Ed-Dahab",
+    "ar": "إقليم وادي الذهب",
+    "region": 12,
+    "shape": "96644757B78111329468616",
+    "2024": {
+      "rate": 2.5496930878075985,
+      "population": 195467,
+      "rateRow": 4001,
+      "populationRow": 133
+    },
+    "2014": {
+      "rate": 4.475699863036563,
+      "population": 126765,
+      "rateRow": 4002,
+      "populationRow": 93
+    }
+  },
+  {
+    "code": "12066",
+    "name": "Province d'Aousserd",
+    "ar": "إقليم أوسرد",
+    "region": 12,
+    "shape": "96644757B25593504689486",
+    "2024": {
+      "rate": 2.2848982653078203,
+      "population": 24498,
+      "rateRow": 4021,
+      "populationRow": 134
+    },
+    "2014": {
+      "rate": 4.006677802297627,
+      "population": 16190,
+      "rateRow": 4022,
+      "populationRow": 92
+    }
+  }
+]

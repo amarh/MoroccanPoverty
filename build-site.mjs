@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
   earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
+import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -18,6 +19,7 @@ const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;'
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
 const rankedEvents = rankEventComparisons(eventResults);
+const provinces = await loadProvinceMaps();
 const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
@@ -362,6 +364,51 @@ function mapContext(text, lang) {
     '<p><a href="' + esc(data.sources.map1994Method[1]) + '">' + esc(text.mapMethod) + '</a></p></article>';
 }
 
+function provinceAtlas(text, lang, base) {
+  const copy = text.provinces;
+  const locale = lang === 'ar' ? 'ar-MA' : lang;
+  const name = province => lang === 'ar' ? province.ar : province.name;
+  const number = new Intl.NumberFormat(locale);
+  const rate = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const delta = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const defs = '<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>' + provinces.map(province =>
+    '<path id="shape-' + province.code + '" fill-rule="evenodd" d="' + province.path + '"/>').join('') + '</defs></svg>';
+  const views = atlasViews.map((view, index) => {
+    const title = copy.titles[index];
+    const labels = view.key === 'above' ? copy.above : view.labels.map(label => label === 'Increase' ? copy.rose : label);
+    const units = provinces.map(province => {
+      const value = province[view.key];
+      const formatted = view.key === 'above' ? labels[value] : view.key.startsWith('rate') ? rate.format(value) + '%' :
+        view.key.startsWith('count') ? '≈' + number.format(value) : rate.format(value);
+      return '<a href="#province-' + province.code + '" tabindex="-1"><title>' + esc(name(province) + ' · ' + formatted) +
+        '</title><use href="#shape-' + province.code + '" fill="' + provinceColor(province, view) + '"/></a>';
+    }).join('');
+    const legend = labels.map((label, i) => '<li><span aria-hidden="true" style="background:' +
+      view.colors[i] + '"></span><bdi>' + esc(label) + '</bdi></li>').join('');
+    return '<figure><h3>' + esc(title) + '</h3><svg class="province-map" role="img" aria-label="' +
+      esc(title) + '" viewBox="0 0 ' + mapWidth + ' ' + mapHeight + '">' + units +
+      '</svg><ul class="atlas-legend">' + legend + '</ul></figure>';
+  }).join('');
+  const headings = [copy.place, ...copy.titles.slice(0, 2), copy.change, ...copy.titles.slice(2, 4), copy.countChange, copy.titles[5]];
+  const rows = [...provinces].sort((a,b) => b.rate2024 - a.rate2024).map(province => {
+    const data = [rate.format(province.rate2014) + '%', rate.format(province.rate2024) + '%',
+      delta.format(-province.fall), '≈' + number.format(province.count2014), '≈' + number.format(province.count2024),
+      (province.countChange > 0 ? '+' : '') + number.format(province.countChange), copy.above[province.above]];
+    return '<tr id="province-' + province.code + '"><th scope="row">' + esc(name(province)) + '</th>' +
+      data.map(value => '<td><bdi>' + esc(value) + '</bdi></td>').join('') + '</tr>';
+  }).join('');
+  const sources = Object.values(provinceSources).map((url, index) => '<a href="' + esc(url) + '">' +
+    esc(copy.sources[index]) + '</a>').join(' · ');
+  return '<section class="archives province-atlas" id="province-poverty"><h2>' + esc(copy.title) + '</h2><p>' +
+    esc(copy.intro) + '</p><p>' + esc(copy.findings) + '</p><p><a href="#province-data">' + esc(copy.table) +
+    '</a> · <a href="' + base + 'data/provinces.csv">' + esc(copy.download) + '</a></p>' + defs +
+    '<div class="figures atlas-grid">' + views + '</div><p>' + esc(copy.method) + '</p><p>' + sources +
+    ' · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>' +
+    '<div class="table-scroll" id="province-data"><table><thead><tr>' +
+    headings.map(label => '<th scope="col">' + esc(label) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+}
+
 const route = { fr:'', ar:'ar/', en:'en/' };
 const names = { fr:'Français', ar:'العربية', en:'English' };
 for (const [lang, text] of Object.entries(translations)) {
@@ -378,6 +425,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="intro"><h1>' + esc(text.title) + '</h1><p>' + esc(text.intro) + '</p><div class="actions">',
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
     '<a href="#comparison">' + esc(text.comparison.jump) + '</a>',
+    '<a href="#province-poverty">' + esc(text.provinces.title) + '</a>',
     '<a href="#archives">' + esc(text.archiveTitle) + '</a>',
     '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
@@ -395,6 +443,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="archives" id="poverty-2000-2025"><h2>' + esc(text.modernTitle) + '</h2><p>' + esc(text.modernScope) +
       ' <a href="' + esc(data.sources.latestHcp[1]) + '">' + esc(text.latestHcpLabel) + '</a></p><div class="figures">' +
       modernKeys.map(key => figure(key,text,lang)).join('') + '</div></section>',
+    provinceAtlas(text,lang,base),
     '<section class="limits"><h2>' + esc(text.limits) + '</h2>' + text.notes.map(line => '<p>' + esc(line) + '</p>').join(''),
     '<ul class="sources">' + [...archiveKeys, 'historicalContext', ...surveyKeys, 'map1994', ...modernKeys].map(key => '<li><a href="' + base + 'data/' + key + '.csv">' +
       esc(key === 'historicalContext' ? text.contextTitle : text.figures[key][0]) + ' (CSV)</a></li>').join('') + '</ul></section>',
@@ -467,3 +516,18 @@ const eventComparisonRows = [
   }),
 ];
 await writeFile(new URL('event-comparisons.csv', csvFolder), '\uFEFF' + eventComparisonRows.map(csvRow).join('\r\n') + '\r\n');
+
+const provincesCsv = [
+  ['hcp_code','province_or_prefecture','province_or_prefecture_ar','hcp_region_code','rate_2014_pct','rate_2024_pct',
+    'change_2024_minus_2014_pp','legal_population_2014','legal_population_2024','estimated_people_2014','estimated_people_2024',
+    'change_in_estimated_people','above_national_2014','above_national_2024','hcp_poverty_row_2014','hcp_poverty_row_2024',
+    'hcp_population_row_2014','hcp_population_row_2024','boundary_id','rate_source_url','population_2014_source_url','population_2024_source_url'],
+  ...provinces.map(province => [
+    province.code, province.name, province.ar, province.region, province.rate2014, province.rate2024,
+    Number((-province.fall).toFixed(6)), province[2014].population, province[2024].population, province.count2014,
+    province.count2024, province.countChange, Boolean(province.above & 1), Boolean(province.above & 2),
+    province[2014].rateRow, province[2024].rateRow, province[2014].populationRow, province[2024].populationRow,
+    province.shape, provinceSources.rates, provinceSources.population2014, provinceSources.population2024,
+  ]),
+];
+await writeFile(new URL('provinces.csv', csvFolder), '\uFEFF' + provincesCsv.map(csvRow).join('\r\n') + '\r\n');

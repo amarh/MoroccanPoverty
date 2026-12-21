@@ -6,6 +6,7 @@ A research project on the evolution of poverty in Morocco, following the data, c
 - [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
 - [Chart annualized poverty changes around the 15 reforms and shocks](https://amarh.github.io/MoroccanPoverty/en/#event-change-chart).
 - [Compare event rankings with consistent survey coverage](https://amarh.github.io/MoroccanPoverty/en/#event-coverage-ranking).
+- [Explore provincial multidimensional poverty in 2014 and 2024](https://amarh.github.io/MoroccanPoverty/en/#province-poverty).
 - [Read the analysis of the largest observed increases and declines](analysis/event-changes.md).
 - [Read the analysis of the long-run poverty comparison](analysis/comparison-1959-2025.md).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).

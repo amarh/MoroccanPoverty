@@ -54,6 +54,16 @@ figcaption p { margin-block:.55rem; }
 .event-change-figure .legend { margin-block-end:.85rem; }
 .plot .event-chart-warning { fill:#79501c; font-weight:650; }
 .event-chart-link:hover text, .event-chart-link:focus text { text-decoration:underline; }
+.province-atlas .atlas-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.atlas-geometry { position:absolute; }
+.province-map { display:block; width:min(100%, 360px); height:auto; margin:.5rem auto; }
+.province-map use { stroke:#fff; stroke-width:.65; }
+.province-map a:hover use { stroke:#263d34; stroke-width:1.5; }
+.atlas-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.35rem .75rem; list-style:none; padding:0; font-size:.8rem; }
+.atlas-legend span { display:inline-block; width:1em; height:.8em; margin-inline-end:.3em; border:1px solid #6e8379; border-radius:2px; }
+#province-data td { white-space:nowrap; }
+#province-data tr:target { background:#f1e9d7; }
+@media (max-width:660px) { .province-atlas .atlas-grid { grid-template-columns:1fr; } }
 .wide .plot { max-width:850px; min-width:510px; margin-inline:auto; }
 summary { cursor:pointer; font-weight:650; color:var(--green); margin-block-start:.8rem; }
 table { width:100%; border-collapse:collapse; text-align:start; font-size:.9rem; margin-block:.6rem; }
