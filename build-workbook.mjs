@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventComparisons } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -244,11 +244,14 @@ const eventTab = sheet('Before and after events', 'Poverty before and after refo
   'Shared windows contain multiple events. Changes in coverage, source or questionnaire limit interpretation. These differences do not isolate effects.',
 ], [44, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 29, 68, 23, 23]);
 const eventHeader = ['Event', 'Event date', 'Before survey', 'National', 'Urban', 'Rural', 'After survey', 'National', 'Urban', 'Rural',
-  'National Δ', 'Urban Δ', 'Rural Δ', 'Flags', 'Comparison limits', 'Before source', 'After source'];
+  'National Δ', 'Urban Δ', 'Rural Δ', 'Flags', 'Comparison limits', 'Before source', 'After source', 'Chart label'];
 const flagLabels = translations.en.eventComparison.flags;
+const flagCodes = { gap: 'G', break: 'B', instrument: 'I', overlap: 'O', wide: 'D', shared: 'S', missing: 'M' };
+const eventChartLabel = ({ event, flags }) => event.id + ' [' + flags.map(flag => flagCodes[flag]).join(' ') + ']';
 table(eventTab, eventHeader, eventResults.map(({ event, before, after, flags, note }) => [
   event.id + ' · ' + event.title.en, event.date, before.period, null, null, null,
   after?.period ?? null, null, null, null, null, null, null, flags.map(flag => flagLabels[flag]).join(' · '), note.en, null, null,
+  eventChartLabel({ event, flags }),
 ]));
 const eventLast = 7 + eventResults.length;
 eventTab.getRange('A8:Q' + eventLast).format.rowHeight = 53;
@@ -281,6 +284,28 @@ eventResults.forEach(({ before, after }, index) => {
     }),
   ];
   source(eventTab, after.source, row, 'Q', comparisonSources[after.source]);
+});
+
+const chartNoteRow = eventLast + 2;
+sourceLink(eventTab, 6, 'A', 'Go to chart below the table', "#'Before and after events'!A" + chartNoteRow);
+const chartNotes = eventTab.getRange('A' + chartNoteRow + ':A' + (chartNoteRow + 1));
+chartNotes.values = [
+  ['Chart flags  ·  G Major gap  ·  B Coverage or source break  ·  I Different survey instruments  ·  M No post-event rate'],
+  ['O Overlapping fieldwork  ·  D Distant benchmark  ·  S Shared survey window. Use the matching event ID in the table for details.'],
+];
+chartNotes.format.font = { size: 10, color: '#425B56' };
+const eventChart = plot(eventTab, 'bar', 'Poverty changes around the 15 events (percentage points)',
+  'A' + (chartNoteRow + 2), 'M' + (chartNoteRow + 37));
+eventChart.barOptions = { grouping: 'clustered', gapWidth: 70, overlap: 0 };
+eventChart.xAxis = { tickLabelPosition: 'low', textStyle: { fontSize: 11 } };
+eventChart.yAxis = { ...eventChangeScale, numberFormatCode: '0" pp"', numberFormatSourceLinked: false };
+workbook.recalculate();
+['National', 'Urban', 'Rural'].forEach((label, index) =>
+  series(eventTab, eventChart, label, 'R', ['K', 'L', 'M'][index], 8, eventLast, index, false));
+const lastPairedIndex = eventResults.findLastIndex(({ after }) => after != null);
+eventChart.series.items.forEach((item, index) => {
+  // Preserve all event categories without caching trailing missing rates as zero.
+  item.values = eventResults.slice(0, lastPairedIndex + 1).map(result => result.changes?.[index]);
 });
 
 const archiveFlags = {
@@ -493,7 +518,7 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 18);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 19);
 const savedComparison = saved.worksheets.getItem('Poverty comparison');
 assert.equal(comparison.length, 19);
 const comparisonSeries = savedComparison.charts.items[0].series.items;
@@ -508,6 +533,13 @@ const firstGap = tableStart + ordered.length;
 assert.ok(savedComparison.getRange('C' + firstGap + ':E' + (firstGap + comparisonGaps.length - 1))
   .values.flat().every(value => value == null || value === ''));
 const savedEvents = saved.worksheets.getItem('Before and after events');
+const savedEventSeries = savedEvents.charts.items[0].series.items;
+assert.equal(savedEventSeries.length, 3);
+for (const [index, item] of savedEventSeries.entries()) {
+  assert.deepEqual(item.categories, eventResults.map(eventChartLabel));
+  assert.deepEqual(item.values.slice(0, 11), eventResults.slice(0, 11).map(result => result.changes[index]));
+  assert.ok(item.values.slice(11).every(value => value == null || value === ''));
+}
 assert.equal(eventResults.length, 15);
 assert.equal(eventResults.filter(result => result.after).length, 11);
 for (const [index, { before, after, changes }] of eventResults.entries()) {
@@ -531,9 +563,9 @@ monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
 if (process.env.POVERTY_PREVIEW) {
-  for (const [name, end] of [['Overview', 'F30'], ['Poverty comparison', 'I46'], ['Before and after events', 'Q22']]) {
-    const preview = await workbook.render({ sheetName: name, range: 'A1:' + end, format: 'png', headers: false });
+  for (const [name, range] of [['Overview', 'A1:F30'], ['Poverty comparison', 'A1:I46'], ['Before and after events', 'A24:M61']]) {
+    const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
 }
-console.log('Verified saved workbook, eighteen charts, and all fifteen before-and-after event comparisons.');
+console.log('Verified saved workbook, nineteen charts, and all fifteen before-and-after event comparisons.');

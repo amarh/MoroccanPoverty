@@ -49,6 +49,11 @@ figcaption p { margin-block:.55rem; }
 .event-comparisons tbody td, .event-comparisons tbody th { vertical-align:top; }
 .event-rates, .event-change { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .event-change { color:var(--muted); }
+.event-change-figure { margin-block:1.2rem; }
+.event-change-figure .plot { min-width:930px; }
+.event-change-figure .legend { margin-block-end:.85rem; }
+.plot .event-chart-warning { fill:#79501c; font-weight:650; }
+.event-chart-link:hover text, .event-chart-link:focus text { text-decoration:underline; }
 .wide .plot { max-width:850px; min-width:510px; margin-inline:auto; }
 summary { cursor:pointer; font-weight:650; color:var(--green); margin-block-start:.8rem; }
 table { width:100%; border-collapse:collapse; text-align:start; font-size:.9rem; margin-block:.6rem; }

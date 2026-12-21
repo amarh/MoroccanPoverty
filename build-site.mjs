@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventComparisons } from './comparison-data.mjs';
+import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons } from './comparison-data.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -111,6 +111,7 @@ function comparisonFigure(text, lang, base) {
     '" viewBox="0 0 904 460" font-size="15">' + eventMarkers(x, lang) + gaps + grid + years + boundaries + marks +
     '</svg></div><figcaption>' + copy.notes.map(note => '<p>' + esc(note) + '</p>').join('') +
     '<p><a href="#reforms-and-shocks">' + esc(text.timeline.title) + '</a> · ' +
+    '<a href="#event-change-chart">' + esc(text.eventChart.title) + '</a> · ' +
     '<a href="#event-comparisons">' + esc(text.eventComparison.title) + '</a> · ' +
     '<a href="#comparison-analysis">' + esc(text.comparisonAnalysis.title) + '</a> · <a href="' + base + 'data/comparison.csv">' +
     esc(copy.download) + '</a> · <a href="https://github.com/amarh/MoroccanPoverty/blob/main/methodology.md#long-run-comparison-by-residence-19592025">' +
@@ -152,6 +153,64 @@ function comparisonTimeline(text, lang, base) {
     '</tbody></table></div><p><a href="' + base + 'data/timeline.csv">' + esc(copy.download) + '</a></p></section>';
 }
 
+function eventChangeFigure(text, lang) {
+  const copy = text.eventChart;
+  const rtl = lang === 'ar';
+  const locale = rtl ? 'ar-MA' : lang;
+  const integer = new Intl.NumberFormat(locale, { signDisplay: 'exceptZero' });
+  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const { min, max, majorUnit } = eventChangeScale;
+  const left = 361, right = 802, top = 52, rowHeight = 48;
+  const bottom = top + rowHeight * eventResults.length;
+  const x = value => left + (value - min) * (right - left) / (max - min);
+  const ticks = [];
+  for (let value = min; value <= max; value += majorUnit) {
+    ticks.push('<path d="M' + x(value) + ' ' + (top - 7) + 'V' + bottom + '" stroke="' +
+      (value === 0 ? '#50605a' : '#dce5de') + '"/><text x="' + x(value) + '" y="34" text-anchor="middle">' +
+      integer.format(value) + '</text>');
+  }
+  const rows = eventResults.map(({ event, before, after, changes, flags }, index) => {
+    const rowTop = top + index * rowHeight;
+    const mid = rowTop + rowHeight / 2;
+    const name = event.title[lang];
+    const description = changes ? changes.map((value, i) =>
+      text.coverage[i] + ' ' + decimal.format(value) + ' ' + text.eventComparison.pp).join(' · ') : copy.missing;
+    const marks = changes ? changes.map((value, i) => {
+      const y = mid + (i - 1) * 12;
+      const end = x(value);
+      const zero = x(0);
+      return '<rect class="event-change-bar" x="' + Math.min(end, zero) + '" y="' + (y - 4.5) + '" width="' +
+        Math.abs(end - zero) + '" height="9" rx="1.5" fill="' + colors[i] + '"/>' +
+        (value === 0 ? '<circle cx="' + zero + '" cy="' + y + '" r="3" fill="' + colors[i] + '"/>' : '') +
+        '<text x="' + (end + (value < 0 ? -6 : 6)) + '" y="' + (y + 4) + '" text-anchor="' +
+        (value < 0 ? 'end' : 'start') + '" font-size="11">' + decimal.format(value) + '</text>';
+    }).join('') : '<rect class="event-change-missing" x="' + left + '" y="' + (rowTop + 5) + '" width="' +
+      (right - left) + '" height="' + (rowHeight - 10) + '" rx="3" fill="#f1e9d7"/><text x="' + (left + right) / 2 +
+      '" y="' + (mid + 4) + '" text-anchor="middle">' + esc(copy.missing) + '</text>';
+    const limits = flags.filter(flag => flag !== 'missing');
+    return '<g class="event-change-row"><path d="M16 ' + (rowTop + rowHeight) + 'H1038" stroke="#e8ece8"/>' +
+      '<a class="event-chart-link" href="#window-' + event.id + '" aria-label="' + esc(event.id + ' · ' + name + ' · ' + description) + '">' +
+      '<title>' + esc(name + ' · ' + description) + '</title><text x="' + (rtl ? 338 : 19) + '" y="' + (mid - 3) +
+      '" direction="' + (rtl ? 'rtl' : 'ltr') + '" font-size="13" font-weight="650">' + esc(name) + '</text>' +
+      '<text x="' + (rtl ? 338 : 19) + '" text-anchor="' + (rtl ? 'end' : 'start') + '" y="' +
+      (mid + 13) + '" font-size="11" direction="ltr">' + event.id + ' · ' +
+      esc(before.period + ' → ' + (after?.period ?? '—')) + '</text></a>' + marks +
+      limits.map((flag, i) => '<text x="' + (rtl ? 1038 : 824) + '" y="' + (mid + 4 + (i - (limits.length - 1) / 2) * 13) +
+        '" direction="' + (rtl ? 'rtl' : 'ltr') + '" font-size="11" class="' +
+        (['gap', 'break', 'instrument', 'overlap'].includes(flag) ? 'event-chart-warning' : '') + '">' +
+        esc(text.eventComparison.flags[flag]) + '</text>').join('') + '</g>';
+  }).join('');
+  const legend = text.coverage.map((label, index) => '<li><span class="symbol" aria-hidden="true" style="color:' +
+    colors[index] + '">■</span> ' + esc(label) + '</li>').join('');
+  return '<figure id="event-change-chart" class="event-change-figure" aria-labelledby="event-change-title">' +
+    '<h3 id="event-change-title">' + esc(copy.title) + '</h3><ul class="legend">' + legend +
+    '</ul><div class="plot-scroll"><svg class="plot" role="group" aria-label="' + esc(copy.title) +
+    '" viewBox="0 0 1054 ' + (bottom + 10) + '" font-size="12"><text x="' + (left + right) / 2 +
+    '" y="15" text-anchor="middle">' + esc(copy.axis) + '</text>' + ticks.join('') + rows +
+    '</svg></div><figcaption><p>' + esc(copy.note) + ' <a href="#event-comparison-table">' + esc(copy.table) +
+    '</a>.</p></figcaption></figure>';
+}
+
 function beforeAfterEvents(text, lang, base) {
   const copy = text.eventComparison;
   const locale = lang === 'ar' ? 'ar-MA' : lang;
@@ -171,7 +230,8 @@ function beforeAfterEvents(text, lang, base) {
   }).join('');
   const headers = [copy.event, copy.before, copy.after, ...text.coverage, copy.limits];
   return '<section class="comparison-analysis event-comparisons" aria-labelledby="event-comparisons"><h3 id="event-comparisons">' +
-    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p><div class="table-scroll timeline-table"><table><thead><tr>' +
+    esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang) +
+    '<div id="event-comparison-table" class="table-scroll timeline-table"><table><thead><tr>' +
     headers.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows +
     '</tbody></table></div><p><a href="' + base + 'data/event-comparisons.csv">' + esc(copy.download) + '</a></p></section>';
 }

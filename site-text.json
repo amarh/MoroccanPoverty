@@ -1,5 +1,12 @@
 {
   "fr": {
+    "eventChart": {
+      "title": "Variation de la pauvreté autour des 15 événements",
+      "axis": "Variation après moins avant (points de pourcentage)",
+      "missing": "Pas de taux après l’événement",
+      "note": "Les repères à droite signalent les limites de chaque comparaison. Les événements qui partagent les mêmes enquêtes ont les mêmes variations. Les écarts décrivent l’évolution entre enquêtes et ne mesurent pas les effets des événements.",
+      "table": "Voir les taux et les sources"
+    },
     "eventComparison": {
       "title": "Pauvreté avant et après chaque événement",
       "intro": "Les taux d’enquête nationaux, urbains et ruraux précèdent et suivent chaque événement lorsque les dates de terrain le permettent. Les variations sont calculées en points de pourcentage, après moins avant. Les estimations intermédiaires sont écartées. Les écarts décrivent des périodes qui peuvent couvrir plusieurs événements.",
@@ -148,6 +155,13 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "eventChart": {
+      "title": "تغير الفقر قبل الأحداث الخمسة عشر وبعدها",
+      "axis": "التغير بعد الحدث مطروحاً منه المعدل قبله (نقاط مئوية)",
+      "missing": "لا يتوفر معدل بعد الحدث",
+      "note": "تبيّن العلامات إلى يمين الرسم حدود كل مقارنة. وتتساوى التغيرات للأحداث التي تستند إلى المسوح نفسها. وتصف الفروق تطور الفقر بين المسوح ولا تقيس أثر الأحداث.",
+      "table": "عرض المعدلات والمصادر"
+    },
     "eventComparison": {
       "title": "الفقر قبل كل حدث وبعده",
       "intro": "تُعرض معدلات الفقر المسحية وطنياً وحضرياً وقروياً قبل كل حدث وبعده حين تسمح تواريخ العمل الميداني بذلك. ويُحسب التغير بالنقاط المئوية بطرح المعدل السابق من اللاحق. وتُستبعد التقديرات الوسيطة. وتصف الفروق فترات قد تشمل عدة أحداث.",
@@ -296,6 +310,13 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "eventChart": {
+      "title": "Poverty changes around the 15 events",
+      "axis": "After minus before (percentage points)",
+      "missing": "No post-event rate",
+      "note": "The labels on the right show the limits of each comparison. Events that share the same surveys have identical changes. The bars describe changes between surveys and do not measure the effects of the events.",
+      "table": "See the rates and sources"
+    },
     "eventComparison": {
       "title": "Poverty before and after each event",
       "intro": "National, urban and rural survey rates bracket each event where fieldwork dates allow. Changes are after minus before, in percentage points. Supplemental estimates are excluded. The differences describe intervals that may contain several events.",

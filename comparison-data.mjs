@@ -25,6 +25,8 @@ export const comparisonSources = {
   latestHcp: 'HCP latest figures',
 };
 
+export const eventChangeScale = { min: -30, max: 10, majorUnit: 5 };
+
 export function comparisonData(data) {
   const survey = [
     ...data.historicalDepf.slice(0, 2).map(row => [...row, 'historicalDepf']),
