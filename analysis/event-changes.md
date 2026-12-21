@@ -1,6 +1,6 @@
 # Poverty changes around Morocco’s reforms and shocks
 
-The before-and-after chart compares national, urban and rural monetary poverty around 15 events. Eleven events have survey benchmarks on both sides, drawn from seven distinct survey windows. Four have no eligible post-event benchmark through 2025. All changes are after minus before, in percentage points. [Chart and comparison table](https://amarh.github.io/MoroccanPoverty/en/#event-change-chart) · [Comparison CSV](../docs/data/event-comparisons.csv)
+The before-and-after comparison covers national, urban and rural monetary poverty around 15 events. Eleven events have survey benchmarks on both sides, drawn from seven distinct survey windows. Four have no eligible post-event benchmark through 2025. This analysis discusses total changes, calculated as after minus before in percentage points. The updated chart divides these totals by the number of years between benchmarks to show average changes in percentage points per year. [Annualized chart and comparison table](https://amarh.github.io/MoroccanPoverty/en/#event-change-chart) · [Comparison CSV](../docs/data/event-comparisons.csv)
 
 ## Largest observed declines and increases
 

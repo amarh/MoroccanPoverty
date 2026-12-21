@@ -1,7 +1,7 @@
 {
   "fr": {
     "eventAnalysis": {
-      "title": "Les plus fortes hausses et baisses",
+      "title": "Les plus fortes hausses et baisses cumulées",
       "lead": "Onze événements disposent de taux d’enquête avant et après, répartis sur sept intervalles distincts. Les variations ci-dessous sont exprimées en points de pourcentage.",
       "sections": [
         ["Plus fortes baisses au niveau national, en ville et en milieu rural", "Le premier choc pétrolier et la crise de la dette de 1983 partagent l’intervalle 1970–71 à 1984–85. La baisse atteint 21,7 points au niveau national, 25,0 en ville et 17,9 en milieu rural. L’écart rural–urbain passe ainsi de 6,4 à 13,5 points. La lacune de 1972–83 et le changement de source limitent la lecture.", ["S1", "S2"]],
@@ -12,10 +12,11 @@
       "repo": "Lire l’analyse détaillée en anglais dans le dépôt"
     },
     "eventChart": {
-      "title": "Variation de la pauvreté autour des 15 événements",
-      "axis": "Variation après moins avant (points de pourcentage)",
+      "title": "Variation annualisée de la pauvreté autour des 15 événements",
+      "axis": "Points de pourcentage par an",
       "missing": "Pas de taux après l’événement",
-      "note": "Les repères à droite signalent les limites de chaque comparaison. Les événements qui partagent les mêmes enquêtes ont les mêmes variations. Les écarts décrivent l’évolution entre enquêtes et ne mesurent pas les effets des événements.",
+      "note": "La variation totale est divisée par le nombre d’années entre les repères d’enquête. Les périodes sur deux années utilisent leur milieu, et les autres suivent l’année publiée. Ce calcul donne une moyenne sur l’intervalle. Les ruptures de comparabilité et les périodes communes à plusieurs événements restent signalées.",
+      "perYear": "pts/an", "duration": "Durée (ans)",
       "table": "Voir les taux et les sources"
     },
     "eventComparison": {
@@ -167,7 +168,7 @@
   },
   "ar": {
     "eventAnalysis": {
-      "title": "أكبر الزيادات والانخفاضات",
+      "title": "أكبر الزيادات والانخفاضات الإجمالية",
       "lead": "تتوفر معدلات مسحية قبل الحدث وبعده لأحد عشر حدثاً، موزعة على سبع فترات مقارنة مختلفة. والتغيرات أدناه بالنقاط المئوية.",
       "sections": [
         ["أكبر الانخفاضات وطنياً وحضرياً وقروياً", "تقع صدمة النفط الأولى وأزمة المديونية عام 1983 في الفترة نفسها من 1970–71 إلى 1984–85. وانخفض الفقر بمقدار 21.7 نقطة وطنياً، و25.0 حضرياً، و17.9 قروياً. واتسعت الفجوة بين القرى والمدن من 6.4 إلى 13.5 نقطة. وتحد فجوة 1972–83 وتغير المصدر من تفسير النتائج.", ["S1", "S2"]],
@@ -178,10 +179,11 @@
       "repo": "قراءة التحليل المفصل باللغة الإنجليزية في المستودع"
     },
     "eventChart": {
-      "title": "تغير الفقر قبل الأحداث الخمسة عشر وبعدها",
-      "axis": "التغير بعد الحدث مطروحاً منه المعدل قبله (نقاط مئوية)",
+      "title": "متوسط التغير السنوي في الفقر حول الأحداث الخمسة عشر",
+      "axis": "نقاط مئوية في السنة",
       "missing": "لا يتوفر معدل بعد الحدث",
-      "note": "تبيّن العلامات إلى يمين الرسم حدود كل مقارنة. وتتساوى التغيرات للأحداث التي تستند إلى المسوح نفسها. وتصف الفروق تطور الفقر بين المسوح ولا تقيس أثر الأحداث.",
+      "note": "يُقسم التغير الإجمالي على عدد السنوات بين نقطتي المسح. وتُمثل المسوح الممتدة على سنتين بمنتصف الفترة، بينما تستخدم سائر المسوح السنة المنشورة. ويمثل الناتج متوسطاً للفترة. وتظل التغيرات التي تحد من قابلية المقارنة والفترات المشتركة بين الأحداث مبيّنة.",
+      "perYear": "نقطة/سنة", "duration": "المدة (بالسنوات)",
       "table": "عرض المعدلات والمصادر"
     },
     "eventComparison": {
@@ -333,7 +335,7 @@
   },
   "en": {
     "eventAnalysis": {
-      "title": "Largest observed increases and declines",
+      "title": "Largest total increases and declines",
       "lead": "Eleven events have surveys on both sides, drawn from seven distinct windows. The changes below are in percentage points.",
       "sections": [
         ["Largest declines across all three groups", "The first oil shock and the 1983 debt crisis share the 1970–71 to 1984–85 window. Poverty fell 21.7 points nationally, 25.0 in urban areas and 17.9 in rural areas. The rural–urban gap widened from 6.4 to 13.5 points. The 1972–83 gap and the change in source series limit interpretation.", ["S1", "S2"]],
@@ -344,10 +346,11 @@
       "repo": "Read the detailed analysis in the repository"
     },
     "eventChart": {
-      "title": "Poverty changes around the 15 events",
-      "axis": "After minus before (percentage points)",
+      "title": "Annualized poverty changes around the 15 events",
+      "axis": "Percentage points per year",
       "missing": "No post-event rate",
-      "note": "The labels on the right show the limits of each comparison. Events that share the same surveys have identical changes. The bars describe changes between surveys and do not measure the effects of the events.",
+      "note": "Total change is divided by the years between survey benchmarks. Historical rounds labeled with two years use their midpoint, and the other rounds use their published reference year. The result is an average over the window. Coverage breaks and windows shared by multiple events remain flagged.",
+      "perYear": "pp/yr", "duration": "Window (years)",
       "table": "See the rates and sources"
     },
     "eventComparison": {

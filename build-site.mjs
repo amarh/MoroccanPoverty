@@ -157,8 +157,8 @@ function eventChangeFigure(text, lang) {
   const copy = text.eventChart;
   const rtl = lang === 'ar';
   const locale = rtl ? 'ar-MA' : lang;
-  const integer = new Intl.NumberFormat(locale, { signDisplay: 'exceptZero' });
-  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const tick = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const { min, max, majorUnit } = eventChangeScale;
   const left = 361, right = 802, top = 52, rowHeight = 48;
   const bottom = top + rowHeight * eventResults.length;
@@ -167,15 +167,15 @@ function eventChangeFigure(text, lang) {
   for (let value = min; value <= max; value += majorUnit) {
     ticks.push('<path d="M' + x(value) + ' ' + (top - 7) + 'V' + bottom + '" stroke="' +
       (value === 0 ? '#50605a' : '#dce5de') + '"/><text x="' + x(value) + '" y="34" text-anchor="middle">' +
-      integer.format(value) + '</text>');
+      tick.format(value) + '</text>');
   }
-  const rows = eventResults.map(({ event, before, after, changes, flags }, index) => {
+  const rows = eventResults.map(({ event, before, after, annualized, flags }, index) => {
     const rowTop = top + index * rowHeight;
     const mid = rowTop + rowHeight / 2;
     const name = event.title[lang];
-    const description = changes ? changes.map((value, i) =>
-      text.coverage[i] + ' ' + decimal.format(value) + ' ' + text.eventComparison.pp).join(' · ') : copy.missing;
-    const marks = changes ? changes.map((value, i) => {
+    const description = annualized ? annualized.map((value, i) =>
+      text.coverage[i] + ' ' + decimal.format(value) + ' ' + copy.perYear).join(' · ') : copy.missing;
+    const marks = annualized ? annualized.map((value, i) => {
       const y = mid + (i - 1) * 12;
       const end = x(value);
       const zero = x(0);
@@ -231,19 +231,23 @@ function beforeAfterEvents(text, lang, base) {
   const locale = lang === 'ar' ? 'ar-MA' : lang;
   const rateFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const changeFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const annualFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+  const durationFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const period = point => point ? '<a href="' + esc(data.sources[point.source][1]) + '" title="' +
     esc(comparisonSources[point.source]) + '"><bdi>' + esc(point.period) + '</bdi></a>' : '—';
-  const rows = eventResults.map(({ event, before, after, changes, flags, note }) => {
+  const rows = eventResults.map(({ event, before, after, changes, years, annualized, flags, note }) => {
     const rates = before.rates.map((rate, index) => '<td><span class="event-rates"><bdi>' + rateFormat.format(rate) +
       '%</bdi> ' + (lang === 'ar' ? '←' : '→') + ' ' + (after ? '<bdi>' + rateFormat.format(after.rates[index]) + '%</bdi>' : '—') +
       '</span>' + (changes ? '<br><span class="event-change"><bdi>' + changeFormat.format(changes[index]) +
-      '</bdi> ' + esc(copy.pp) + '</span>' : '') + '</td>').join('');
+      '</bdi> ' + esc(copy.pp) + ' · </span><strong class="event-change"><bdi>' + annualFormat.format(annualized[index]) +
+      '</bdi> ' + esc(text.eventChart.perYear) + '</strong>' : '') + '</td>').join('');
     return '<tr id="window-' + event.id + '"><th scope="row"><a href="#event-' + event.id + '"><bdi>' + event.id +
-      '</bdi></a> · ' + esc(event.title[lang]) + '</th><td>' + period(before) + '</td><td>' + period(after) + '</td>' +
+      '</bdi></a> · ' + esc(event.title[lang]) + '</th><td>' + period(before) + '</td><td>' + period(after) + '</td><td>' +
+      (years == null ? '—' : durationFormat.format(years)) + '</td>' +
       rates + '<td><strong>' + flags.map(flag => esc(copy.flags[flag])).join(' · ') + '</strong><br>' +
       esc(note[lang]) + '</td></tr>';
   }).join('');
-  const headers = [copy.event, copy.before, copy.after, ...text.coverage, copy.limits];
+  const headers = [copy.event, copy.before, copy.after, text.eventChart.duration, ...text.coverage, copy.limits];
   return '<section class="comparison-analysis event-comparisons" aria-labelledby="event-comparisons"><h3 id="event-comparisons">' +
     esc(copy.title) + '</h3><p>' + esc(copy.intro) + '</p>' + eventChangeFigure(text, lang) + eventChangeAnalysis(text, lang) +
     '<div id="event-comparison-table" class="table-scroll timeline-table"><table><thead><tr>' +
@@ -413,11 +417,13 @@ await writeFile(new URL('timeline.csv', csvFolder), '\uFEFF' + timelineRows.map(
 const eventComparisonRows = [
   ['reference','category','event_date','event_en','before_period','after_period','before_national_pct','before_urban_pct','before_rural_pct',
     'after_national_pct','after_urban_pct','after_rural_pct','national_change_pp','urban_change_pp','rural_change_pp',
-    'flags','limits_en','limits_fr','limits_ar','before_source_url','after_source_url','event_source_url'],
-  ...eventResults.map(({ event, before, after, changes, flags, note }) => [
+    'flags','limits_en','limits_fr','limits_ar','before_source_url','after_source_url','event_source_url',
+    'before_reference_year','after_reference_year','window_years','national_change_pp_per_year','urban_change_pp_per_year','rural_change_pp_per_year'],
+  ...eventResults.map(({ event, before, after, changes, flags, note, years, annualized }) => [
     event.id, event.kind, event.date, event.title.en, before.period, after?.period, ...before.rates,
     ...(after?.rates ?? [null, null, null]), ...(changes ?? [null, null, null]), flags.join('|'),
     note.en, note.fr, note.ar, data.sources[before.source][1], after && data.sources[after.source][1], event.source[1],
+    before.year, after?.year, years, ...(annualized?.map(rate => Number(rate.toFixed(6))) ?? [null, null, null]),
   ]),
 ];
 await writeFile(new URL('event-comparisons.csv', csvFolder), '\uFEFF' + eventComparisonRows.map(csvRow).join('\r\n') + '\r\n');

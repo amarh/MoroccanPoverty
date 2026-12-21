@@ -25,7 +25,7 @@ export const comparisonSources = {
   latestHcp: 'HCP latest figures',
 };
 
-export const eventChangeScale = { min: -30, max: 10, majorUnit: 5 };
+export const eventChangeScale = { min: -2, max: 1.5, majorUnit: 0.5 };
 
 export function comparisonData(data) {
   const survey = [
@@ -59,6 +59,8 @@ export function eventComparisons(timeline, windows, comparison) {
       throw new Error('Invalid survey window for ' + event.id);
     }
     const changes = after?.rates.map((rate, index) => Number((rate - before.rates[index]).toFixed(1))) ?? null;
-    return { event, before, after, changes, flags, note };
+    const years = after ? after.year - before.year : null;
+    const annualized = changes?.map(change => change / years) ?? null;
+    return { event, before, after, changes, years, annualized, flags, note };
   });
 }

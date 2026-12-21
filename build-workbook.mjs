@@ -240,21 +240,22 @@ for (const { kind, label, firstCol, secondCol, height, symbol, color } of eventS
 
 const eventTab = sheet('Before and after events', 'Poverty before and after reforms and shocks', [
   'Each row uses the nearest eligible survey before and after the event. Fieldwork timing takes precedence over the printed year.',
-  'Changes are after minus before, in percentage points (pp). A blank after rate or change means a post-event survey is unavailable.',
+  'Annualized change is total change divided by the years between survey benchmarks. Missing post-event rates leave the changes blank.',
   'Shared windows contain multiple events. Changes in coverage, source or questionnaire limit interpretation. These differences do not isolate effects.',
-], [44, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 29, 68, 23, 23]);
+], [44, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 29, 68, 23, 23, 16, 14, 16, 16, 16]);
 const eventHeader = ['Event', 'Event date', 'Before survey', 'National', 'Urban', 'Rural', 'After survey', 'National', 'Urban', 'Rural',
-  'National Δ', 'Urban Δ', 'Rural Δ', 'Flags', 'Comparison limits', 'Before source', 'After source', 'Chart label'];
+  'National Δ', 'Urban Δ', 'Rural Δ', 'Flags', 'Comparison limits', 'Before source', 'After source', 'Chart label',
+  'Window (years)', 'National (pp/yr)', 'Urban (pp/yr)', 'Rural (pp/yr)'];
 const flagLabels = translations.en.eventComparison.flags;
 const flagCodes = { gap: 'G', break: 'B', instrument: 'I', overlap: 'O', wide: 'D', shared: 'S', missing: 'M' };
 const eventChartLabel = ({ event, flags }) => event.id + ' [' + flags.map(flag => flagCodes[flag]).join(' ') + ']';
 table(eventTab, eventHeader, eventResults.map(({ event, before, after, flags, note }) => [
   event.id + ' · ' + event.title.en, event.date, before.period, null, null, null,
   after?.period ?? null, null, null, null, null, null, null, flags.map(flag => flagLabels[flag]).join(' · '), note.en, null, null,
-  eventChartLabel({ event, flags }),
+  eventChartLabel({ event, flags }), null, null, null, null,
 ]));
 const eventLast = 7 + eventResults.length;
-eventTab.getRange('A8:Q' + eventLast).format.rowHeight = 53;
+eventTab.getRange('A8:V' + eventLast).format.rowHeight = 53;
 eventTab.getRange('A8:A' + eventLast).format.wrapText = true;
 eventTab.getRange('N8:O' + eventLast).format.wrapText = true;
 eventTab.getRange('C8:C' + eventLast).format.horizontalAlignment = 'center';
@@ -262,6 +263,8 @@ eventTab.getRange('G8:G' + eventLast).format.horizontalAlignment = 'center';
 eventTab.getRange('D8:F' + eventLast).setNumberFormat(percent);
 eventTab.getRange('H8:J' + eventLast).setNumberFormat(percent);
 eventTab.getRange('K8:M' + eventLast).setNumberFormat(change);
+eventTab.getRange('S8:S' + eventLast).setNumberFormat('0.#');
+eventTab.getRange('T8:V' + eventLast).setNumberFormat('+0.00" pp/yr";-0.00" pp/yr";0.00" pp/yr"');
 const surveyRows = new Map(ordered.slice(0, surveyCount).map(({ year }, index) => [year, tableStart + index]));
 const rateFormulas = point => ['C', 'D', 'E'].map(col => {
   const cell = "'Poverty comparison'!" + col + surveyRows.get(point.year);
@@ -273,6 +276,7 @@ eventResults.forEach(({ before, after }, index) => {
   source(eventTab, before.source, row, 'P', comparisonSources[before.source]);
   if (!after) {
     eventTab.getRange('G' + row + ':M' + row).format.fill = '#F1E9D7';
+    eventTab.getRange('S' + row + ':V' + row).format.fill = '#F1E9D7';
     return;
   }
   eventTab.getRange('H' + row + ':J' + row).formulas = [rateFormulas(after)];
@@ -283,29 +287,40 @@ eventResults.forEach(({ before, after }, index) => {
       return '=IF(COUNT(' + baseline + ',' + later + ')<2,"",ROUND(' + later + '-' + baseline + ',1))';
     }),
   ];
+  const beforeYear = "'Poverty comparison'!A" + surveyRows.get(before.year);
+  const afterYear = "'Poverty comparison'!A" + surveyRows.get(after.year);
+  eventTab.getRange('S' + row).formulas = [
+    ['=IF(COUNT(' + beforeYear + ',' + afterYear + ')<2,"",' + afterYear + '-' + beforeYear + ')'],
+  ];
+  eventTab.getRange('T' + row + ':V' + row).formulas = [['K', 'L', 'M'].map(col => {
+    const total = col + row;
+    const duration = 'S' + row;
+    return '=IF(COUNT(' + total + ',' + duration + ')<2,"",IF(' + duration + '>0,' + total + '/' + duration + ',""))';
+  })];
   source(eventTab, after.source, row, 'Q', comparisonSources[after.source]);
 });
 
 const chartNoteRow = eventLast + 2;
 sourceLink(eventTab, 6, 'A', 'Go to chart below the table', "#'Before and after events'!A" + chartNoteRow);
+sourceLink(eventTab, 6, 'D', 'Go to annualized table columns', "#'Before and after events'!S7");
 const chartNotes = eventTab.getRange('A' + chartNoteRow + ':A' + (chartNoteRow + 1));
 chartNotes.values = [
   ['Chart flags  ·  G Major gap  ·  B Coverage or source break  ·  I Different survey instruments  ·  M No post-event rate'],
   ['O Overlapping fieldwork  ·  D Distant benchmark  ·  S Shared survey window. Use the matching event ID in the table for details.'],
 ];
 chartNotes.format.font = { size: 10, color: '#425B56' };
-const eventChart = plot(eventTab, 'bar', 'Poverty changes around the 15 events (percentage points)',
+const eventChart = plot(eventTab, 'bar', 'Annualized poverty changes around the 15 events (percentage points per year)',
   'A' + (chartNoteRow + 2), 'M' + (chartNoteRow + 37));
 eventChart.barOptions = { grouping: 'clustered', gapWidth: 70, overlap: 0 };
 eventChart.xAxis = { tickLabelPosition: 'low', textStyle: { fontSize: 11 } };
-eventChart.yAxis = { ...eventChangeScale, numberFormatCode: '0" pp"', numberFormatSourceLinked: false };
+eventChart.yAxis = { ...eventChangeScale, numberFormatCode: '0.0" pp/yr"', numberFormatSourceLinked: false };
 workbook.recalculate();
 ['National', 'Urban', 'Rural'].forEach((label, index) =>
-  series(eventTab, eventChart, label, 'R', ['K', 'L', 'M'][index], 8, eventLast, index, false));
+  series(eventTab, eventChart, label, 'R', ['T', 'U', 'V'][index], 8, eventLast, index, false));
 const lastPairedIndex = eventResults.findLastIndex(({ after }) => after != null);
 eventChart.series.items.forEach((item, index) => {
   // Preserve all event categories without caching trailing missing rates as zero.
-  item.values = eventResults.slice(0, lastPairedIndex + 1).map(result => result.changes?.[index]);
+  item.values = eventResults.slice(0, lastPairedIndex + 1).map(result => result.annualized?.[index]);
 });
 
 const archiveFlags = {
@@ -537,21 +552,23 @@ const savedEventSeries = savedEvents.charts.items[0].series.items;
 assert.equal(savedEventSeries.length, 3);
 for (const [index, item] of savedEventSeries.entries()) {
   assert.deepEqual(item.categories, eventResults.map(eventChartLabel));
-  assert.deepEqual(item.values.slice(0, 11), eventResults.slice(0, 11).map(result => result.changes[index]));
+  assert.deepEqual(item.values.slice(0, 11), eventResults.slice(0, 11).map(result => result.annualized[index]));
   assert.ok(item.values.slice(11).every(value => value == null || value === ''));
 }
 assert.equal(eventResults.length, 15);
 assert.equal(eventResults.filter(result => result.after).length, 11);
-for (const [index, { before, after, changes }] of eventResults.entries()) {
+for (const [index, { before, after, changes, years, annualized }] of eventResults.entries()) {
   const row = index + 8;
   assert.deepEqual(savedEvents.getRange('D' + row + ':F' + row).values[0], before.rates);
   const actualAfter = savedEvents.getRange('H' + row + ':J' + row).values[0];
   const actualChanges = savedEvents.getRange('K' + row + ':M' + row).values[0];
+  const actualAnnualized = savedEvents.getRange('S' + row + ':V' + row).values[0];
   if (after) {
     assert.deepEqual(actualAfter, after.rates);
     assert.deepEqual(actualChanges, changes);
+    assert.deepEqual(actualAnnualized, [years, ...annualized]);
   } else {
-    assert.ok([...actualAfter, ...actualChanges].every(value => value == null || value === ''));
+    assert.ok([...actualAfter, ...actualChanges, ...actualAnnualized].every(value => value == null || value === ''));
   }
 }
 const savedBank = saved.worksheets.getItem('Historical World Bank');
