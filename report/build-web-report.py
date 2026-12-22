@@ -149,14 +149,15 @@ def interactive_map(lang, kind, anchor, geography):
     return (f'<div class="interactive-map" hidden>'
             f'<label for="{selector}">{escape(copy["selectProvince"])}</label>'
             f'<select id="{selector}"><option value="">{escape(copy["selectProvince"])}</option>{"".join(options)}</select>'
-            f'<svg viewBox="0 0 {geography["width"]} {geography["height"]}" aria-hidden="true">'
-            f'{"".join(shapes)}</svg><ul class="atlas-legend">{legend}</ul>'
-            f'<div class="map-statistics" aria-live="polite" aria-atomic="true">'
             f'<p class="map-prompt">{escape(copy["provincePrompt"])}</p>'
-            f'<div class="map-values" hidden><strong class="map-area"></strong>'
+            f'<div class="map-canvas"><svg viewBox="0 0 {geography["width"]} {geography["height"]}" aria-hidden="true">'
+            f'{"".join(shapes)}</svg>'
+            f'<div class="map-values" hidden><div class="map-popover-heading"><strong class="map-area"></strong>'
+            f'<button type="button" class="map-popover-close" aria-label="{escape(copy["closeMap"])}">×</button></div>'
             f'<dl><dt>{escape(copy["rateLabel"])}</dt><dd><bdi class="map-rate"></bdi></dd>'
             f'<dt>{escape(copy["countLabel"])}</dt><dd><bdi class="map-count"></bdi></dd></dl>'
-            f'</div></div></div>')
+            f'</div></div><ul class="atlas-legend">{legend}</ul>'
+            f'<div class="map-announcement" role="status"></div></div>')
 
 
 def map_gallery(lang, base, geography):
@@ -336,8 +337,8 @@ def write_edition(lang, geography):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=interactive-maps">
-<script src="{base}report-reader.js?v=interactive-maps" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-popovers">
+<script src="{base}report-reader.js?v=map-popovers" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>

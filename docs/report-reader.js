@@ -27,8 +27,10 @@ syncReaderNavigation();
 for (const map of document.querySelectorAll('.interactive-map')) {
   const select = map.querySelector('select');
   const svg = map.querySelector('svg');
+  const canvas = map.querySelector('.map-canvas');
   const details = map.querySelector('.map-values');
-  const prompt = map.querySelector('.map-prompt');
+  const announcement = map.querySelector('.map-announcement');
+  const close = map.querySelector('.map-popover-close');
   const fields = {
     name: details.querySelector('.map-area'),
     rate: details.querySelector('.map-rate'),
@@ -36,7 +38,22 @@ for (const map of document.querySelectorAll('.interactive-map')) {
   };
   let selected;
 
-  function updateProvince() {
+  function positionPopover(point) {
+    const bounds = canvas.getBoundingClientRect();
+    const width = details.offsetWidth;
+    const height = details.offsetHeight;
+    const x = point.clientX - bounds.left;
+    const y = point.clientY - bounds.top;
+    const left = Math.max(0, Math.min(bounds.width - width, x - width / 2));
+    const visibleTop = Math.max(0, 8 - bounds.top);
+    const visibleBottom = Math.min(bounds.height, document.documentElement.clientHeight - bounds.top - 8);
+    const nearest = y - height - 12 >= visibleTop ? y - height - 12 : y + 12;
+    const top = Math.max(visibleTop, Math.min(Math.max(visibleTop, visibleBottom - height), nearest));
+    details.style.left = left + 'px';
+    details.style.top = top + 'px';
+  }
+
+  function updateProvince(point) {
     const option = select.selectedOptions[0];
     selected?.classList.remove('selected-province');
     selected = svg.querySelector('[data-province="' + option.value + '"]');
@@ -44,19 +61,36 @@ for (const map of document.querySelectorAll('.interactive-map')) {
     fields.name.textContent = option.value ? option.textContent : '';
     fields.rate.textContent = option.dataset.rate ?? '';
     fields.count.textContent = option.dataset.count ?? '';
-    prompt.hidden = Boolean(option.value);
     details.hidden = !option.value;
+    if (selected) {
+      const zone = selected.getBoundingClientRect();
+      positionPopover(point ?? { clientX: zone.left + zone.width / 2, clientY: zone.top + zone.height / 2 });
+    }
+    announcement.textContent = option.value
+      ? [fields.name.textContent, ...[...details.querySelectorAll('dt, dd')].map(field => field.textContent)].join('. ')
+      : '';
+  }
+
+  function clearProvince() {
+    select.value = '';
+    updateProvince();
   }
 
   svg.addEventListener('click', event => {
     const province = event.target.closest('[data-province]');
-    if (!province) return;
-    select.value = province.dataset.province;
-    updateProvince();
+    select.value = province?.dataset.province ?? '';
+    updateProvince(event);
   });
-  select.addEventListener('change', updateProvince);
-  updateProvince();
+  select.addEventListener('change', () => updateProvince());
+  close.addEventListener('click', () => {
+    clearProvince();
+    select.focus({ preventScroll: true });
+  });
+  map.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !details.hidden) clearProvince();
+  });
   map.hidden = false;
+  updateProvince();
 }
 
 const mapDialog = document.querySelector('.map-dialog');

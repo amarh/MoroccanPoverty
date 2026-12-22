@@ -50,14 +50,18 @@
 .report-text .standalone-maps figure { margin-block: .25rem .75rem; }
 .interactive-map label { display: block; font-size: .9rem; font-weight: 600; margin-block-end: .25rem; }
 .interactive-map select { width: 100%; padding: .35rem; font: inherit; }
-.interactive-map svg { display: block; width: 100%; max-width: 360px; margin: .8rem auto; }
+.map-canvas { position: relative; max-width: 360px; margin: .55rem auto; }
+.interactive-map svg { display: block; width: 100%; }
 .interactive-map [data-province] { cursor: pointer; }
 .interactive-map use { stroke: white; stroke-width: .75; }
 .interactive-map :is([data-province]:hover, .selected-province) use { stroke: #142f2a; stroke-width: 2; }
-.map-statistics { background: var(--report-wash); border-radius: .3rem; padding: .65rem; margin-block: .6rem; }
-.report-text .map-prompt { margin: 0; font-size: .9rem; }
-.map-statistics dl { margin: .4rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .9rem; }
-.map-statistics dd { margin: 0; font-weight: 650; }
+.report-text .map-prompt { margin: .4rem 0 0; font-size: .9rem; }
+.map-values { position: absolute; z-index: 1; width: min(17rem, 100%); background: white; color: var(--report-accent); border: 1px solid var(--report-accent); border-radius: .4rem; padding: .65rem; box-shadow: 0 3px 16px #0c27234d; pointer-events: none; }
+.map-popover-heading { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.map-popover-close { pointer-events: auto; cursor: pointer; background: transparent; border: 0; padding: 0 .25rem; color: inherit; font: inherit; font-size: 1.25rem; line-height: 1; }
+.map-values dl { margin: .4rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .87rem; }
+.map-values dd { margin: 0; font-weight: 650; }
+.map-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; border-top: 1px solid var(--report-rule); padding-block-start: .7rem; font-size: .88rem; }
 .map-dialog { width: min(760px, calc(100% - 1rem)); max-width: none; max-height: 92dvh; padding: 1rem; border: 1px solid var(--report-rule); border-radius: .5rem; }
 .map-dialog::backdrop { background: #0c2723c9; }
