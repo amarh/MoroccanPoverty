@@ -570,7 +570,7 @@ function gapDriverSection(text, lang, base) {
     unit.gap2024 < 0 && unit.gap2014 > 0 ? copy.reversal : '—';
   const head = columns => '<thead><tr>' + columns.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead>';
   const maps = driverMapViews.map(view => {
-    const label = key => mapCopy[key] ?? (key === 'none' ? mapCopy.none[view.field] : labels[indicatorKeys.indexOf(key)]);
+    const label = key => key === 'none' ? mapCopy.none[view.field] : (mapCopy[key] ?? labels[indicatorKeys.indexOf(key)]);
     const shapes = areas.map(unit => {
       const category = view.category(unit);
       const item = unit[view.field];
@@ -704,7 +704,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<nav class="langs" aria-label="' + esc(text.languages) + '">' + languages + '</nav></header><main class="wrap">',
     '<section class="intro"><h1>' + esc(text.title) + '</h1><p>' + esc(text.intro) + '</p><div class="actions">',
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
-    '<a href="#report">' + esc(text.report[0]) + '</a>',
+    '<a href="report/">' + esc(text.report.read) + '</a>',
     '<a href="#comparison">' + esc(text.comparison.jump) + '</a>',
     '<a href="#monetary-poverty-vulnerability">' + esc(text.vulnerabilityPair.title) + '</a>',
     '<a href="#province-poverty">' + esc(text.provinces.title) + '</a>',
@@ -714,9 +714,10 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a href="#surveys-1984-2000">' + esc(text.surveyTitle) + '</a>',
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
-    '<section class="archives" id="report"><h2>' + esc(text.report[0]) + '</h2><p>' + esc(text.report[1]) +
-      '</p><p class="actions"><a class="button" href="' + base + 'assets/reports/' + text.report[2] +
-      '.pdf">PDF</a><a href="' + base + 'assets/reports/' + text.report[2] + '.docx">Word (.docx)</a></p></section>',
+    '<section class="archives" id="report"><h2>' + esc(text.report.title) + '</h2><p>' + esc(text.report.summary) +
+      '</p><p class="actions"><a class="button" href="report/">' + esc(text.report.read) + '</a><a href="' +
+      base + 'assets/reports/' + esc(text.report.file) + '.pdf">PDF</a><a href="' + base +
+      'assets/reports/' + esc(text.report.file) + '.docx">Word (.docx)</a></p></section>',
     '<section class="archives" id="comparison"><h2>' + esc(text.comparison.title) + '</h2>' +
       comparisonFigure(text,lang,base) + comparisonTimeline(text,lang,base) + beforeAfterEvents(text,lang,base) +
       comparisonAnalysis(text,lang) + '</section>',

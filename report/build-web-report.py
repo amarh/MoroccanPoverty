@@ -1,0 +1,316 @@
+"""Publish the released Word editions as navigable, static GitHub Pages reports."""
+
+from html import escape
+from io import BytesIO
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from docx import Document
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.oxml.ns import qn
+from docx.text.paragraph import Paragraph
+from lxml import etree
+from PIL import Image
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / 'docs'
+SITE = 'https://amarh.github.io/MoroccanPoverty/'
+PROJECT = 'https://github.com/amarh/MoroccanPoverty'
+SITE_TEXT = json.loads((ROOT / 'site-text.json').read_text(encoding='utf-8'))
+REPORT_LABELS = json.loads((ROOT / 'report/labels.json').read_text(encoding='utf-8'))
+EDITIONS = {'fr': 'report/', 'ar': 'ar/report/', 'en': 'en/report/'}
+LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
+SECTIONS = (
+    'summary', 'introduction', 'methods', 'historical-poverty', 'monetary-poverty-and-vulnerability',
+    'reforms-and-shocks', 'multidimensional-poverty', 'deprivation-gaps', 'conclusion',
+    'timeline', 'appendix', 'glossary', 'bibliography',
+)
+COPY = {
+    'fr': {
+        'dashboard': 'Données et graphiques', 'language': 'Langue du rapport',
+        'pdf': 'Télécharger le PDF', 'word': 'Télécharger le document Word',
+        'workbook': 'Classeur Excel', 'skip': 'Aller au rapport',
+        'notes': 'Notes et sources', 'return': 'Revenir à l’appel de note',
+        'full': 'Ouvrir la figure en pleine résolution', 'top': 'Retour en haut',
+    },
+    'ar': {
+        'dashboard': 'البيانات والرسوم', 'language': 'لغة التقرير',
+        'pdf': 'تنزيل ملف PDF', 'word': 'تنزيل ملف Word',
+        'workbook': 'مصنف إكسل', 'skip': 'انتقل إلى التقرير',
+        'notes': 'الهوامش والمصادر', 'return': 'العودة إلى موضع الإحالة',
+        'full': 'عرض الشكل بالدقة الكاملة', 'top': 'العودة إلى الأعلى',
+    },
+    'en': {
+        'dashboard': 'Data and charts', 'language': 'Report language',
+        'pdf': 'Download PDF', 'word': 'Download Word',
+        'workbook': 'Excel workbook', 'skip': 'Skip to the report',
+        'notes': 'Source notes', 'return': 'Return to citation',
+        'full': 'Open the full-size figure', 'top': 'Back to top',
+    },
+}
+
+
+def link(href, text, attributes=''):
+    return f'<a href="{escape(href)}"{attributes}>{escape(text)}</a>'
+
+
+def links(entries):
+    return '<ul>' + ''.join('<li>' + link('#' + target, title) + '</li>' for target, title in entries) + '</ul>'
+
+
+def inline(node, part, base):
+    """Keep Word run formatting, original hyperlinks and cross-linked footnotes."""
+    output = []
+    for child in node:
+        if child.tag == qn('w:r'):
+            fragments = []
+            for item in child:
+                if item.tag == qn('w:t'):
+                    fragments.append(escape(item.text or ''))
+                elif item.tag == qn('w:br'):
+                    fragments.append('<br>')
+                elif item.tag == qn('w:tab'):
+                    fragments.append(' ')
+                elif item.tag == qn('w:footnoteReference'):
+                    number = int(item.get(qn('w:id')))
+                    fragments.append(f'<sup id="ref-{number}"><a href="#note-{number}" role="doc-noteref">{number}</a></sup>')
+            content = ''.join(fragments)
+            for word, tag in (('b', 'strong'), ('i', 'em')):
+                props = child.find(qn('w:rPr'))
+                style = props.find(qn('w:' + word)) if props is not None else None
+                if content.strip() and style is not None and style.get(qn('w:val'), '1') not in {'0', 'false', 'off'}:
+                    content = f'<{tag}>{content}</{tag}>'
+            output.append(content)
+        elif child.tag == qn('w:hyperlink'):
+            text = inline(child, part, base)
+            rel_id = child.get(qn('r:id'))
+            href = part.rels[rel_id].target_ref if rel_id else ''
+            if href.startswith(SITE):
+                href = base + href.removeprefix(SITE)
+            elif urlsplit(href).scheme not in ('http', 'https'):
+                href = ''
+            output.append(f'<a href="{escape(href)}">{text}</a>' if href else text)
+    return ''.join(output)
+
+
+def body_text(p, base):
+    return inline(p._p, p.part, base)
+
+
+def bookmark(p):
+    mark = p._p.find(qn('w:bookmarkStart'))
+    return mark.get(qn('w:name')) if mark is not None else ''
+
+
+def web_image(p, lang, number, base):
+    embed, = p._p.xpath('.//a:blip')
+    drawing, = p._p.xpath('.//wp:docPr')
+    blob = p.part.related_parts[embed.get(qn('r:embed'))].blob
+    relative = f'assets/reports/figures/{lang}/figure-{number:02}.webp'
+    path = DOCS / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(BytesIO(blob)) as image:
+        # Retain the source pixels so chart labels and map legends stay crisp at full size.
+        image.save(path, format='WEBP', lossless=True, method=4)
+        width, height = image.size
+    return base + relative, width, height, drawing.get('descr', '')
+
+
+def image_html(asset, high_priority=False):
+    url, width, height, description = asset
+    loading = 'fetchpriority="high"' if high_priority else 'loading="lazy"'
+    return (f'<img src="{escape(url)}" width="{width}" height="{height}" alt="{escape(description)}" '
+            f'{loading} decoding="async">')
+
+
+def table_html(table, label_id, base, plain_dates=False):
+    rows = []
+    for i, row in enumerate(table.rows):
+        cells = []
+        for j, cell in enumerate(row.cells):
+            contents = '<br>'.join(body_text(p, base) for p in cell.paragraphs)
+            missing = ' class="missing"' if cell.text.strip() == '—' else ''
+            if plain_dates and i > 0 and j < 2:
+                contents = '<bdi dir="ltr">' + contents + '</bdi>'
+            if i == 0:
+                cells.append(f'<th scope="col">{contents}</th>')
+            elif j == 0:
+                cells.append(f'<th scope="row">{contents}</th>')
+            else:
+                cells.append(f'<td{missing}>{contents}</td>')
+        rows.append('<tr>' + ''.join(cells) + '</tr>')
+    return (f'<div class="table-scroll" role="region" tabindex="0" aria-labelledby="{label_id}">'
+            f'<table><thead>{rows[0]}</thead><tbody>{"".join(rows[1:])}</tbody></table></div>')
+
+
+def footnotes(doc, copy, base, expected):
+    part = next(rel.target_part for rel in doc.part.rels.values() if rel.reltype == RT.FOOTNOTES)
+    notes = []
+    ids = set()
+    for note in etree.fromstring(part.blob):
+        ident = int(note.get(qn('w:id')))
+        if ident <= 0:
+            continue
+        ids.add(ident)
+        text = ' '.join(inline(p, part, base).strip() for p in note.findall(qn('w:p')))
+        back = link(f'#ref-{ident}', '↩', f' aria-label="{escape(copy["return"])}" role="doc-backlink"')
+        notes.append(f'<li id="note-{ident}" value="{ident}">{text} {back}</li>')
+    if ids != expected:
+        raise ValueError('The report citations do not match the footnotes.')
+    return f'<section id="notes"><h2>{escape(copy["notes"])}</h2><ol class="source-notes">{"".join(notes)}</ol></section>'
+
+
+def article(doc, lang, base):
+    index = {'chapters': [], 'figures': [], 'tables': []}
+    fragments = []
+    contents = iter(doc.iter_inner_content())
+    section = None
+    lead = None
+    cover = []
+    for block in contents:
+        if not isinstance(block, Paragraph):
+            if section != 'timeline':
+                raise ValueError(f'Table without a caption in {section}')
+            fragments.append(table_html(block, 'timeline-heading', base, plain_dates=True))
+            continue
+        style = block.style.style_id
+        mark = bookmark(block)
+        if style == 'Heading1' and mark.startswith('sec_'):
+            if section:
+                fragments.append('</section>')
+            section = SECTIONS[int(mark.split('_')[1]) - 1]
+            index['chapters'].append((section, block.text))
+            fragments.append(f'<section id="{section}"><h2 id="{section}-heading">{body_text(block, base)}</h2>')
+        elif not section:
+            if style in {'Subtitle', 'Normal'} and block.text.strip() and not block._p.xpath('./w:hyperlink'):
+                cover.append(block.text)
+        elif style == 'Caption':
+            kind, num = mark.split('_')
+            anchor = kind + '-' + num
+            title = body_text(block, base)
+            if kind == 'figure':
+                index['figures'].append((anchor, block.text))
+                picture, notes = next(contents), next(contents)
+                asset = web_image(picture, lang, int(num), base)
+                if lead is None:
+                    lead = (asset, block.text)
+                full = link(asset[0], COPY[lang]['full'])
+                fragments.append(f'<figure id="{anchor}"><figcaption><h3>{title}</h3></figcaption>'
+                                 f'{image_html(asset)}<div class="figure-notes"><p>{body_text(notes, base)}</p>'
+                                 f'<p>{full}</p></div></figure>')
+            elif kind == 'table':
+                index['tables'].append((anchor, block.text))
+                fragments.append(f'<h3 id="{anchor}">{title}</h3>')
+                fragments.append(table_html(next(contents), anchor, base))
+            else:
+                raise ValueError(f'Unrecognized caption bookmark {mark}')
+        elif style == 'Heading2':
+            fragments.append(f'<h3>{body_text(block, base)}</h3>')
+        elif style in {'Normal', 'Small', 'SourceEntry'}:
+            text = body_text(block, base)
+            if text.strip():
+                css = ' class="table-note"' if style == 'Small' else ''
+                fragments.append(f'<p{css}>{text}</p>')
+        elif style not in {'Heading1', 'IndexEntry'}:
+            raise ValueError(f'Unrecognized paragraph style {style} in {section}')
+    expected = [13, 19, 10]
+    counts = [len(items) for items in index.values()]
+    if counts != expected:
+        raise ValueError(f'Unexpected chapter, figure or table count for {lang}: {counts}')
+    citations = {int(ref.get(qn('w:id'))) for ref in doc.element.xpath('.//w:footnoteReference')}
+    fragments.extend(('</section>', footnotes(doc, COPY[lang], base, citations)))
+    return '\n'.join(fragments), index, lead, cover
+
+
+def write_edition(lang):
+    path = EDITIONS[lang]
+    base = '../' * path.count('/')
+    edition_text = SITE_TEXT[lang]
+    report = edition_text['report']
+    copy = COPY[lang]
+    labels = REPORT_LABELS[lang]
+    stem = base + 'assets/reports/' + report['file']
+    doc = Document(DOCS / 'assets/reports' / (report['file'] + '.docx'))
+    text, index, (hero_asset, hero_caption), (subtitle, cover_line) = article(doc, lang, base)
+    title = doc.core_properties.title
+    title_html = escape(title).replace('1959–2025', '<bdi dir="ltr">1959–2025</bdi>')
+    alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{route}">'
+                           for code, route in EDITIONS.items())
+    languages = ''.join(link(base + route, LANGUAGES[code],
+                             f' lang="{code}" hreflang="{code}" data-language' +
+                             (' aria-current="page"' if code == lang else ''))
+                        for code, route in EDITIONS.items())
+    sections = links(index['chapters'] + [('notes', copy['notes'])])
+    downloads = (
+        link(stem + '.pdf', copy['pdf'], ' download'),
+        link(stem + '.docx', copy['word'], ' download'),
+    )
+    html = f'''<!doctype html>
+<html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#114e45">
+<meta name="description" content="{escape(report['summary'])}">
+<title>{escape(title)} | MoroccanPoverty</title>
+<link rel="canonical" href="{SITE}{path}">
+{alternates}
+<link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
+<link rel="stylesheet" href="{base}style.css">
+<link rel="stylesheet" href="{base}report.css">
+<script src="{base}report-reader.js" defer></script>
+</head>
+<body id="top" class="report-reader">
+<a class="skip-report" href="#summary">{escape(copy['skip'])}</a>
+<header class="report-masthead">
+  <div class="report-wrap report-top">
+    <div class="report-brand"><a href="../"><bdi>MoroccanPoverty</bdi></a> {link('../', copy['dashboard'])}</div>
+    <nav class="langs" aria-label="{escape(copy['language'])}">{languages}</nav>
+  </div>
+</header>
+<main>
+  <header class="report-cover">
+    <div class="report-wrap report-cover-grid">
+      <div>
+        <h1 id="report-title">{title_html}</h1>
+        <p class="report-subtitle">{escape(subtitle)}</p>
+        <p class="report-cover-line">{escape(cover_line)}</p>
+        <div class="report-actions">{link('#summary', report['read'], ' class="button"')}{''.join(downloads)}</div>
+      </div>
+      <a href="#figure-1" class="report-cover-figure">{image_html(hero_asset, high_priority=True)}
+        <span>{escape(hero_caption)}</span>
+      </a>
+    </div>
+  </header>
+  <div class="report-wrap report-layout">
+    <aside class="report-rail" aria-label="{escape(labels['contents'])}">
+      <nav class="chapter-nav" aria-label="{escape(labels['contents'])}">
+        <h2>{escape(labels['contents'])}</h2>{sections}
+      </nav>
+      <details class="chapter-nav-mobile"><summary>{escape(labels['contents'])}</summary>
+        <nav aria-label="{escape(labels['contents'])}">{sections}</nav>
+      </details>
+      <details class="report-index"><summary>{escape(labels['figures'])}</summary>{links(index['figures'])}</details>
+      <details class="report-index"><summary>{escape(labels['tables'])}</summary>{links(index['tables'])}</details>
+    </aside>
+    <article class="report-text" aria-labelledby="report-title">{text}</article>
+  </div>
+</main>
+<footer class="report-footer"><div class="report-wrap">
+  {link(PROJECT, 'GitHub')}{link(base + 'assets/MoroccanPoverty.xlsx', copy['workbook'])}
+  {''.join(downloads)}{link('#top', copy['top'])}
+</div></footer>
+</body>
+</html>
+'''
+    output = DOCS / path / 'index.html'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding='utf-8', newline='\n')
+    print(f'{lang}  {len(index["chapters"])} chapters, {len(index["figures"])} figures, {len(index["tables"])} appendix tables')
+
+
+if __name__ == '__main__':
+    for language in EDITIONS:
+        write_edition(language)
