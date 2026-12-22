@@ -24,7 +24,7 @@ for (const link of document.querySelectorAll('.chapter-nav-mobile a')) {
 window.addEventListener('hashchange', syncReaderNavigation);
 syncReaderNavigation();
 
-for (const map of document.querySelectorAll('.interactive-map')) {
+function connectPovertyMap(map) {
   const select = map.querySelector('select');
   const svg = map.querySelector('svg');
   const canvas = map.querySelector('.map-canvas');
@@ -40,8 +40,8 @@ for (const map of document.querySelectorAll('.interactive-map')) {
   const changeLegend = map.querySelector('[data-period-legend="change"]');
   let selected;
 
-  function updateMapPeriod() {
-    const period = periods.querySelector('input:checked').value;
+  function updateMapPeriod(period) {
+    periods.querySelector('input[value="' + period + '"]').checked = true;
     for (const shape of shapes) shape.setAttribute('fill', shape.getAttribute('data-fill-' + period));
     levelLegend.hidden = period === 'change';
     changeLegend.hidden = period !== 'change';
@@ -56,13 +56,18 @@ for (const map of document.querySelectorAll('.interactive-map')) {
     const left = Math.max(0, Math.min(bounds.width - width, x - width / 2));
     const visibleTop = Math.max(0, 8 - bounds.top);
     const visibleBottom = Math.min(bounds.height, document.documentElement.clientHeight - bounds.top - 8);
-    const nearest = y - height - 12 >= visibleTop ? y - height - 12 : y + 12;
-    const top = Math.max(visibleTop, Math.min(Math.max(visibleTop, visibleBottom - height), nearest));
+    // A linked map may be below or above the viewport on a small screen.
+    const fitsInViewport = visibleBottom - visibleTop >= height;
+    const minTop = fitsInViewport ? visibleTop : 0;
+    const maxTop = Math.max(minTop, (fitsInViewport ? visibleBottom : bounds.height) - height);
+    const nearest = y - height - 12 >= minTop ? y - height - 12 : y + 12;
+    const top = Math.max(minTop, Math.min(maxTop, nearest));
     details.style.left = left + 'px';
     details.style.top = top + 'px';
   }
 
-  function updateProvince(point) {
+  function updateProvince(code, point, announce) {
+    select.value = code;
     const option = select.selectedOptions[0];
     selected?.classList.remove('selected-province');
     selected = svg.querySelector('[data-province="' + option.value + '"]');
@@ -74,33 +79,42 @@ for (const map of document.querySelectorAll('.interactive-map')) {
       const zone = selected.getBoundingClientRect();
       positionPopover(point ?? { clientX: zone.left + zone.width / 2, clientY: zone.top + zone.height / 2 });
     }
-    announcement.textContent = option.value ? [name.textContent, ...[...details.querySelectorAll('tbody tr')].map(row =>
+    announcement.textContent = announce && option.value ? [name.textContent, ...[...details.querySelectorAll('tbody tr')].map(row =>
       [row.cells[0].textContent, ...headers.map((header, index) => header + ' ' + row.cells[index + 1].textContent)].join(', ')
     )].join('. ') : '';
   }
 
-  function clearProvince() {
-    select.value = '';
-    updateProvince();
+  function shareProvince(code, point) {
+    for (const peer of povertyMaps) {
+      const isSource = peer.element === map;
+      peer.updateProvince(code, isSource ? point : undefined, isSource);
+    }
   }
 
   svg.addEventListener('click', event => {
     const province = event.target.closest('[data-province]');
-    select.value = province?.dataset.province ?? '';
-    updateProvince(event);
+    shareProvince(province?.dataset.province ?? '', event);
   });
-  select.addEventListener('change', () => updateProvince());
-  periods.addEventListener('change', updateMapPeriod);
+  select.addEventListener('change', () => shareProvince(select.value));
+  periods.addEventListener('change', () => {
+    const period = periods.querySelector('input:checked').value;
+    for (const peer of povertyMaps) peer.updateMapPeriod(period);
+  });
   close.addEventListener('click', () => {
-    clearProvince();
+    shareProvince('');
     select.focus({ preventScroll: true });
   });
   map.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !details.hidden) clearProvince();
+    if (event.key === 'Escape' && !details.hidden) shareProvince('');
   });
   map.hidden = false;
-  updateMapPeriod();
-  updateProvince();
+  return { element: map, updateMapPeriod, updateProvince };
+}
+
+const povertyMaps = [...document.querySelectorAll('#maps-2024 .interactive-map')].map(connectPovertyMap);
+for (const map of povertyMaps) {
+  map.updateMapPeriod('2024');
+  map.updateProvince('');
 }
 
 const mapDialog = document.querySelector('.map-dialog');

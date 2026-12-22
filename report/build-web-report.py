@@ -205,6 +205,7 @@ def map_gallery(lang, base, geography):
     paths = ''.join(f'<path id="map-shape-{p["code"]}" d="{p["path"]}" fill-rule="evenodd"/>'
                     for p in geography['provinces'])
     return (f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
+            f'<p>{escape(copy["mapsSync"])}</p>'
             f'<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>{paths}</defs></svg>'
             f'<div class="standalone-maps">{"".join(cards)}</div>'
             f'<dialog class="map-dialog" aria-labelledby="map-dialog-title">'
@@ -362,7 +363,7 @@ def write_edition(lang, geography):
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
 <link rel="stylesheet" href="{base}report.css?v=map-period">
-<script src="{base}report-reader.js?v=map-period" defer></script>
+<script src="{base}report-reader.js?v=linked-maps" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>
