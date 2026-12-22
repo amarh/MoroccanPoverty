@@ -47,6 +47,9 @@
 .report-text .figure-notes p, .report-text .table-note, .report-text .source-notes li { font-size: .94rem; color: var(--report-muted); }
 .report-text .figure-notes p { margin-block: .35rem; }
 .standalone-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.maps-main { padding-block: clamp(1.3rem, 3vw, 2.7rem); }
+.maps-page .maps-main h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.maps-page .map-canvas { max-width: 420px; }
 .report-text .standalone-maps figure { margin-block: .25rem .75rem; }
 .interactive-map label { display: block; font-size: .9rem; font-weight: 600; margin-block-end: .25rem; }
 .interactive-map select { width: 100%; padding: .35rem; font: inherit; }

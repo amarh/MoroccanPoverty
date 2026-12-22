@@ -23,6 +23,7 @@ SITE_TEXT = json.loads((ROOT / 'site-text.json').read_text(encoding='utf-8'))
 REPORT_LABELS = json.loads((ROOT / 'report/labels.json').read_text(encoding='utf-8'))
 HIGHLIGHTS = json.loads((ROOT / 'report/website-highlights.json').read_text(encoding='utf-8'))
 EDITIONS = {'fr': 'report/', 'ar': 'ar/report/', 'en': 'en/report/'}
+MAP_EDITIONS = {lang: route.replace('report/', 'maps/') for lang, route in EDITIONS.items()}
 LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
 SECTIONS = (
     'summary', 'introduction', 'methods', 'historical-poverty', 'monetary-poverty-and-vulnerability',
@@ -61,6 +62,13 @@ def link(href, text, attributes=''):
 
 def links(entries):
     return '<ul>' + ''.join('<li>' + link('#' + target, title) + '</li>' for target, title in entries) + '</ul>'
+
+
+def language_links(lang, base, routes):
+    return ''.join(link(base + route, LANGUAGES[code],
+                        f' lang="{code}" hreflang="{code}" data-language' +
+                        (' aria-current="page"' if code == lang else ''))
+                   for code, route in routes.items())
 
 
 def note_ref(number):
@@ -204,7 +212,8 @@ def map_gallery(lang, base, geography):
         )
     paths = ''.join(f'<path id="map-shape-{p["code"]}" d="{p["path"]}" fill-rule="evenodd"/>'
                     for p in geography['provinces'])
-    return (f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
+    title = escape(copy['mapsTitle']).replace('2014–2024', '<bdi dir="ltr">2014–2024</bdi>')
+    return (f'<section id="maps-2024"><h1>{title}</h1>'
             f'<p>{escape(copy["mapsSync"])}</p>'
             f'<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>{paths}</defs></svg>'
             f'<div class="standalone-maps">{"".join(cards)}</div>'
@@ -251,7 +260,7 @@ def footnotes(doc, copy, base, expected):
     return f'<section id="notes"><h2>{escape(copy["notes"])}</h2><ol class="source-notes">{"".join(notes)}</ol></section>'
 
 
-def article(doc, lang, base, geography):
+def article(doc, lang, base):
     index = {'chapters': [], 'figures': [], 'tables': []}
     fragments = []
     contents = iter(doc.iter_inner_content())
@@ -274,8 +283,15 @@ def article(doc, lang, base, geography):
             if section == 'summary':
                 if summary_index != len(summary):
                     raise ValueError('The website summary and Word citation paragraphs do not match.')
-                fragments.append(map_gallery(lang, base, geography))
-                index['chapters'].append(('maps-2024', HIGHLIGHTS[lang]['mapsTitle']))
+                copy = HIGHLIGHTS[lang]
+                map_links = ' '.join(link('../maps/#' + anchor, copy[kind]['title'].removesuffix(' · 2024'),
+                                          ' id="' + anchor + '"')
+                                     for kind, anchor in STANDALONE_MAPS.items())
+                maps_button = link('../maps/', copy['mapsLink'], ' class="button"')
+                fragments.append(f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
+                                 f'<div class="report-actions">{maps_button}'
+                                 f'{map_links}</div></section>')
+                index['chapters'].append(('maps-2024', copy['mapsTitle']))
             section = SECTIONS[int(mark.split('_')[1]) - 1]
             index['chapters'].append((section, block.text))
             fragments.append(f'<section id="{section}"><h2 id="{section}-heading">{body_text(block, base)}</h2>')
@@ -295,7 +311,7 @@ def article(doc, lang, base, geography):
                 full = link(asset[0], COPY[lang]['full'])
                 if num in {'11', '12'}:
                     map_id = STANDALONE_MAPS['rate' if num == '11' else 'count']
-                    full += ' · ' + link('#' + map_id, HIGHLIGHTS[lang]['mapsLink'])
+                    full += ' · ' + link('../maps/#' + map_id, HIGHLIGHTS[lang]['mapsLink'])
                 fragments.append(f'<figure id="{anchor}"><figcaption><h3>{title}</h3></figcaption>'
                                  f'{image_html(asset)}<div class="figure-notes"><p>{body_text(notes, base)}</p>'
                                  f'<p>{full}</p></div></figure>')
@@ -327,7 +343,7 @@ def article(doc, lang, base, geography):
     return '\n'.join(fragments), index, lead, cover
 
 
-def write_edition(lang, geography):
+def write_edition(lang):
     path = EDITIONS[lang]
     base = '../' * path.count('/')
     edition_text = SITE_TEXT[lang]
@@ -336,15 +352,12 @@ def write_edition(lang, geography):
     labels = REPORT_LABELS[lang]
     stem = base + 'assets/reports/' + report['file']
     doc = Document(DOCS / 'assets/reports' / (report['file'] + '.docx'))
-    text, index, (hero_asset, hero_caption), (subtitle, cover_line) = article(doc, lang, base, geography)
+    text, index, (hero_asset, hero_caption), (subtitle, cover_line) = article(doc, lang, base)
     title = doc.core_properties.title
     title_html = escape(title).replace('1959–2025', '<bdi dir="ltr">1959–2025</bdi>')
     alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{route}">'
                            for code, route in EDITIONS.items())
-    languages = ''.join(link(base + route, LANGUAGES[code],
-                             f' lang="{code}" hreflang="{code}" data-language' +
-                             (' aria-current="page"' if code == lang else ''))
-                        for code, route in EDITIONS.items())
+    languages = language_links(lang, base, EDITIONS)
     sections = links(index['chapters'] + [('notes', copy['notes'])])
     downloads = (
         link(stem + '.pdf', copy['pdf'], ' download'),
@@ -362,7 +375,7 @@ def write_edition(lang, geography):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=map-period">
+<link rel="stylesheet" href="{base}report.css?v=standalone-maps">
 <script src="{base}report-reader.js?v=linked-maps" defer></script>
 </head>
 <body id="top" class="report-reader">
@@ -380,7 +393,8 @@ def write_edition(lang, geography):
         <h1 id="report-title">{title_html}</h1>
         <p class="report-subtitle">{escape(subtitle)}</p>
         <p class="report-cover-line">{escape(cover_line)}</p>
-        <div class="report-actions">{link('#summary', report['read'], ' class="button"')}{''.join(downloads)}</div>
+        <div class="report-actions">{link('#summary', report['read'], ' class="button"')}
+          {link('../maps/', HIGHLIGHTS[lang]['mapsLink'])}{''.join(downloads)}</div>
       </div>
       <a href="#figure-1" class="report-cover-figure">{image_html(hero_asset, high_priority=True)}
         <span>{escape(hero_caption)}</span>
@@ -414,8 +428,54 @@ def write_edition(lang, geography):
     print(f'{lang}  {len(index["chapters"])} chapters, {len(index["figures"])} figures, {len(index["tables"])} appendix tables')
 
 
+def write_maps_page(lang, geography):
+    path = MAP_EDITIONS[lang]
+    base = '../' * path.count('/')
+    copy = COPY[lang]
+    title = HIGHLIGHTS[lang]['mapsTitle']
+    alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{route}">'
+                           for code, route in MAP_EDITIONS.items())
+    html = f'''<!doctype html>
+<html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#114e45">
+<meta name="description" content="{escape(title)}">
+<title>{escape(title)} | MoroccanPoverty</title>
+<link rel="canonical" href="{SITE}{path}">
+{alternates}
+<link rel="alternate" hreflang="x-default" href="{SITE}{MAP_EDITIONS['fr']}">
+<link rel="stylesheet" href="{base}style.css">
+<link rel="stylesheet" href="{base}report.css?v=standalone-maps">
+<script src="{base}report-reader.js?v=linked-maps" defer></script>
+</head>
+<body id="top" class="report-reader maps-page">
+<header class="report-masthead">
+  <div class="report-wrap report-top">
+    <div class="report-brand"><a href="../"><bdi>MoroccanPoverty</bdi></a>
+      {link('../', copy['dashboard'])}{link('../report/', SITE_TEXT[lang]['report']['read'])}</div>
+    <nav class="langs" aria-label="{escape(copy['language'])}">{language_links(lang, base, MAP_EDITIONS)}</nav>
+  </div>
+</header>
+<main class="report-wrap report-text maps-main">
+  {map_gallery(lang, base, geography)}
+</main>
+<footer class="report-footer"><div class="report-wrap">
+  {link(PROJECT, 'GitHub')}{link(base + 'assets/MoroccanPoverty.xlsx', copy['workbook'])}
+  {link('#top', copy['top'])}
+</div></footer>
+</body>
+</html>
+'''
+    output = DOCS / path / 'index.html'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding='utf-8', newline='\n')
+
+
 if __name__ == '__main__':
     geography = json.loads(subprocess.check_output(
         ['node', str(ROOT / 'report/province-map-data.mjs')], encoding='utf-8'))
     for language in EDITIONS:
-        write_edition(language, geography)
+        write_edition(language)
+        write_maps_page(language, geography)

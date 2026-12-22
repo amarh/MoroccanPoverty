@@ -721,7 +721,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="archives" id="report"><h2>' + esc(text.report.title) + '</h2><p>' + esc(text.report.summary) +
       '</p><p class="actions"><a class="button" href="report/">' + esc(text.report.read) +
       '</a><a href="report/#summary">' + esc(webHighlights[lang].summaryLink) +
-      '</a><a href="report/#maps-2024">' + esc(webHighlights[lang].mapsLink) + '</a><a href="' +
+      '</a><a href="maps/">' + esc(webHighlights[lang].mapsLink) + '</a><a href="' +
       base + 'assets/reports/' + esc(text.report.file) + '.pdf">PDF</a><a href="' + base +
       'assets/reports/' + esc(text.report.file) + '.docx">Word (.docx)</a></p></section>',
     '<section class="archives" id="comparison"><h2>' + esc(text.comparison.title) + '</h2>' +
