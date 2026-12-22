@@ -48,8 +48,14 @@
 .report-text .figure-notes p { margin-block: .35rem; }
 .standalone-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .report-text .standalone-maps figure { margin-block: .25rem .75rem; }
-.standalone-map { display: block; }
-.standalone-map span { display: block; border-top: 1px solid var(--report-rule); padding-block-start: .7rem; font-size: .9rem; }
+.standalone-map { display: block; cursor: zoom-in; }
+.map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; border-top: 1px solid var(--report-rule); padding-block-start: .7rem; font-size: .88rem; }
+.map-dialog { width: min(760px, calc(100% - 1rem)); max-width: none; max-height: 92dvh; padding: 1rem; border: 1px solid var(--report-rule); border-radius: .5rem; }
+.map-dialog::backdrop { background: #0c2723c9; }
+.map-dialog header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-block-end: .5rem; }
+.report-text .map-dialog h3 { margin: 0; }
+.map-dialog button { padding: .35rem .65rem; font: inherit; cursor: pointer; }
+.map-dialog img { display: block; width: 100%; height: auto; }
 .report-text :is(section, figure, h3, li, sup) { scroll-margin-top: 1.35rem; }
 .report-text :is(figure, .source-notes li):target { outline: 2px solid #9aaf9f; outline-offset: 4px; }
 .report-text .table-scroll { margin-block: .6rem .3rem; border: 1px solid var(--report-rule); border-radius: .3rem; background: white; }

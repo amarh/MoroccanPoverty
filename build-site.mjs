@@ -395,9 +395,12 @@ function provinceAtlas(text, lang, base) {
     }).join('');
     const legend = labels.map((label, i) => '<li><span aria-hidden="true" style="background:' +
       view.colors[i] + '"></span><bdi>' + esc(label) + '</bdi></li>').join('');
+    const standalone = {rate2024: 'poverty-rate-2024', count2024: 'people-affected-2024'}[view.key];
+    const open = standalone ? '<p><a href="' + base + 'assets/reports/maps-2024/' + lang + '/' + standalone +
+      '.png" target="_blank" rel="noopener">' + esc(webHighlights[lang].open) + '</a></p>' : '';
     return '<figure><h3>' + esc(title) + '</h3><svg class="province-map" role="img" aria-label="' +
       esc(title) + '" viewBox="0 0 ' + mapWidth + ' ' + mapHeight + '">' + units +
-      '</svg><ul class="atlas-legend">' + legend + '</ul></figure>';
+      '</svg><ul class="atlas-legend">' + legend + '</ul>' + open + '</figure>';
   }).join('');
   const headings = [copy.place, ...copy.titles.slice(0, 2), copy.change, ...copy.titles.slice(2, 4), copy.countChange, copy.titles[5]];
   const rows = [...provinces].sort((a,b) => b.rate2024 - a.rate2024).map(province => {

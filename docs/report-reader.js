@@ -23,3 +23,21 @@ for (const link of document.querySelectorAll('.chapter-nav-mobile a')) {
 
 window.addEventListener('hashchange', syncReaderNavigation);
 syncReaderNavigation();
+
+const mapDialog = document.querySelector('.map-dialog');
+if (mapDialog && typeof mapDialog.showModal === 'function') {
+  for (const link of document.querySelectorAll('[data-map-preview]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const title = link.dataset.mapPreview;
+      mapDialog.querySelector('h3').textContent = title;
+      mapDialog.querySelector('.map-dialog-file').href = link.href;
+      const img = new Image();
+      img.src = link.href;
+      img.alt = title;
+      mapDialog.querySelector('.map-dialog-image').replaceChildren(img);
+      mapDialog.showModal();
+    });
+  }
+}

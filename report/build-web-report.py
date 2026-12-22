@@ -28,6 +28,7 @@ SECTIONS = (
     'reforms-and-shocks', 'multidimensional-poverty', 'deprivation-gaps', 'conclusion',
     'timeline', 'appendix', 'glossary', 'bibliography',
 )
+STANDALONE_MAPS = {'rate': 'poverty-rate-2024', 'count': 'people-affected-2024'}
 COPY = {
     'fr': {
         'dashboard': 'Données et graphiques', 'language': 'Langue du rapport',
@@ -133,21 +134,28 @@ def image_html(asset, high_priority=False):
 def map_gallery(lang, base):
     copy = HIGHLIGHTS[lang]
     cards = []
-    for kind, file in [('rate', 'poverty-rate-2024.png'), ('count', 'people-affected-2024.png')]:
+    for kind, anchor in STANDALONE_MAPS.items():
         map_copy = copy[kind]
-        path = f'assets/reports/maps-2024/{lang}/{file}'
+        path = f'assets/reports/maps-2024/{lang}/{anchor}.png'
         if not (DOCS / path).is_file():
             raise FileNotFoundError(f'{path}. Run node report/export-2024-maps.mjs to build the maps.')
         asset = (base + path, 1920, 1995, map_copy['subtitle'] + '. ' + map_copy['note'])
-        anchor = file.removesuffix('.png')
+        preview = f' target="_blank" rel="noopener" data-map-preview="{escape(map_copy["title"])}"'
+        open_button = link(asset[0], copy['open'], preview + ' class="button"')
         cards.append(
             f'<figure id="{anchor}"><figcaption><h3>{escape(map_copy["title"])}</h3></figcaption>'
-            f'<a href="{escape(asset[0])}" class="standalone-map" '
+            f'<a href="{escape(asset[0])}" class="standalone-map"{preview} '
             f'aria-label="{escape(map_copy["title"] + ". " + copy["open"])}">'
-            f'{image_html(asset)}<span>{escape(copy["open"])}</span></a></figure>'
+            f'{image_html(asset)}</a><div class="map-actions">'
+            f'{open_button}'
+            f'{link(asset[0], copy["downloadMap"], " download")}</div></figure>'
         )
     return (f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
-            f'<div class="standalone-maps">{"".join(cards)}</div></section>')
+            f'<div class="standalone-maps">{"".join(cards)}</div>'
+            f'<dialog class="map-dialog" aria-labelledby="map-dialog-title">'
+            f'<header><h3 id="map-dialog-title"></h3><form method="dialog"><button>{escape(copy["closeMap"])}</button></form></header>'
+            f'<a class="map-dialog-file" target="_blank" rel="noopener">{escape(copy["open"])}</a>'
+            f'<div class="map-dialog-image"></div></dialog></section>')
 
 
 def table_html(table, label_id, base, plain_dates=False):
@@ -229,6 +237,9 @@ def article(doc, lang, base):
                 if lead is None:
                     lead = (asset, block.text)
                 full = link(asset[0], COPY[lang]['full'])
+                if num in {'11', '12'}:
+                    map_id = STANDALONE_MAPS['rate' if num == '11' else 'count']
+                    full += ' · ' + link('#' + map_id, HIGHLIGHTS[lang]['mapsLink'])
                 fragments.append(f'<figure id="{anchor}"><figcaption><h3>{title}</h3></figcaption>'
                                  f'{image_html(asset)}<div class="figure-notes"><p>{body_text(notes, base)}</p>'
                                  f'<p>{full}</p></div></figure>')
@@ -295,8 +306,8 @@ def write_edition(lang):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css">
-<script src="{base}report-reader.js" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-preview">
+<script src="{base}report-reader.js?v=map-preview" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>

@@ -9,6 +9,8 @@
     "mapsTitle": "Cartes de la pauvreté multidimensionnelle en 2024",
     "mapsLink": "Voir les cartes de 2024",
     "open": "Ouvrir l’image en pleine résolution",
+    "downloadMap": "Télécharger le PNG",
+    "closeMap": "Fermer",
     "source": "HCP · Cartographie de la pauvreté multidimensionnelle (2025), RGPH 2024.",
     "geometry": "Fond de carte geoBoundaries · © OpenStreetMap contributors.",
     "rate": {
@@ -34,6 +36,8 @@
     "mapsTitle": "خرائط الفقر متعدد الأبعاد في 2024",
     "mapsLink": "عرض خرائط 2024",
     "open": "عرض الصورة بالدقة الكاملة",
+    "downloadMap": "تنزيل صورة PNG",
+    "closeMap": "إغلاق",
     "source": "المندوبية السامية للتخطيط · خرائط الفقر متعدد الأبعاد (2025)، إحصاء 2024.",
     "geometry": "الخريطة الأساسية من geoBoundaries · © مساهمو OpenStreetMap.",
     "rate": {
@@ -59,6 +63,8 @@
     "mapsTitle": "2024 multidimensional poverty maps",
     "mapsLink": "View the 2024 maps",
     "open": "Open the full-resolution image",
+    "downloadMap": "Download PNG",
+    "closeMap": "Close",
     "source": "HCP · Multidimensional poverty mapping (2025), 2024 population census.",
     "geometry": "Map boundaries from geoBoundaries · © OpenStreetMap contributors.",
     "rate": {
