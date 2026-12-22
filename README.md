@@ -3,6 +3,7 @@
 A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The 2000–2025 update adds supplemental poverty estimates, household panel data, vulnerability, and multidimensional poverty by residence. The last HCP national-line survey point is 2022. The 2024 census and the World Bank’s modeled 2025 rates have their own definitions.
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
+- Download the full research report in [French](https://amarh.github.io/MoroccanPoverty/#report), [Arabic](https://amarh.github.io/MoroccanPoverty/ar/#report) or [English](https://amarh.github.io/MoroccanPoverty/en/#report).
 - [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
 - [Compare monetary poverty and vulnerability by residence, with survey gaps marked](https://amarh.github.io/MoroccanPoverty/en/#monetary-poverty-vulnerability).
 - [Chart annualized poverty changes around the 15 reforms and shocks](https://amarh.github.io/MoroccanPoverty/en/#event-change-chart).
@@ -21,3 +22,5 @@ A research project on the evolution of poverty in Morocco, following the data, c
 - [Read the methods and open research questions](methodology.md).
 
 Run `node build-site.mjs` to rebuild the site, static charts and CSV tables. Run `node build-workbook.mjs` with `@oai/artifact-tool` available in the workspace to rebuild the workbook. Both builds use the same source data.
+
+The report sources are in `report/`. After rebuilding the website, run `node report/capture-figures.mjs` with Playwright and Edge available, then `python report/build-report.py` with python-docx, lxml and Pillow. On Windows with Microsoft Word available, `report/export-pdf.ps1` updates page references in the editable files and exports the PDFs to `docs/assets/reports/`.

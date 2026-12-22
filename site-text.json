@@ -1,5 +1,6 @@
 {
   "fr": {
+    "report": ["Rapport de recherche, 1959–2025", "L’édition française réunit le résumé exécutif, les graphiques et cartes commentés, les recommandations, la chronologie et l’annexe statistique.", "Pauvrete-au-Maroc-1959-2025-FR"],
     "vulnerabilityPair": {
       "title": "Pauvreté et vulnérabilité monétaires en ville et à la campagne",
       "intro": "Le HCP mesure la pauvreté en dessous du seuil monétaire national. La vulnérabilité concerne les personnes dont la dépense par habitant se situe entre ce seuil et une fois et demie ce seuil.",
@@ -269,6 +270,7 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "report": ["التقرير البحثي، 1959–2025", "تضم النسخة العربية ملخصاً تنفيذياً وتحليلاً للرسوم والخرائط وتوصيات وتسلسلاً زمنياً وملحقاً إحصائياً.", "Poverty-in-Morocco-1959-2025-AR"],
     "vulnerabilityPair": {
       "title": "الفقر والهشاشة النقديان في الوسطين الحضري والقروي",
       "intro": "تقيس المندوبية السامية للتخطيط الفقر تحت العتبة النقدية الوطنية. وتشمل الهشاشة الأشخاص الذين يقع إنفاق الفرد لديهم بين هذه العتبة ومرة ونصف قيمتها.",
@@ -538,6 +540,7 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "report": ["Research report, 1959–2025", "The English edition brings together the executive summary, chart and map analysis, recommendations, chronology and statistical appendix.", "Poverty-in-Morocco-1959-2025-EN"],
     "vulnerabilityPair": {
       "title": "Monetary poverty and vulnerability in urban and rural Morocco",
       "intro": "HCP measures poverty below the national monetary poverty line. Vulnerability covers people whose per-person spending is between that line and 1.5 times the line.",
