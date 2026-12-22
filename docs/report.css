@@ -48,7 +48,16 @@
 .report-text .figure-notes p { margin-block: .35rem; }
 .standalone-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .report-text .standalone-maps figure { margin-block: .25rem .75rem; }
-.standalone-map { display: block; cursor: zoom-in; }
+.interactive-map label { display: block; font-size: .9rem; font-weight: 600; margin-block-end: .25rem; }
+.interactive-map select { width: 100%; padding: .35rem; font: inherit; }
+.interactive-map svg { display: block; width: 100%; max-width: 360px; margin: .8rem auto; }
+.interactive-map [data-province] { cursor: pointer; }
+.interactive-map use { stroke: white; stroke-width: .75; }
+.interactive-map :is([data-province]:hover, .selected-province) use { stroke: #142f2a; stroke-width: 2; }
+.map-statistics { background: var(--report-wash); border-radius: .3rem; padding: .65rem; margin-block: .6rem; }
+.report-text .map-prompt { margin: 0; font-size: .9rem; }
+.map-statistics dl { margin: .4rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; font-size: .9rem; }
+.map-statistics dd { margin: 0; font-weight: 650; }
 .map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; border-top: 1px solid var(--report-rule); padding-block-start: .7rem; font-size: .88rem; }
 .map-dialog { width: min(760px, calc(100% - 1rem)); max-width: none; max-height: 92dvh; padding: 1rem; border: 1px solid var(--report-rule); border-radius: .5rem; }
 .map-dialog::backdrop { background: #0c2723c9; }

@@ -11,6 +11,10 @@
     "open": "Ouvrir l’image en pleine résolution",
     "downloadMap": "Télécharger le PNG",
     "closeMap": "Fermer",
+    "selectProvince": "Sélectionner une province ou une préfecture",
+    "provincePrompt": "Cliquez sur un territoire ou choisissez-le dans la liste.",
+    "rateLabel": "Taux de pauvreté multidimensionnelle",
+    "countLabel": "Nombre estimé de personnes touchées",
     "source": "HCP · Cartographie de la pauvreté multidimensionnelle (2025), RGPH 2024.",
     "geometry": "Fond de carte geoBoundaries · © OpenStreetMap contributors.",
     "rate": {
@@ -38,6 +42,10 @@
     "open": "عرض الصورة بالدقة الكاملة",
     "downloadMap": "تنزيل صورة PNG",
     "closeMap": "إغلاق",
+    "selectProvince": "اختر إقليماً أو عمالة",
+    "provincePrompt": "اضغط على الخريطة أو اختر من القائمة.",
+    "rateLabel": "معدل الفقر متعدد الأبعاد",
+    "countLabel": "العدد التقديري للأشخاص المتأثرين",
     "source": "المندوبية السامية للتخطيط · خرائط الفقر متعدد الأبعاد (2025)، إحصاء 2024.",
     "geometry": "الخريطة الأساسية من geoBoundaries · © مساهمو OpenStreetMap.",
     "rate": {
@@ -65,6 +73,10 @@
     "open": "Open the full-resolution image",
     "downloadMap": "Download PNG",
     "closeMap": "Close",
+    "selectProvince": "Select a province or prefecture",
+    "provincePrompt": "Select an area on the map or from the list.",
+    "rateLabel": "Multidimensional poverty rate",
+    "countLabel": "Estimated people affected",
     "source": "HCP · Multidimensional poverty mapping (2025), 2024 population census.",
     "geometry": "Map boundaries from geoBoundaries · © OpenStreetMap contributors.",
     "rate": {

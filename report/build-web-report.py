@@ -4,6 +4,7 @@ from html import escape
 from io import BytesIO
 import json
 from pathlib import Path
+import subprocess
 from urllib.parse import urlsplit
 
 from docx import Document
@@ -131,7 +132,34 @@ def image_html(asset, high_priority=False):
             f'{loading} decoding="async">')
 
 
-def map_gallery(lang, base):
+def interactive_map(lang, kind, anchor, geography):
+    copy = HIGHLIGHTS[lang]
+    shapes = []
+    options = []
+    for province in sorted(geography['provinces'], key=lambda item: item['labels'][lang]['name'].casefold()):
+        code = escape(province['code'])
+        entry = province['labels'][lang]
+        name, rate, count = (escape(entry[key]) for key in ('name', 'rate', 'count'))
+        shapes.append(f'<g data-province="{code}"><title>{name}</title>'
+                      f'<use href="#map-shape-{code}" fill="{province["colors"][kind]}"/></g>')
+        options.append(f'<option value="{code}" data-rate="{rate}" data-count="{count}">{name}</option>')
+    legend = ''.join(f'<li><span style="background:{color}" aria-hidden="true"></span>{escape(label)}</li>'
+                     for color, label in zip(geography['legends'][kind], copy[kind]['legend']))
+    selector = f'{anchor}-select'
+    return (f'<div class="interactive-map" hidden>'
+            f'<label for="{selector}">{escape(copy["selectProvince"])}</label>'
+            f'<select id="{selector}"><option value="">{escape(copy["selectProvince"])}</option>{"".join(options)}</select>'
+            f'<svg viewBox="0 0 {geography["width"]} {geography["height"]}" aria-hidden="true">'
+            f'{"".join(shapes)}</svg><ul class="atlas-legend">{legend}</ul>'
+            f'<div class="map-statistics" aria-live="polite" aria-atomic="true">'
+            f'<p class="map-prompt">{escape(copy["provincePrompt"])}</p>'
+            f'<div class="map-values" hidden><strong class="map-area"></strong>'
+            f'<dl><dt>{escape(copy["rateLabel"])}</dt><dd><bdi class="map-rate"></bdi></dd>'
+            f'<dt>{escape(copy["countLabel"])}</dt><dd><bdi class="map-count"></bdi></dd></dl>'
+            f'</div></div></div>')
+
+
+def map_gallery(lang, base, geography):
     copy = HIGHLIGHTS[lang]
     cards = []
     for kind, anchor in STANDALONE_MAPS.items():
@@ -144,13 +172,15 @@ def map_gallery(lang, base):
         open_button = link(asset[0], copy['open'], preview + ' class="button"')
         cards.append(
             f'<figure id="{anchor}"><figcaption><h3>{escape(map_copy["title"])}</h3></figcaption>'
-            f'<a href="{escape(asset[0])}" class="standalone-map"{preview} '
-            f'aria-label="{escape(map_copy["title"] + ". " + copy["open"])}">'
-            f'{image_html(asset)}</a><div class="map-actions">'
+            f'{interactive_map(lang, kind, anchor, geography)}'
+            f'<noscript>{image_html(asset)}</noscript><div class="map-actions">'
             f'{open_button}'
             f'{link(asset[0], copy["downloadMap"], " download")}</div></figure>'
         )
+    paths = ''.join(f'<path id="map-shape-{p["code"]}" d="{p["path"]}" fill-rule="evenodd"/>'
+                    for p in geography['provinces'])
     return (f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
+            f'<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>{paths}</defs></svg>'
             f'<div class="standalone-maps">{"".join(cards)}</div>'
             f'<dialog class="map-dialog" aria-labelledby="map-dialog-title">'
             f'<header><h3 id="map-dialog-title"></h3><form method="dialog"><button>{escape(copy["closeMap"])}</button></form></header>'
@@ -195,7 +225,7 @@ def footnotes(doc, copy, base, expected):
     return f'<section id="notes"><h2>{escape(copy["notes"])}</h2><ol class="source-notes">{"".join(notes)}</ol></section>'
 
 
-def article(doc, lang, base):
+def article(doc, lang, base, geography):
     index = {'chapters': [], 'figures': [], 'tables': []}
     fragments = []
     contents = iter(doc.iter_inner_content())
@@ -218,7 +248,7 @@ def article(doc, lang, base):
             if section == 'summary':
                 if summary_index != len(summary):
                     raise ValueError('The website summary and Word citation paragraphs do not match.')
-                fragments.append(map_gallery(lang, base))
+                fragments.append(map_gallery(lang, base, geography))
                 index['chapters'].append(('maps-2024', HIGHLIGHTS[lang]['mapsTitle']))
             section = SECTIONS[int(mark.split('_')[1]) - 1]
             index['chapters'].append((section, block.text))
@@ -271,7 +301,7 @@ def article(doc, lang, base):
     return '\n'.join(fragments), index, lead, cover
 
 
-def write_edition(lang):
+def write_edition(lang, geography):
     path = EDITIONS[lang]
     base = '../' * path.count('/')
     edition_text = SITE_TEXT[lang]
@@ -280,7 +310,7 @@ def write_edition(lang):
     labels = REPORT_LABELS[lang]
     stem = base + 'assets/reports/' + report['file']
     doc = Document(DOCS / 'assets/reports' / (report['file'] + '.docx'))
-    text, index, (hero_asset, hero_caption), (subtitle, cover_line) = article(doc, lang, base)
+    text, index, (hero_asset, hero_caption), (subtitle, cover_line) = article(doc, lang, base, geography)
     title = doc.core_properties.title
     title_html = escape(title).replace('1959–2025', '<bdi dir="ltr">1959–2025</bdi>')
     alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{route}">'
@@ -306,8 +336,8 @@ def write_edition(lang):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=map-preview">
-<script src="{base}report-reader.js?v=map-preview" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=interactive-maps">
+<script src="{base}report-reader.js?v=interactive-maps" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>
@@ -359,5 +389,7 @@ def write_edition(lang):
 
 
 if __name__ == '__main__':
+    geography = json.loads(subprocess.check_output(
+        ['node', str(ROOT / 'report/province-map-data.mjs')], encoding='utf-8'))
     for language in EDITIONS:
-        write_edition(language)
+        write_edition(language, geography)
