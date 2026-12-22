@@ -88,3 +88,38 @@ export function decomposeResidenceGaps(residence) {
     return { ...unit, gap2014, gap2024, narrowing, changes, leading, persistent, widening };
   });
 }
+
+const gapDriverColors = {
+  childMortality: '#b29bcd',
+  disability: '#733e91',
+  schoolAttendance: '#27809b',
+  schoolYears: '#146454',
+  electricity: '#d3a52b',
+  water: '#325aaa',
+  sanitation: '#aa435d',
+  housing: '#7c4c34',
+  cooking: '#dc7734',
+  communication: '#6d8254',
+  missing: '#e2e5e5',
+  reversed: '#272532',
+  none: '#efe3c8',
+};
+
+export function gapDriverMapViews(areas) {
+  return ['leading', 'persistent', 'widening'].map(field => {
+    const category = unit => {
+      if (unit.missing.length) return 'missing';
+      if (field === 'leading' && unit.gap2014 > 0 && unit.gap2024 < 0) return 'reversed';
+      const result = unit[field];
+      return result ? indicatorKeys[result.index] : 'none';
+    };
+    const counts = new Map();
+    for (const unit of areas) {
+      const key = category(unit);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const categories = [...indicatorKeys, 'reversed', 'none', 'missing'].filter(key => counts.has(key));
+    return { field, category, categories, counts, colors: categories.map(key => gapDriverColors[key]),
+      color: unit => gapDriverColors[category(unit)] };
+  });
+}

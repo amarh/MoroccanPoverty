@@ -81,21 +81,32 @@ export function workbookAtlas(provinces) {
 }
 
 export function renderProvinceAtlas(provinces, views) {
+  const panelHeight = Math.max(442, ...views.map(view =>
+    view.legendColumns ? 406 + Math.ceil(view.labels.length / view.legendColumns) * 22 : 442));
+  const height = 11 + Math.ceil(views.length / 3) * panelHeight;
   const panels = views.map((view, position) => {
     const x = 18 + position % 3 * 385;
-    const y = 10 + Math.floor(position / 3) * 442;
+    const y = 10 + Math.floor(position / 3) * panelHeight;
     const paths = provinces.map(province => '<path d="' + province.path + '" fill="' + view.color(province) +
       '" stroke="#ffffff" stroke-width=".65" fill-rule="evenodd"/>').join('');
     const swatches = view.labels.map((label, i) => {
+      const legendLabel = label.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+      if (view.legendColumns) {
+        const column = i % view.legendColumns * 360 / view.legendColumns;
+        const row = 404 + Math.floor(i / view.legendColumns) * 22;
+        return '<rect x="' + column + '" y="' + row + '" width="12" height="10" rx="2" fill="' + view.colors[i] +
+          '" stroke="#536d63" stroke-width=".35"/><text x="' + (column + 16) + '" y="' + (row + 9) + '" font-size="' +
+          (view.legendFontSize ?? 12) + '">' + legendLabel + '</text>';
+      }
       const width = 360 / view.labels.length;
       const offset = (i + .5) * width;
       return '<rect x="' + (offset - 8) + '" y="400" width="16" height="10" rx="2" fill="' + view.colors[i] +
         '" stroke="#536d63" stroke-width=".35"/><text x="' + offset +
-        '" y="426" text-anchor="middle" font-size="' + (view.legendFontSize ?? 12) + '">' + label.replaceAll('<', '&lt;') + '</text>';
+        '" y="426" text-anchor="middle" font-size="' + (view.legendFontSize ?? 12) + '">' + legendLabel + '</text>';
     }).join('');
     return '<g transform="translate(' + x + ' ' + y + ')"><text x="0" y="22" font-size="17" font-weight="700">' +
       view.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</text><g transform="translate(0 30)">' + paths + '</g>' + swatches + '</g>';
   }).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="895" viewBox="0 0 1170 895">' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="' + height + '" viewBox="0 0 1170 ' + height + '">' +
     '<rect width="100%" height="100%" fill="#ffffff"/><g font-family="Arial,sans-serif" fill="#253d36">' + panels + '</g></svg>';
 }

@@ -70,6 +70,11 @@ figcaption p { margin-block:.55rem; }
 #province-indicator-table select, #residence-indicator-table select, #gap-driver-details select { padding:.25rem; font:inherit; max-width:75%; }
 .gap-driver-chart { max-width:720px; margin-block:1rem; }
 #gap-driver-summary td, #gap-driver-details td { white-space:nowrap; }
+#gap-driver-summary tr:target { background:#f1e9d7; }
+.driver-maps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.driver-maps h4 { min-height:2.6em; margin-block:.15rem .5rem; }
+.driver-maps .atlas-legend { justify-content:flex-start; }
+@media (max-width:850px) { .driver-maps { grid-template-columns:1fr; } }
 #province-residence-table tr:target { background:#f1e9d7; }
 #province-residence-table td:not(.gap-coverage), #residence-indicator-table td { white-space:nowrap; }
 @media (max-width:660px) { .province-atlas .atlas-grid { grid-template-columns:1fr; } }

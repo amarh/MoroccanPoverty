@@ -7,7 +7,7 @@ import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, ev
   earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
 import { loadProvinceMaps, nationalProvinceRates, provinceSources, renderProvinceAtlas, workbookAtlas } from './province-maps.mjs';
 import { indicatorDimensions, loadProvinceDeprivations } from './province-deprivations.mjs';
-import { decomposeResidenceGaps, gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
+import { decomposeResidenceGaps, gapDriverMapViews, gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -163,10 +163,11 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Residence dimension gaps', 2014, 2024, 'Urban and rural gaps by MPI dimension', 'National and 75 areas', 228],
   ['Residence indicator gaps', 2014, 2024, 'Urban and rural gaps in deprivation prevalence', 'National and 75 areas', 760],
   ['Gap drivers', 2014, 2024, 'Leading indicators and persistent or widening gaps', 'National and 75 areas', 76],
+  ['Gap driver maps', 2014, 2024, 'Leading deprivations behind provincial gaps', '75 provinces and prefectures', 75],
   ['Gap driver details', 2014, 2024, 'Indicator contributions to rural–urban MPI gap changes', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A38').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A39').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -827,6 +828,7 @@ const driverSummary = sheet('Gap drivers', 'Which deprivations narrowed the rura
 sourceLink(driverSummary, 6, 'A', 'HCP residence results', provinceSources.rates);
 sourceLink(driverSummary, 6, 'C', 'Go to provincial summary', "#'Gap drivers'!A28");
 sourceLink(driverSummary, 6, 'F', 'Go to indicator components', "#'Gap driver details'!A7");
+sourceLink(driverSummary, 6, 'I', 'Go to provincial maps', "#'Gap driver maps'!A1");
 const driverHeader = 28;
 table(driverSummary, ['HCP code','Area','MPI gap 2014','MPI gap 2024','MPI gap reduction','Leading contributor','Contribution (MPI points)',
   'Largest persistent gap','Prev. gap 2014 (pp)','Prev. gap 2024 (pp)','Largest widening','Prev. increase (pp)','Coverage'],
@@ -856,6 +858,34 @@ driverChart.yAxis = { min: 0, max: 1.3, majorUnit: 0.2, numberFormatCode: '0.0',
 driverChart.hasLegend = false;
 workbook.recalculate();
 series(driverSummary, driverChart, 'Contribution to narrowing', 'N', 'O', 8, 17, 0, false);
+
+const driverMaps = sheet('Gap driver maps', 'Which deprivations explain provincial rural–urban gaps', [
+  'The first map uses MPI points. The second and third use prevalence in percentage points. Colors identify indicators, not the size of the gap.',
+  'Gray marks missing comparisons. Médiouna’s MPI gap reversed. Five areas with full data had no widening rural prevalence gap.',
+  'Four areas lack full residence comparisons. Boundaries by geoBoundaries and © OpenStreetMap contributors, ODbL 1.0.',
+], [35, 16, 16, 32, 16, 16, 16, 16, 16, 16, 16]);
+sourceLink(driverMaps, 6, 'A', 'Go to provincial summary', "#'Gap drivers'!A28");
+sourceLink(driverMaps, 6, 'D', 'Go to indicator data', "#'Gap driver details'!A7");
+sourceLink(driverMaps, 6, 'F', 'HCP residence tables', provinceSources.rates);
+const mapLabels = {
+  childMortality: 'Child mortality', disability: 'Disability', schoolAttendance: 'Non-attendance', schoolYears: 'Schooling years',
+  electricity: 'Electricity', water: 'Water', sanitation: 'Sanitation', housing: 'Housing floor', cooking: 'Cooking', communication: 'Communication',
+  reversed: 'Gap reversed', missing: 'Missing comparison',
+};
+const shortTitles = { leading: 'Largest contributor to narrowing', persistent: 'Largest persistent prevalence gap',
+  widening: 'Largest widening in prevalence' };
+const shortNone = { leading: 'No qualifying decline', persistent: 'No persistent gap', widening: 'No rural widening' };
+const driverViews = gapDriverMapViews(drivers.slice(1)).map(view => ({
+  title: shortTitles[view.field], labels: view.categories.map(key =>
+    (mapLabels[key] ?? shortNone[view.field]) + ' (' + view.counts.get(key) + ')'),
+  colors: view.colors, color: view.color, legendColumns: 3, legendFontSize: 10,
+}));
+const { data: driverPng, info: driverImage } = await sharp(Buffer.from(renderProvinceAtlas(drivers.slice(1), driverViews)),
+  { density: 144 }).png().toBuffer({ resolveWithObject: true });
+driverMaps.images.add({
+  dataUrl: 'data:image/png;base64,' + driverPng.toString('base64'),
+  anchor: { from: { row: 6, col: 0 }, extent: { widthPx: driverImage.width / 2, heightPx: driverImage.height / 2 } },
+});
 
 workbook.recalculate();
 const folder = new URL('docs/assets/', import.meta.url);
@@ -917,6 +947,7 @@ for (const { tab, field, header } of residenceTables) {
   });
 }
 assert.equal(saved.worksheets.getItem('Residence dimension gaps').images.items.length, 1);
+assert.equal(saved.worksheets.getItem('Gap driver maps').images.items.length, 1);
 assert.equal(savedDimensions.getRange('A' + dimensionStart + ':A' + dimensionLast).values.length, 76);
 assert.deepEqual(savedDimensions.getRange('F' + dimensionStart + ':K' + dimensionLast).values,
   deprivation.map(unit => [...unit.dimensions.map(item => item.fallShare), ...unit.dimensions.map(item => item.share2024)]));
@@ -992,7 +1023,7 @@ if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
     ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],
     ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41'], ['Residence dimension gaps', 'A1:K60'],
-    ['Gap drivers', 'A1:M36']]) {
+    ['Gap drivers', 'A1:M36'], ['Gap driver maps', 'A1:K32']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }

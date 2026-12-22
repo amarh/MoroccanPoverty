@@ -3,7 +3,7 @@ import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, ev
   earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
 import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
 import { dimensionColors, dimensionKeys, indicatorDimensions, indicatorKeys, loadProvinceDeprivations } from './province-deprivations.mjs';
-import { decomposeResidenceGaps, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
+import { decomposeResidenceGaps, gapDriverMapViews, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
 
 const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.url), 'utf8'));
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
@@ -25,6 +25,7 @@ const provinces = await loadProvinceMaps();
 const deprivation = await loadProvinceDeprivations(provinces);
 const residence = await loadProvinceResidence(provinces);
 const gapDrivers = decomposeResidenceGaps(residence);
+const driverMapViews = gapDriverMapViews(gapDrivers.slice(1));
 const rankingById = new Map(rankedEvents.map(result => [result.event.id, result]));
 
 function dot(x, y, i) {
@@ -552,6 +553,7 @@ function residenceSection(text, lang, base) {
 
 function gapDriverSection(text, lang, base) {
   const copy = text.gapDrivers;
+  const mapCopy = text.gapDriverMaps;
   const residenceCopy = text.residenceGaps;
   const labels = text.deprivations.indicators;
   const [national, ...areas] = gapDrivers;
@@ -563,13 +565,34 @@ function gapDriverSection(text, lang, base) {
   const coverage = unit => unit.missing.length ? unit.missing.map(key => residenceCopy[key.slice(0, -4)] + ' ' + key.slice(-4)).join(' · ') :
     unit.gap2024 < 0 && unit.gap2014 > 0 ? copy.reversal : '—';
   const head = columns => '<thead><tr>' + columns.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead>';
+  const maps = driverMapViews.map(view => {
+    const label = key => mapCopy[key] ?? (key === 'none' ? mapCopy.none[view.field] : labels[indicatorKeys.indexOf(key)]);
+    const shapes = areas.map(unit => {
+      const category = view.category(unit);
+      const item = unit[view.field];
+      let detail = '';
+      if (item) {
+        if (view.field === 'leading') detail = ' · ' + format(item.narrowing) + ' ' + mapCopy.mpi;
+        else detail = ' · ' + format(item.prevalence.gap2014) + ' → ' + format(item.prevalence.gap2024) + ' ' + mapCopy.pp;
+      } else if (category === 'missing') detail = ' · ' + coverage(unit);
+      else if (category === 'reversed') detail = ' · ' + format(unit.gap2014) + ' → ' + format(unit.gap2024) + ' ' + mapCopy.mpi;
+      return '<a href="#gap-driver-province-' + unit.code + '" tabindex="-1" data-gap-category="' + category +
+        '"><title>' + esc(name(unit) + ' · ' + label(category) + detail) + '</title><use href="#shape-' + unit.code +
+        '" fill="' + view.color(unit) + '"/></a>';
+    }).join('');
+    const legend = view.categories.map((key, index) => '<li><span aria-hidden="true" style="background:' +
+      view.colors[index] + '"></span>' + esc(label(key)) + ' <bdi>(' + view.counts.get(key) + ')</bdi></li>').join('');
+    return '<figure><h4>' + esc(mapCopy[view.field]) + '</h4><svg class="province-map gap-driver-map" role="img" aria-label="' +
+      esc(mapCopy[view.field]) + '" viewBox="0 0 ' + mapWidth + ' ' + mapHeight + '">' + shapes +
+      '</svg><ul class="atlas-legend">' + legend + '</ul></figure>';
+  }).join('');
   const max = Math.max(...national.changes.map(item => item.narrowing));
   const bars = [...national.changes].sort((a,b) => b.narrowing - a.narrowing).map(item =>
     '<li><span>' + esc(labels[item.index]) + '</span><bdi>' + format(item.narrowing) +
     '</bdi><span class="dimension-track" aria-hidden="true"><span style="width:' + (100 * item.narrowing / max) +
     '%;background:' + dimensionColors[indicatorDimensions[item.index]] + '"></span></span></li>').join('');
   const itemCell = (item, desc) => item ? '<td>' + esc(labels[item.index]) + ' <bdi>' + esc(desc(item)) + '</bdi></td>' : '<td>—</td>';
-  const summary = areas.map(unit => '<tr><th scope="row">' + esc(name(unit)) + '</th><td><bdi>' + format(unit.gap2014) +
+  const summary = areas.map(unit => '<tr id="gap-driver-province-' + unit.code + '"><th scope="row">' + esc(name(unit)) + '</th><td><bdi>' + format(unit.gap2014) +
     '</bdi></td><td><bdi>' + format(unit.gap2024) + '</bdi></td>' +
     itemCell(unit.leading, item => format(item.narrowing, true)) +
     itemCell(unit.persistent, item => format(item.prevalence.gap2014) + ' → ' + format(item.prevalence.gap2024)) +
@@ -582,7 +605,9 @@ function gapDriverSection(text, lang, base) {
         .map((value, i) => '<td><bdi>' + format(value, i === 2) + '</bdi></td>').join('') +
       '<td>' + esc(residenceCopy.trends[item.prevalence.trend]) + '</td></tr>').join('') + '</tbody></table></div></section>').join('');
   return '<section class="archives" id="residence-gap-drivers"><h2>' + esc(copy.title) + '</h2><p>' + esc(copy.intro) +
-    '</p><figure class="gap-driver-chart"><h3>' + esc(copy.national) + '</h3><figcaption>' + esc(copy.contribution) +
+    '</p><section id="gap-driver-maps"><h3>' + esc(mapCopy.title) + '</h3><p>' + esc(mapCopy.caption) +
+    '</p><div class="figures driver-maps">' + maps + '</div></section><figure class="gap-driver-chart"><h3>' +
+    esc(copy.national) + '</h3><figcaption>' + esc(copy.contribution) +
     '</figcaption><ul class="dimension-bars">' + bars + '</ul></figure><p>' + esc(copy.local) + '</p><p>' + esc(copy.examples) +
     '</p><p>' + esc(copy.method) + '</p><details id="gap-driver-summary" open><summary>' + esc(copy.summary) +
     '</summary><div class="table-scroll"><table>' + head([text.provinces.place, copy.mpi2014, copy.mpi2024,
@@ -763,12 +788,14 @@ for (const [kind, keys] of [['dimensions', dimensionKeys], ['indicators', indica
 const gapSummaryCsv = [
   ['hcp_code','area','area_ar','mpi_gap_2014','mpi_gap_2024','signed_mpi_gap_reduction','leading_narrowing_indicator',
     'leading_narrowing_mpi_points','largest_persistent_indicator','persistent_prevalence_gap_2014_pp','persistent_prevalence_gap_2024_pp',
-    'largest_widening_indicator','widening_prevalence_gap_change_pp','missing_residence_observations','source_url'],
+    'largest_widening_indicator','widening_prevalence_gap_change_pp','missing_residence_observations','source_url',
+    'leading_map_category','persistent_map_category','widening_map_category'],
   ...gapDrivers.map(unit => [
     unit.code, unit.name, unit.ar, unit.gap2014, unit.gap2024, unit.narrowing,
     unit.leading && indicatorKeys[unit.leading.index], unit.leading?.narrowing,
     unit.persistent && indicatorKeys[unit.persistent.index], unit.persistent?.prevalence.gap2014, unit.persistent?.prevalence.gap2024,
     unit.widening && indicatorKeys[unit.widening.index], unit.widening?.prevalence.change, unit.missing.join('|'), provinceSources.rates,
+    ...driverMapViews.map(view => unit.code === '0' ? null : view.category(unit)),
   ]),
 ];
 const gapContributionsCsv = [

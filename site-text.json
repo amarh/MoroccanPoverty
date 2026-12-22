@@ -1,5 +1,15 @@
 {
   "fr": {
+    "gapDriverMaps": {
+      "title": "Cartes des privations par province",
+      "leading": "Principal contributeur au resserrement de l’écart d’IPM",
+      "persistent": "Plus grand écart persistant de prévalence en 2024",
+      "widening": "Plus fort creusement de l’écart de prévalence",
+      "missing": "Comparaison manquante", "reversed": "Écart total inversé",
+      "none": {"leading":"Pas de resserrement admissible","persistent":"Aucun écart rural persistant","widening":"Aucun creusement rural"},
+      "mpi": "points d’IPM", "pp": "points de pourcentage",
+      "caption": "Les couleurs indiquent le type de privation. Un écart persistant est plus élevé en milieu rural aux deux dates. La carte des creusements montre la plus forte hausse de cet écart. Sélectionnez un territoire pour voir les valeurs."
+    },
     "gapDrivers": {
       "title": "Privations qui expliquent le resserrement des écarts",
       "intro": "L’écart national d’IPM entre milieux rural et urbain est passé de 8,21 à 4,07 points. La baisse de l’écart lié aux années de scolarité insuffisantes y contribue pour 1,16 point, suivie de la non-scolarisation des enfants (0,99) et du handicap (0,55). Les deux indicateurs d’éducation représentent ensemble près de 52 % du resserrement.",
@@ -236,6 +246,16 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "gapDriverMaps": {
+      "title": "خرائط الحرمان حسب الإقليم والعمالة",
+      "leading": "أكبر مساهم في تقلص فجوة مؤشر الفقر",
+      "persistent": "أكبر فجوة مستمرة في انتشار الحرمان في 2024",
+      "widening": "أكبر اتساع في فجوة انتشار الحرمان",
+      "missing": "المقارنة غير متاحة", "reversed": "انعكاس الفجوة الإجمالية",
+      "none": {"leading":"لا تقلص قابل للمقارنة","persistent":"لا فجوة قروية مستمرة","widening":"لا اتساع للفجوة القروية"},
+      "mpi": "نقاط من المؤشر", "pp": "نقاط مئوية",
+      "caption": "يشير اللون إلى نوع الحرمان. وتعد الفجوة مستمرة إذا كان الحرمان أعلى في الوسط القروي في السنتين. وتبين خريطة الاتساع أكبر زيادة في هذه الفجوة. اختر إقليماً أو عمالة للاطلاع على القيم."
+    },
     "gapDrivers": {
       "title": "أوجه الحرمان التي ساهمت في تقلص الفجوات",
       "intro": "انخفضت الفجوة الوطنية بين القرى والمدن في مؤشر الفقر من 8.21 إلى 4.07 نقاط. وساهم تقلص فجوة نقص سنوات الدراسة بـ1.16 نقطة، يليه عدم تمدرس الأطفال (0.99) والإعاقة (0.55). ويمثل مؤشرا التعليم معاً نحو 52% من تقلص الفجوة.",
@@ -472,6 +492,16 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "gapDriverMaps": {
+      "title": "Maps of leading deprivations by province",
+      "leading": "Largest contributor to MPI-gap narrowing",
+      "persistent": "Largest persistent prevalence gap in 2024",
+      "widening": "Largest widening of a prevalence gap",
+      "missing": "Missing comparison", "reversed": "Total gap reversed",
+      "none": {"leading":"No qualifying narrowing","persistent":"No persistent rural gap","widening":"No rural gap widened"},
+      "mpi": "MPI points", "pp": "percentage points",
+      "caption": "Colors identify the deprivation. A persistent gap means rural prevalence was higher in both years. The widening map shows the largest increase in a rural excess. Select a province or prefecture to see the values."
+    },
     "gapDrivers": {
       "title": "Which deprivations narrowed the urban–rural gap",
       "intro": "The national rural–urban MPI gap fell from 8.21 to 4.07 points. Insufficient years of schooling accounted for 1.16 points of that narrowing, followed by child non-attendance (0.99) and disability (0.55). Together the two education indicators accounted for about 52% of the narrowing.",
