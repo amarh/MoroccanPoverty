@@ -34,7 +34,18 @@ for (const map of document.querySelectorAll('.interactive-map')) {
   const name = details.querySelector('.map-area');
   const fields = details.querySelectorAll('[data-value]');
   const headers = [...details.querySelectorAll('thead th')].map(header => header.textContent);
+  const periods = map.querySelector('.map-period');
+  const shapes = svg.querySelectorAll('use');
+  const levelLegend = map.querySelector('[data-period-legend="levels"]');
+  const changeLegend = map.querySelector('[data-period-legend="change"]');
   let selected;
+
+  function updateMapPeriod() {
+    const period = periods.querySelector('input:checked').value;
+    for (const shape of shapes) shape.setAttribute('fill', shape.getAttribute('data-fill-' + period));
+    levelLegend.hidden = period === 'change';
+    changeLegend.hidden = period !== 'change';
+  }
 
   function positionPopover(point) {
     const bounds = canvas.getBoundingClientRect();
@@ -79,6 +90,7 @@ for (const map of document.querySelectorAll('.interactive-map')) {
     updateProvince(event);
   });
   select.addEventListener('change', () => updateProvince());
+  periods.addEventListener('change', updateMapPeriod);
   close.addEventListener('click', () => {
     clearProvince();
     select.focus({ preventScroll: true });
@@ -87,6 +99,7 @@ for (const map of document.querySelectorAll('.interactive-map')) {
     if (event.key === 'Escape' && !details.hidden) clearProvince();
   });
   map.hidden = false;
+  updateMapPeriod();
   updateProvince();
 }
 

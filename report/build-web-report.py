@@ -142,12 +142,21 @@ def interactive_map(lang, kind, anchor, geography):
         code = escape(province['code'])
         entry = province['labels'][lang]
         name = escape(entry['name'])
+        colors = province['colors']
+        fills = ' '.join(f'data-fill-{period.lower()}="{colors[kind + period]}"' for period, _ in comparisons)
         shapes.append(f'<g data-province="{code}"><title>{name}</title>'
-                      f'<use href="#map-shape-{code}" fill="{province["colors"][kind]}"/></g>')
+                      f'<use href="#map-shape-{code}" fill="{colors[kind + "2024"]}" {fills}/></g>')
         values = ' '.join(f'data-{key.lower()}="{escape(entry[key])}"' for key in fields)
         options.append(f'<option value="{code}" {values}>{name}</option>')
     legend = ''.join(f'<li><span style="background:{color}" aria-hidden="true"></span>{escape(label)}</li>'
                      for color, label in zip(geography['legends'][kind], copy[kind]['legend']))
+    change_legend = ''.join(f'<li><span style="background:{color}" aria-hidden="true"></span>{escape(label)}</li>'
+                            for color, label in zip(geography['legends']['change'], copy[kind + 'ChangeLegend']))
+    controls = []
+    for period, label in comparisons:
+        checked = ' checked' if period == '2024' else ''
+        controls.append(f'<label><input type="radio" name="{anchor}-period" value="{period.lower()}"{checked}>'
+                        f'<span>{escape(label)}</span></label>')
     selector = f'{anchor}-select'
     rows = []
     for period, label in comparisons:
@@ -156,6 +165,8 @@ def interactive_map(lang, kind, anchor, geography):
                     f'<td><bdi data-value="rate{period.lower()}"></bdi>{unit}</td>'
                     f'<td><bdi data-value="count{period.lower()}"></bdi></td></tr>')
     return (f'<div class="interactive-map" hidden>'
+            f'<fieldset class="map-period"><legend>{escape(copy["mapPeriod"])}</legend>'
+            f'<div class="map-period-controls">{"".join(controls)}</div></fieldset>'
             f'<label for="{selector}">{escape(copy["selectProvince"])}</label>'
             f'<select id="{selector}"><option value="">{escape(copy["selectProvince"])}</option>{"".join(options)}</select>'
             f'<p class="map-prompt">{escape(copy["provincePrompt"])}</p>'
@@ -165,7 +176,10 @@ def interactive_map(lang, kind, anchor, geography):
             f'<button type="button" class="map-popover-close" aria-label="{escape(copy["closeMap"])}">×</button></div>'
             f'<table><thead><tr><td></td><th scope="col">{escape(copy["rateLabel"])}</th>'
             f'<th scope="col">{escape(copy["countLabel"])}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
-            f'</div></div><ul class="atlas-legend">{legend}</ul>'
+            f'</div></div><ul class="atlas-legend map-period-legend" data-period-legend="levels">{legend}</ul>'
+            f'<div class="map-period-legend" data-period-legend="change" hidden>'
+            f'<p class="map-change-period">{escape(copy["changePeriod"])}</p>'
+            f'<ul class="atlas-legend">{change_legend}</ul></div>'
             f'<div class="map-announcement" role="status"></div></div>')
 
 
@@ -179,13 +193,14 @@ def map_gallery(lang, base, geography):
             raise FileNotFoundError(f'{path}. Run node report/export-2024-maps.mjs to build the maps.')
         asset = (base + path, 1920, 1995, map_copy['subtitle'] + '. ' + map_copy['note'])
         preview = f' target="_blank" rel="noopener" data-map-preview="{escape(map_copy["title"])}"'
-        open_button = link(asset[0], copy['open'], preview + ' class="button"')
+        open_button = link(asset[0], copy['open'] + ' (2024)', preview + ' class="button"')
+        map_title = map_copy['title'].removesuffix(' · 2024')
         cards.append(
-            f'<figure id="{anchor}"><figcaption><h3>{escape(map_copy["title"])}</h3></figcaption>'
+            f'<figure id="{anchor}"><figcaption><h3>{escape(map_title)}</h3></figcaption>'
             f'{interactive_map(lang, kind, anchor, geography)}'
             f'<noscript>{image_html(asset)}</noscript><div class="map-actions">'
             f'{open_button}'
-            f'{link(asset[0], copy["downloadMap"], " download")}</div></figure>'
+            f'{link(asset[0], copy["downloadMap"] + " (2024)", " download")}</div></figure>'
         )
     paths = ''.join(f'<path id="map-shape-{p["code"]}" d="{p["path"]}" fill-rule="evenodd"/>'
                     for p in geography['provinces'])
@@ -346,8 +361,8 @@ def write_edition(lang, geography):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=map-comparison">
-<script src="{base}report-reader.js?v=map-comparison" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-period">
+<script src="{base}report-reader.js?v=map-period" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>
