@@ -554,6 +554,7 @@ function residenceSection(text, lang, base) {
 function gapDriverSection(text, lang, base) {
   const copy = text.gapDrivers;
   const mapCopy = text.gapDriverMaps;
+  const analysis = text.gapMapAnalysis;
   const residenceCopy = text.residenceGaps;
   const labels = text.deprivations.indicators;
   const [national, ...areas] = gapDrivers;
@@ -606,7 +607,10 @@ function gapDriverSection(text, lang, base) {
       '<td>' + esc(residenceCopy.trends[item.prevalence.trend]) + '</td></tr>').join('') + '</tbody></table></div></section>').join('');
   return '<section class="archives" id="residence-gap-drivers"><h2>' + esc(copy.title) + '</h2><p>' + esc(copy.intro) +
     '</p><section id="gap-driver-maps"><h3>' + esc(mapCopy.title) + '</h3><p>' + esc(mapCopy.caption) +
-    '</p><div class="figures driver-maps">' + maps + '</div></section><figure class="gap-driver-chart"><h3>' +
+    '</p><div class="figures driver-maps">' + maps + '</div></section><section class="comparison-analysis" aria-labelledby="gap-map-analysis">' +
+    '<h3 id="gap-map-analysis">' + esc(analysis.title) + '</h3>' + analysis.paragraphs.map(p => '<p>' + esc(p) + '</p>').join('') +
+    '<p><a href="https://github.com/amarh/MoroccanPoverty/blob/main/analysis/provincial-gap-maps.md">' +
+    esc(analysis.report) + '</a></p></section><figure class="gap-driver-chart"><h3>' +
     esc(copy.national) + '</h3><figcaption>' + esc(copy.contribution) +
     '</figcaption><ul class="dimension-bars">' + bars + '</ul></figure><p>' + esc(copy.local) + '</p><p>' + esc(copy.examples) +
     '</p><p>' + esc(copy.method) + '</p><details id="gap-driver-summary" open><summary>' + esc(copy.summary) +

@@ -12,6 +12,7 @@ A research project on the evolution of poverty in Morocco, following the data, c
 - [Compare provincial urban–rural deprivation gaps](https://amarh.github.io/MoroccanPoverty/en/#province-residence-gaps).
 - [See which indicators narrowed the rural–urban MPI gap and where prevalence gaps persisted](https://amarh.github.io/MoroccanPoverty/en/#residence-gap-drivers).
 - [Map the leading deprivation behind each province’s urban–rural gap](https://amarh.github.io/MoroccanPoverty/en/#gap-driver-maps).
+- [Read the analysis of where deprivation gaps persisted or widened](analysis/provincial-gap-maps.md).
 - [Read the analysis of the largest observed increases and declines](analysis/event-changes.md).
 - [Read the analysis of the long-run poverty comparison](analysis/comparison-1959-2025.md).
 - [Download the Excel workbook](docs/assets/MoroccanPoverty.xlsx).

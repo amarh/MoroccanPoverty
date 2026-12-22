@@ -1,5 +1,14 @@
 {
   "fr": {
+    "gapMapAnalysis": {
+      "title": "Quand l’écart d’IPM se resserre et que des privations persistent",
+      "paragraphs": [
+        "Dans les 70 territoires où l’écart d’IPM s’est resserré tout en restant plus élevé en milieu rural, au moins une privation était encore plus fréquente en milieu rural aux deux dates. Dans 65 de ces territoires, au moins un écart de prévalence s’est aussi creusé. Le sol du logement, l’assainissement et l’eau représentaient le plus grand écart persistant dans 63 des 70 territoires.",
+        "À Figuig, le recul des écarts liés aux années de scolarité et à la fréquentation scolaire explique respectivement 2,96 et 2,80 points du resserrement de l’IPM. L’écart de prévalence de l’assainissement atteignait encore 61,6 points en 2024. À Tan-Tan, l’écart d’accès à l’eau est passé de 33,0 à 59,9 points et a freiné le resserrement de l’IPM à hauteur de 0,53 point. Les progrès en matière de scolarisation ont plus que compensé ce recul.",
+        "À Boujdour, l’écart de prévalence lié à l’assainissement s’est creusé de 55,1 à 69,2 points, tandis que l’écart de la composante correspondante de l’IPM a diminué de 1,11 à 0,50 point. La prévalence concerne l’ensemble de la population de chaque milieu. L’IPM pondère les privations des personnes en situation de pauvreté multidimensionnelle."
+      ],
+      "report": "Lire l’analyse détaillée en anglais dans le dépôt"
+    },
     "gapDriverMaps": {
       "title": "Cartes des privations par province",
       "leading": "Principal contributeur au resserrement de l’écart d’IPM",
@@ -246,6 +255,15 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "gapMapAnalysis": {
+      "title": "تقلص فجوة المؤشر مع استمرار بعض أوجه الحرمان",
+      "paragraphs": [
+        "في الأقاليم والعمالات السبعين التي تقلصت فيها فجوة المؤشر وظل المؤشر القروي أعلى، ظل حرمان واحد على الأقل أكثر انتشاراً في القرى في السنتين. واتسعت فجوة انتشار واحدة على الأقل في 65 منها. وكانت أرضية السكن والصرف الصحي والماء أهم فجوة مستمرة في 63 من أصل 70 منطقة.",
+        "في فجيج، ساهم تقلص الفجوتين المتعلقتين بسنوات الدراسة والتمدرس بمقدار 2.96 و2.80 نقطة من المؤشر على التوالي. وظلت فجوة انتشار الحرمان من الصرف الصحي عند 61.6 نقطة مئوية في 2024. وفي طانطان، ارتفعت فجوة الماء من 33.0 إلى 59.9 نقطة مئوية، ما حدّ من تقلص فجوة المؤشر بنحو 0.53 نقطة. وعوّض تحسن التمدرس هذا التراجع.",
+        "في بوجدور، اتسعت فجوة انتشار الحرمان من الصرف الصحي من 55.1 إلى 69.2 نقطة مئوية، فيما انخفضت فجوة المكوّن الموافق من 1.11 إلى 0.50 نقطة من المؤشر. ويشمل الانتشار جميع سكان كل وسط، بينما يزن المؤشر أوجه الحرمان لدى الأشخاص الذين يعيشون في فقر متعدد الأبعاد."
+      ],
+      "report": "قراءة التحليل المفصل باللغة الإنجليزية في المستودع"
+    },
     "gapDriverMaps": {
       "title": "خرائط الحرمان حسب الإقليم والعمالة",
       "leading": "أكبر مساهم في تقلص فجوة مؤشر الفقر",
@@ -492,6 +510,15 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "gapMapAnalysis": {
+      "title": "Where deprivation gaps persisted as the MPI gap narrowed",
+      "paragraphs": [
+        "All 70 areas where the MPI gap narrowed and rural MPI remained higher still had at least one deprivation that was more prevalent in rural areas in both years. In 65 of those areas, at least one prevalence gap also widened. Housing floors, sanitation and water made up the largest persistent gap in 63 of the 70.",
+        "In Figuig, schooling years and child attendance contributed 2.96 and 2.80 MPI points to narrowing, respectively. The sanitation prevalence gap still stood at 61.6 percentage points in 2024. In Tan-Tan, the water prevalence gap widened from 33.0 to 59.9 points and its MPI component offset 0.53 points of narrowing. Improvements in the education components more than offset that increase.",
+        "In Boujdour, the sanitation prevalence gap widened from 55.1 to 69.2 percentage points while the corresponding MPI component gap fell from 1.11 to 0.50 points. Prevalence covers the census population in each residence group. The MPI weights deprivations among people classified as multidimensionally poor."
+      ],
+      "report": "Read the detailed analysis in the repository"
+    },
     "gapDriverMaps": {
       "title": "Maps of leading deprivations by province",
       "leading": "Largest contributor to MPI-gap narrowing",
