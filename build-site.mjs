@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
-  earlyRankingSeries, laterRankingSeries, rankEventComparisons } from './comparison-data.mjs';
+  earlyRankingSeries, laterRankingSeries, rankEventComparisons, monetaryVulnerabilityPairs, vulnerabilityGaps,
+  vulnerabilityWindow, vulnerableCountsSource, vulnerableDefinition } from './comparison-data.mjs';
 import { atlasViews, loadProvinceMaps, mapHeight, mapWidth, provinceColor, provinceSources } from './province-maps.mjs';
 import { dimensionColors, dimensionKeys, indicatorDimensions, indicatorKeys, loadProvinceDeprivations } from './province-deprivations.mjs';
 import { decomposeResidenceGaps, gapDriverMapViews, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
@@ -19,6 +20,8 @@ const modernKeys = ['monetary', 'supplementalMonetary', 'ondhPanel', 'monetaryVu
 const modernRateKeys = new Set(modernKeys.filter(key => !['census', 'pip', 'regions'].includes(key)));
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const comparison = comparisonData(data);
+const pairedRates = monetaryVulnerabilityPairs(data);
+const pairedGaps = vulnerabilityGaps(pairedRates);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
 const rankedEvents = rankEventComparisons(eventResults);
 const provinces = await loadProvinceMaps();
@@ -627,6 +630,65 @@ function gapDriverSection(text, lang, base) {
     'area.addEventListener("change",show);show();}</script></section>';
 }
 
+function monetaryVulnerabilitySection(text, lang, base) {
+  const copy = text.vulnerabilityPair;
+  const observed = pairedRates.filter(point => point.values);
+  const { first, last } = vulnerabilityWindow;
+  const locale = lang === 'ar' ? 'ar-MA' : lang;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, useGrouping: false });
+  const pairedColors = ['#146759', '#8b4e89'];
+  const left = 48, right = 498, top = 23, bottom = 235;
+  const x = year => left + (year - first) * (right - left) / (last - first);
+  const y = rate => bottom - rate * (bottom - top) / 35;
+  const band = pairedGaps.map(({ start, end }) => {
+    const startX = x(Math.max(first, start - .5));
+    const endX = x(Math.min(last, end + .5));
+    return '<rect class="paired-gap" x="' + startX + '" y="' + top + '" width="' + (endX - startX) +
+      '" height="' + (bottom - top) + '" fill="#f1e9d7"/>';
+  }).join('');
+  const ticks = [0,5,10,15,20,25,30,35].map(tick =>
+    '<path d="M' + left + ' ' + y(tick) + 'H' + right + '" stroke="#dce5de"/><text x="40" y="' + (y(tick) + 4) +
+      '" text-anchor="end">' + number.format(tick) + '%</text>').join('');
+  const breaks = observed.slice(1).map(({ year }) => '<path class="paired-survey-break" d="M' + x(year) + ' ' + top +
+    'V' + bottom + '" stroke="#69766f" stroke-dasharray="3 4" opacity=".7"/>').join('');
+  const years = [...observed.map(point => point.year), last].map(year =>
+    '<text x="' + x(year) + '" y="257" text-anchor="middle">' + number.format(year) + '</text>').join('');
+  const labels = [copy.poverty, copy.vulnerability];
+  const charts = [1,2].map(residence => {
+    const title = text.coverage[residence];
+    const marker = observed.map(({ year, values, survey }) => {
+      const pair = values.slice((residence - 1) * 2, residence * 2);
+      const dx = x(year);
+      return '<path d="M' + dx + ' ' + y(pair[0]) + 'V' + y(pair[1]) + '" stroke="#a0aca5" stroke-width="1.5"/>' +
+        pair.map((value, i) => '<g class="paired-observation"><title>' +
+          esc(number.format(year) + ' · ' + labels[i] + ' · ' + number.format(value) + '% · ' + survey) + '</title>' +
+          (i === 0 ? '<circle cx="' + dx + '" cy="' + y(value) + '" r="5" fill="' + pairedColors[i] + '"/>' :
+            '<rect x="' + (dx - 4.5) + '" y="' + (y(value) - 4.5) + '" width="9" height="9" fill="' + pairedColors[i] + '"/>') + '</g>').join('');
+    }).join('');
+    return '<figure><h4>' + esc(title) + '</h4><svg class="plot paired-poverty-chart" viewBox="0 0 520 274" role="img" aria-label="' +
+      esc(copy.title + ' · ' + title) + '" font-size="12"><text x="' + (left + right) / 2 + '" y="13" text-anchor="middle">' +
+      esc(copy.share) + '</text>' + band + ticks +
+      breaks + years + marker + '</svg></figure>';
+  }).join('');
+  const legend = labels.map((label, index) => '<li><span style="color:' + pairedColors[index] + '" aria-hidden="true">' +
+    ['●','■'][index] + '</span> ' + esc(label) + '</li>').join('') +
+    '<li><span class="paired-key-gap" aria-hidden="true"></span> ' + esc(copy.missing) + '</li>' +
+    '<li><span aria-hidden="true">┊</span> ' + esc(copy.change) + '</li>';
+  const tableRows = [
+    ...observed.map(({ year, values, survey }) => ({ year, cells: [String(year), ...values, survey] })),
+    ...pairedGaps.map(({ start, end }) => ({ year: start, cells: [start === end ? String(start) : start + '–' + end,
+      null, null, null, null, copy.missing] })),
+  ].sort((a,b) => a.year - b.year).map(row => row.cells);
+  const headers = [text.year, ...text.coverage.slice(1).flatMap(name => labels.map(label => name + ' · ' + label)), copy.survey];
+  const sources = [data.sources.monetaryVulnerability[1], vulnerableDefinition, vulnerableCountsSource].map((url, index) =>
+    '<a href="' + esc(url) + '">' + esc(copy.sources[index]) + '</a>').join(' · ');
+  return '<section class="archives" id="monetary-poverty-vulnerability"><h2>' + esc(copy.title) + '</h2><p>' + esc(copy.intro) +
+    '</p><ul class="legend">' + legend + '</ul><div class="figures">' + charts + '</div><p>' + esc(copy.gaps) +
+    '</p>' + copy.findings.map(finding => '<p>' + esc(finding) + '</p>').join('') + '<details><summary>' + esc(copy.table) +
+    '</summary>' + table(headers,tableRows,lang) + '</details><p>' + sources + '</p><p><a href="' + base +
+    'data/monetary-poverty-vulnerability.csv">' + esc(copy.download) + '</a></p></section>';
+}
+
 const route = { fr:'', ar:'ar/', en:'en/' };
 const names = { fr:'Français', ar:'العربية', en:'English' };
 for (const [lang, text] of Object.entries(translations)) {
@@ -643,6 +705,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="intro"><h1>' + esc(text.title) + '</h1><p>' + esc(text.intro) + '</p><div class="actions">',
     '<a class="button" href="' + base + 'assets/MoroccanPoverty.xlsx">' + esc(text.download) + '</a>',
     '<a href="#comparison">' + esc(text.comparison.jump) + '</a>',
+    '<a href="#monetary-poverty-vulnerability">' + esc(text.vulnerabilityPair.title) + '</a>',
     '<a href="#province-poverty">' + esc(text.provinces.title) + '</a>',
     '<a href="#province-deprivations">' + esc(text.deprivations.title) + '</a>',
     '<a href="#province-residence-gaps">' + esc(text.residenceGaps.title) + '</a>',
@@ -663,6 +726,7 @@ for (const [lang, text] of Object.entries(translations)) {
     '<section class="archives" id="poverty-2000-2025"><h2>' + esc(text.modernTitle) + '</h2><p>' + esc(text.modernScope) +
       ' <a href="' + esc(data.sources.latestHcp[1]) + '">' + esc(text.latestHcpLabel) + '</a></p><div class="figures">' +
       modernKeys.map(key => figure(key,text,lang)).join('') + '</div></section>',
+    monetaryVulnerabilitySection(text,lang,base),
     provinceAtlas(text,lang,base),
     deprivationSection(text,lang,base),
     residenceSection(text,lang,base),
@@ -813,3 +877,14 @@ const gapContributionsCsv = [
 ];
 await writeFile(new URL('province-gap-summary.csv', csvFolder), '\uFEFF' + gapSummaryCsv.map(csvRow).join('\r\n') + '\r\n');
 await writeFile(new URL('province-gap-contributions.csv', csvFolder), '\uFEFF' + gapContributionsCsv.map(csvRow).join('\r\n') + '\r\n');
+
+const pairedCsv = [
+  ['year','urban_poverty_pct','urban_vulnerability_pct','rural_poverty_pct','rural_vulnerability_pct',
+    'survey','status','coverage_note','source_url'],
+  ...pairedRates.map(({ year, values, survey }) => [
+    year, ...(values ?? [null,null,null,null]), survey, values ? 'paired survey' : 'missing paired survey',
+    survey ? data.coverageNotes[survey] : 'No paired survey rates in the HCP comparison.',
+    values ? data.sources.monetaryVulnerability[1] : null,
+  ]),
+];
+await writeFile(new URL('monetary-poverty-vulnerability.csv', csvFolder), '\uFEFF' + pairedCsv.map(csvRow).join('\r\n') + '\r\n');

@@ -1,5 +1,19 @@
 {
   "fr": {
+    "vulnerabilityPair": {
+      "title": "Pauvreté et vulnérabilité monétaires en ville et à la campagne",
+      "intro": "Le HCP mesure la pauvreté en dessous du seuil monétaire national. La vulnérabilité concerne les personnes dont la dépense par habitant se situe entre ce seuil et une fois et demie ce seuil.",
+      "poverty": "Pauvreté monétaire", "vulnerability": "Vulnérabilité monétaire", "share": "Part de la population (%)",
+      "missing": "Pas de données d’enquête appariées", "change": "Changement d’enquête", "survey": "Enquête",
+      "gaps": "Les graphiques montrent cinq repères d’enquête. Les bandes signalent les années sans données appariées, notamment 2023–25. L’ENSR 2019 sur les revenus et l’ENNVM 2022–23 sur le niveau de vie utilisent des dispositifs différents.",
+      "findings": [
+        "Les deux taux ont reculé entre 2001 et 2019 dans les deux milieux. Ils sont ensuite remontés. Entre 2019 et 2022, la vulnérabilité a augmenté de 7,3 points en milieu rural et de 4,9 points en ville, contre 3,0 et 1,7 points pour la pauvreté.",
+        "En milieu rural, la pauvreté est passée de 9,5 % à 6,9 % entre 2014 et 2022. La vulnérabilité est restée presque stable, de 19,3 % à 19,2 %. En ville, elle est passée de 7,9 % à 9,5 % et la pauvreté de 1,6 % à 2,2 %.",
+        "L’écart rural–urbain de vulnérabilité est passé de 13,9 points en 2001 à 7,3 en 2019, puis à 9,7 en 2022. En 2022, le HCP estimait à 2,51 millions le nombre de personnes vulnérables en milieu rural et à 2,24 millions en ville."
+      ],
+      "table": "Afficher les taux et les années manquantes", "download": "Télécharger la comparaison (CSV)",
+      "sources": ["HCP, taux par milieu", "Définition de la vulnérabilité", "HCP, effectifs par milieu"]
+    },
     "gapMapAnalysis": {
       "title": "Quand l’écart d’IPM se resserre et que des privations persistent",
       "paragraphs": [
@@ -255,6 +269,20 @@
     "footer": "MoroccanPoverty · Archives, enquêtes et recensements"
   },
   "ar": {
+    "vulnerabilityPair": {
+      "title": "الفقر والهشاشة النقديان في الوسطين الحضري والقروي",
+      "intro": "تقيس المندوبية السامية للتخطيط الفقر تحت العتبة النقدية الوطنية. وتشمل الهشاشة الأشخاص الذين يقع إنفاق الفرد لديهم بين هذه العتبة ومرة ونصف قيمتها.",
+      "poverty": "الفقر النقدي", "vulnerability": "الهشاشة النقدية", "share": "نسبة السكان (%)",
+      "missing": "لا تتوفر بيانات مسحية مقترنة", "change": "تغير المسح", "survey": "المسح",
+      "gaps": "تعرض الرسوم خمس نقاط مسحية. وتشير الأشرطة إلى السنوات التي لا تتوفر فيها بيانات مقترنة، ومنها 2023–25. ويستخدم مسح مصادر الدخل 2019 ومسح مستوى المعيشة 2022–23 أداتين مختلفتين.",
+      "findings": [
+        "انخفض المعدلان في الوسطين بين 2001 و2019 ثم ارتفعا. ومن 2019 إلى 2022 زادت الهشاشة بـ7.3 نقاط قروياً و4.9 نقاط حضرياً، مقابل 3.0 و1.7 نقطة للفقر.",
+        "في الوسط القروي، انخفض الفقر من 9.5% عام 2014 إلى 6.9% عام 2022، فيما ظلت الهشاشة شبه مستقرة عند 19.3% ثم 19.2%. وفي المدن ارتفعت الهشاشة من 7.9% إلى 9.5%، والفقر من 1.6% إلى 2.2%.",
+        "تقلصت الفجوة بين القرى والمدن في معدل الهشاشة من 13.9 نقطة مئوية في 2001 إلى 7.3 في 2019، ثم ارتفعت إلى 9.7 في 2022. وقدّرت المندوبية عدد الأشخاص في وضعية هشاشة في 2022 بـ2.51 مليون في الوسط القروي و2.24 مليون في الوسط الحضري."
+      ],
+      "table": "عرض المعدلات والسنوات الناقصة", "download": "تنزيل المقارنة (CSV)",
+      "sources": ["معدلات المندوبية حسب الوسط", "تعريف الهشاشة", "أعداد المندوبية حسب الوسط"]
+    },
     "gapMapAnalysis": {
       "title": "تقلص فجوة المؤشر مع استمرار بعض أوجه الحرمان",
       "paragraphs": [
@@ -510,6 +538,20 @@
     "footer": "MoroccanPoverty · الأرشيف والبحوث والإحصاءات"
   },
   "en": {
+    "vulnerabilityPair": {
+      "title": "Monetary poverty and vulnerability in urban and rural Morocco",
+      "intro": "HCP measures poverty below the national monetary poverty line. Vulnerability covers people whose per-person spending is between that line and 1.5 times the line.",
+      "poverty": "Monetary poverty", "vulnerability": "Monetary vulnerability", "share": "Share of the population (%)",
+      "missing": "No paired survey data", "change": "Change in survey instrument", "survey": "Survey",
+      "gaps": "The charts show five survey benchmarks. Shading marks years without paired data, including 2023–25. The 2019 ENSR income survey and 2022–23 ENNVM living-standards survey use different instruments.",
+      "findings": [
+        "Both rates fell in urban and rural areas from 2001 to 2019 and rebounded by 2022. From 2019 to 2022, vulnerability rose by 7.3 percentage points in rural areas and 4.9 in urban areas. Poverty rose by 3.0 and 1.7 points, respectively.",
+        "Rural poverty fell from 9.5% in 2014 to 6.9% in 2022. Rural vulnerability stayed near its 2014 level, at 19.3% and 19.2%. In urban areas, vulnerability rose from 7.9% to 9.5% and poverty rose from 1.6% to 2.2%.",
+        "The rural–urban vulnerability gap narrowed from 13.9 percentage points in 2001 to 7.3 in 2019, then widened to 9.7 in 2022. HCP estimated 2.51 million vulnerable people in rural areas and 2.24 million in urban areas in 2022."
+      ],
+      "table": "Show rates and missing years", "download": "Download the paired data (CSV)",
+      "sources": ["HCP rates by residence", "Vulnerability definition", "HCP counts by residence"]
+    },
     "gapMapAnalysis": {
       "title": "Where deprivation gaps persisted as the MPI gap narrowed",
       "paragraphs": [

@@ -27,6 +27,34 @@ export const comparisonSources = {
 
 export const eventChangeScale = { min: -2, max: 1.5, majorUnit: 0.5 };
 
+export const vulnerabilityWindow = { first: 2000, last: 2025 };
+export const vulnerableDefinition = 'https://m.hcp.ma/methodologie-pauvrete-vulnerabilite_r497.html';
+export const vulnerableCountsSource = 'https://www.hcp.ma/file/244142/#page=256';
+
+export function monetaryVulnerabilityPairs(data) {
+  const byYear = new Map(data.monetary.filter(row => row[2] != null).map(row => [row[0], row]));
+  const pairs = new Map(data.monetaryVulnerability.map(([year, , urban, rural, survey]) => {
+    const poverty = byYear.get(year);
+    if (!poverty || poverty[4] !== survey) throw new Error('Unmatched monetary poverty survey for ' + year);
+    return [year, { year, values: [poverty[2], urban, poverty[3], rural], survey }];
+  }));
+  return Array.from({ length: vulnerabilityWindow.last - vulnerabilityWindow.first + 1 }, (_, index) => {
+    const year = vulnerabilityWindow.first + index;
+    return pairs.get(year) ?? { year, values: null, survey: null };
+  });
+}
+
+export function vulnerabilityGaps(pairs) {
+  const gaps = [];
+  for (const { year, values } of pairs) {
+    if (values) continue;
+    const previous = gaps.at(-1);
+    if (previous && previous.end === year - 1) previous.end = year;
+    else gaps.push({ start: year, end: year });
+  }
+  return gaps;
+}
+
 export function comparisonData(data) {
   const survey = [
     ...data.historicalDepf.slice(0, 2).map(row => [...row, 'historicalDepf']),

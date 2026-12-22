@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { FileBlob, SpreadsheetFile, Workbook } from '@oai/artifact-tool';
 import sharp from 'sharp';
 import { comparisonBreaks, comparisonData, comparisonGaps, comparisonSources, eventChangeScale, eventComparisons,
-  earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons } from './comparison-data.mjs';
+  earlyRankingSeries, laterRankingSeries, rankedUrban2007, rankEventComparisons, monetaryVulnerabilityPairs,
+  vulnerabilityGaps, vulnerabilityWindow, vulnerableDefinition, vulnerableCountsSource } from './comparison-data.mjs';
 import { loadProvinceMaps, nationalProvinceRates, provinceSources, renderProvinceAtlas, workbookAtlas } from './province-maps.mjs';
 import { indicatorDimensions, loadProvinceDeprivations } from './province-deprivations.mjs';
 import { decomposeResidenceGaps, gapDriverMapViews, gapTolerance, levelColors, loadProvinceResidence, trendColors } from './province-residence.mjs';
@@ -150,6 +151,7 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Supplemental monetary', 2004, 2021, 'Mapping, imputation and COVID panel estimates', 'National, urban, rural', 8],
   ['ONDH household panel', 2012, 2017, 'Absolute poverty in the ONDH household panel', 'National, urban, rural', 4],
   ['Monetary vulnerability', 2001, 2022, 'Above the poverty line and below 1.5 times it', 'National, urban, rural', 5],
+  ['Poverty and vulnerability', 2001, 2022, 'Paired survey rates with missing years', 'Urban and rural', 5],
   ['Extreme poverty 1.90', 2014, 2022, 'HCP $1.90/day PPP extreme poverty', 'National, urban, rural', 3],
   ['Survey multidimensional', 2001, 2022, 'HCP survey-based deprivation headcount', 'National, urban, rural', 3],
   ['Census poverty 2004–14', 2004, 2014, 'HCP 2017 census release', 'National, urban, rural', 2],
@@ -167,7 +169,7 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Gap driver details', 2014, 2024, 'Indicator contributions to rural–urban MPI gap changes', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A39').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A40').values = [['Each data tab includes source links and coverage notes.']];
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -518,6 +520,68 @@ ratesTab('monetaryVulnerability', 'Monetary vulnerability', 'Vulnerability to mo
   'Share with spending per person between the national poverty line and 1.5 times that line.',
   'HCP Social Indicators, Table 6.19. The 2019 survey and 2022–23 survey differ in design.',
 ], { ceiling: 35 });
+const paired = monetaryVulnerabilityPairs(data);
+const observedPairs = paired.filter(point => point.values);
+const pairedGaps = vulnerabilityGaps(paired);
+const pairedTab = sheet('Poverty and vulnerability', 'Monetary poverty and vulnerability by residence', [
+  'Poverty is below the applicable poverty line. Vulnerability covers spending per person between the line and 1.5 times the line.',
+  'Gold diamonds mark missing-year midpoints. Gray crosses mark survey instrument changes. Rate markers represent five HCP benchmarks.',
+  'Rural poverty fell from 9.5% in 2014 to 6.9% in 2022. Rural vulnerability stayed near 19%, moving from 19.3% to 19.2%.',
+  'Urban poverty rose from 1.6% in 2014 to 2.2% in 2022. Urban vulnerability rose from 7.9% to 9.5%. These benchmark differences are descriptive.',
+], [11, 15, 16, 15, 16, 16, 16, 17, 17, 26, 65]);
+const pairedHeaders = ['Urban poverty', 'Urban vulnerability', 'Rural poverty', 'Rural vulnerability'];
+const pairedHeaderRow = 34;
+const pairedFirst = pairedHeaderRow + 1;
+const pairedLast = pairedHeaderRow + paired.length;
+table(pairedTab, ['Year', ...pairedHeaders, 'Urban vulnerability minus poverty', 'Rural vulnerability minus poverty',
+  'Poverty rural minus urban', 'Vulnerability rural minus urban', 'Survey', 'Coverage note'],
+  paired.map(({ year, values, survey }) => [year, ...(values ?? [null, null, null, null]), null, null, null, null,
+    survey, survey ? data.coverageNotes[survey] : 'Data gap. No paired rates in HCP Table 6.19.']),
+  { headerRow: pairedHeaderRow, frozenRows: 6 });
+pairedTab.getRange('B' + pairedFirst + ':E' + pairedLast).setNumberFormat(percent);
+const pairedDifferences = pairedTab.getRange('F' + pairedFirst + ':I' + pairedLast);
+pairedDifferences.formulas = paired.map((_, index) => {
+  const row = pairedFirst + index;
+  return [['C','B'], ['E','D'], ['D','B'], ['E','C']].map(([end, start]) =>
+    '=IF(COUNT(' + start + row + ',' + end + row + ')=2,ROUND(' + end + row + '-' + start + row + ',1),"")');
+});
+pairedDifferences.setNumberFormat(change);
+pairedTab.getRange('A34:K34').format.rowHeight = 46;
+pairedTab.getRange('K' + pairedFirst + ':K' + pairedLast).format.wrapText = true;
+paired.forEach(({ values }, index) => {
+  const row = pairedFirst + index;
+  const range = pairedTab.getRange('A' + row + ':K' + row);
+  if (values) range.format.rowHeight = 37;
+  else range.format.fill = '#F1E9D7';
+});
+source(pairedTab, 'monetaryVulnerability', 31, 'A', 'HCP Table 6.19 (paired rates)');
+sourceLink(pairedTab, 32, 'A', 'HCP definition of poverty and vulnerability', vulnerableDefinition);
+sourceLink(pairedTab, 33, 'A', 'HCP Table 6.17 (estimated people affected)', vulnerableCountsSource);
+pairedTab.getRange('F31').values = [['In 2022 the HCP estimated 2.51 million vulnerable people in rural areas and 2.24 million in urban areas.']];
+
+const pairedChart = plot(pairedTab, 'scatter', 'Share of residents at each survey benchmark', 'A8', 'K30');
+pairedChart.xAxis = { min: vulnerabilityWindow.first, max: vulnerabilityWindow.last, majorUnit: 5,
+  numberFormatCode: '0', numberFormatSourceLinked: false };
+pairedChart.yAxis = { min: 0, max: 39, majorUnit: 5, numberFormatCode: '0"%"', numberFormatSourceLinked: false };
+pairedTab.getRange('N7:R7').values = [['Year', ...pairedHeaders]];
+pairedTab.getRange('N8:R' + (7 + observedPairs.length)).formulas = observedPairs.map(({ year }) =>
+  ['A', 'B', 'C', 'D', 'E'].map(col => '=' + col + (pairedFirst + year - vulnerabilityWindow.first)));
+const surveyChanges = observedPairs.slice(1).map(({ year }) => [year, 36]);
+pairedTab.getRange('S7:T' + (7 + pairedGaps.length)).values = [
+  ['Gap midpoint', 'Marker height'], ...pairedGaps.map(({ start, end }) => [(start + end) / 2, 38]),
+];
+pairedTab.getRange('U7:V' + (7 + surveyChanges.length)).values = [['Survey change', 'Marker height'], ...surveyChanges];
+workbook.recalculate();
+const pairedStyles = [
+  { symbol: 'circle', color: '#146759' }, { symbol: 'square', color: '#8B4E89' },
+  { symbol: 'triangle', color: '#478A79' }, { symbol: 'diamond', color: '#B473AF' },
+];
+pairedHeaders.forEach((label, index) =>
+  series(pairedTab, pairedChart, label, 'N', ['O','P','Q','R'][index], 8, 7 + observedPairs.length, index, true, pairedStyles[index]));
+series(pairedTab, pairedChart, 'Missing years (midpoint)', 'S', 'T', 8, 7 + pairedGaps.length, 0, true,
+  { symbol: 'diamond', color: '#A18249', size: 8 });
+series(pairedTab, pairedChart, 'Survey instrument change', 'U', 'V', 8, 7 + surveyChanges.length, 0, true,
+  { symbol: 'x', color: '#59646B', size: 8 });
 ratesTab('extremePoverty', 'Extreme poverty 1.90', 'Extreme poverty at HCP’s $1.90 PPP line', [
   'Earlier international threshold as used by HCP. The urban 2019 zero is printed as zero in the source.',
   'Figures are shown at the table’s published precision.',
@@ -919,7 +983,12 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 23);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 24);
+const savedPairs = saved.worksheets.getItem('Poverty and vulnerability');
+assert.deepEqual(savedPairs.getRange('B' + pairedFirst + ':E' + pairedLast).values,
+  paired.map(({ values }) => values ?? [null, null, null, null]));
+assert.deepEqual(savedPairs.getRange('F57:I57').values, [[7.3, 12.3, 4.7, 9.7]]);
+assert.equal(savedPairs.charts.items[0].series.items.length, 6);
 const savedDrivers = saved.worksheets.getItem('Gap driver details');
 const computedDrivers = savedDrivers.getRange('J' + detailStart + ':M' + detailLast).values;
 assert.equal(computedDrivers.length, 760);
@@ -1023,7 +1092,7 @@ if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
     ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],
     ['MPI dimensions', 'A1:M35'], ['MPI indicators', 'A1:N41'], ['Residence dimension gaps', 'A1:K60'],
-    ['Gap drivers', 'A1:M36'], ['Gap driver maps', 'A1:K32']]) {
+    ['Gap drivers', 'A1:M36'], ['Gap driver maps', 'A1:K32'], ['Poverty and vulnerability', 'A1:K42']]) {
     const preview = await workbook.render({ sheetName: name, range, format: 'png', headers: false });
     await writeFile(new URL('preview-' + name + '.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
   }
