@@ -15,6 +15,8 @@
     "provincePrompt": "Cliquez sur un territoire ou choisissez-le dans la liste.",
     "rateLabel": "Taux de pauvreté multidimensionnelle",
     "countLabel": "Nombre estimé de personnes touchées",
+    "mapChange": "Variation",
+    "mapPoints": "pts de %",
     "source": "HCP · Cartographie de la pauvreté multidimensionnelle (2025), RGPH 2024.",
     "geometry": "Fond de carte geoBoundaries · © OpenStreetMap contributors.",
     "rate": {
@@ -46,6 +48,8 @@
     "provincePrompt": "اضغط على الخريطة أو اختر من القائمة.",
     "rateLabel": "معدل الفقر متعدد الأبعاد",
     "countLabel": "العدد التقديري للأشخاص المتأثرين",
+    "mapChange": "التغير",
+    "mapPoints": "نقطة مئوية",
     "source": "المندوبية السامية للتخطيط · خرائط الفقر متعدد الأبعاد (2025)، إحصاء 2024.",
     "geometry": "الخريطة الأساسية من geoBoundaries · © مساهمو OpenStreetMap.",
     "rate": {
@@ -77,6 +81,8 @@
     "provincePrompt": "Select an area on the map or from the list.",
     "rateLabel": "Multidimensional poverty rate",
     "countLabel": "Estimated people affected",
+    "mapChange": "Change",
+    "mapPoints": "pp",
     "source": "HCP · Multidimensional poverty mapping (2025), 2024 population census.",
     "geometry": "Map boundaries from geoBoundaries · © OpenStreetMap contributors.",
     "rate": {

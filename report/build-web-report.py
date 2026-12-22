@@ -136,16 +136,25 @@ def interactive_map(lang, kind, anchor, geography):
     copy = HIGHLIGHTS[lang]
     shapes = []
     options = []
+    comparisons = [('2014', '2014'), ('2024', '2024'), ('Change', copy['mapChange'])]
+    fields = [metric + period for period, _ in comparisons for metric in ('rate', 'count')]
     for province in sorted(geography['provinces'], key=lambda item: item['labels'][lang]['name'].casefold()):
         code = escape(province['code'])
         entry = province['labels'][lang]
-        name, rate, count = (escape(entry[key]) for key in ('name', 'rate', 'count'))
+        name = escape(entry['name'])
         shapes.append(f'<g data-province="{code}"><title>{name}</title>'
                       f'<use href="#map-shape-{code}" fill="{province["colors"][kind]}"/></g>')
-        options.append(f'<option value="{code}" data-rate="{rate}" data-count="{count}">{name}</option>')
+        values = ' '.join(f'data-{key.lower()}="{escape(entry[key])}"' for key in fields)
+        options.append(f'<option value="{code}" {values}>{name}</option>')
     legend = ''.join(f'<li><span style="background:{color}" aria-hidden="true"></span>{escape(label)}</li>'
                      for color, label in zip(geography['legends'][kind], copy[kind]['legend']))
     selector = f'{anchor}-select'
+    rows = []
+    for period, label in comparisons:
+        unit = f' <span class="map-unit">{escape(copy["mapPoints"])}</span>' if period == 'Change' else ''
+        rows.append(f'<tr><th scope="row">{escape(label)}</th>'
+                    f'<td><bdi data-value="rate{period.lower()}"></bdi>{unit}</td>'
+                    f'<td><bdi data-value="count{period.lower()}"></bdi></td></tr>')
     return (f'<div class="interactive-map" hidden>'
             f'<label for="{selector}">{escape(copy["selectProvince"])}</label>'
             f'<select id="{selector}"><option value="">{escape(copy["selectProvince"])}</option>{"".join(options)}</select>'
@@ -154,8 +163,8 @@ def interactive_map(lang, kind, anchor, geography):
             f'{"".join(shapes)}</svg>'
             f'<div class="map-values" hidden><div class="map-popover-heading"><strong class="map-area"></strong>'
             f'<button type="button" class="map-popover-close" aria-label="{escape(copy["closeMap"])}">×</button></div>'
-            f'<dl><dt>{escape(copy["rateLabel"])}</dt><dd><bdi class="map-rate"></bdi></dd>'
-            f'<dt>{escape(copy["countLabel"])}</dt><dd><bdi class="map-count"></bdi></dd></dl>'
+            f'<table><thead><tr><td></td><th scope="col">{escape(copy["rateLabel"])}</th>'
+            f'<th scope="col">{escape(copy["countLabel"])}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
             f'</div></div><ul class="atlas-legend">{legend}</ul>'
             f'<div class="map-announcement" role="status"></div></div>')
 
@@ -337,8 +346,8 @@ def write_edition(lang, geography):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=map-popovers">
-<script src="{base}report-reader.js?v=map-popovers" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-comparison">
+<script src="{base}report-reader.js?v=map-comparison" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>

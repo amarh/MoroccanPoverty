@@ -31,11 +31,9 @@ for (const map of document.querySelectorAll('.interactive-map')) {
   const details = map.querySelector('.map-values');
   const announcement = map.querySelector('.map-announcement');
   const close = map.querySelector('.map-popover-close');
-  const fields = {
-    name: details.querySelector('.map-area'),
-    rate: details.querySelector('.map-rate'),
-    count: details.querySelector('.map-count'),
-  };
+  const name = details.querySelector('.map-area');
+  const fields = details.querySelectorAll('[data-value]');
+  const headers = [...details.querySelectorAll('thead th')].map(header => header.textContent);
   let selected;
 
   function positionPopover(point) {
@@ -58,17 +56,16 @@ for (const map of document.querySelectorAll('.interactive-map')) {
     selected?.classList.remove('selected-province');
     selected = svg.querySelector('[data-province="' + option.value + '"]');
     selected?.classList.add('selected-province');
-    fields.name.textContent = option.value ? option.textContent : '';
-    fields.rate.textContent = option.dataset.rate ?? '';
-    fields.count.textContent = option.dataset.count ?? '';
+    name.textContent = option.value ? option.textContent : '';
+    for (const field of fields) field.textContent = option.dataset[field.dataset.value] ?? '';
     details.hidden = !option.value;
     if (selected) {
       const zone = selected.getBoundingClientRect();
       positionPopover(point ?? { clientX: zone.left + zone.width / 2, clientY: zone.top + zone.height / 2 });
     }
-    announcement.textContent = option.value
-      ? [fields.name.textContent, ...[...details.querySelectorAll('dt, dd')].map(field => field.textContent)].join('. ')
-      : '';
+    announcement.textContent = option.value ? [name.textContent, ...[...details.querySelectorAll('tbody tr')].map(row =>
+      [row.cells[0].textContent, ...headers.map((header, index) => header + ' ' + row.cells[index + 1].textContent)].join(', ')
+    )].join('. ') : '';
   }
 
   function clearProvince() {
