@@ -10,6 +10,7 @@ const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
 const eventWindows = JSON.parse(await readFile(new URL('data/event-windows.json', import.meta.url), 'utf8'));
 const translations = JSON.parse(await readFile(new URL('site-text.json', import.meta.url), 'utf8'));
+const webHighlights = JSON.parse(await readFile(new URL('report/website-highlights.json', import.meta.url), 'utf8'));
 const root = new URL('docs/', import.meta.url);
 const colors = ['#087467', '#275993', '#AA4C2E'];
 const symbols = ['●', '◆', '▲'];
@@ -715,7 +716,9 @@ for (const [lang, text] of Object.entries(translations)) {
     '<a href="#poverty-2000-2025">' + esc(text.modernTitle) + '</a>',
     '<a href="https://github.com/amarh/MoroccanPoverty">' + esc(text.repo) + '</a></div></section>',
     '<section class="archives" id="report"><h2>' + esc(text.report.title) + '</h2><p>' + esc(text.report.summary) +
-      '</p><p class="actions"><a class="button" href="report/">' + esc(text.report.read) + '</a><a href="' +
+      '</p><p class="actions"><a class="button" href="report/">' + esc(text.report.read) +
+      '</a><a href="report/#summary">' + esc(webHighlights[lang].summaryLink) +
+      '</a><a href="report/#maps-2024">' + esc(webHighlights[lang].mapsLink) + '</a><a href="' +
       base + 'assets/reports/' + esc(text.report.file) + '.pdf">PDF</a><a href="' + base +
       'assets/reports/' + esc(text.report.file) + '.docx">Word (.docx)</a></p></section>',
     '<section class="archives" id="comparison"><h2>' + esc(text.comparison.title) + '</h2>' +

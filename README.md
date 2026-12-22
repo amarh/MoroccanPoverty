@@ -25,4 +25,4 @@ Run `node build-site.mjs` to rebuild the site, static charts and CSV tables. Run
 
 The report sources are in `report/`. After rebuilding the website, run `node report/capture-figures.mjs` with Playwright and Edge available, then `python report/build-report.py` with python-docx, lxml and Pillow. On Windows with Microsoft Word available, `report/export-pdf.ps1` updates page references in the editable files and exports the PDFs to `docs/assets/reports/`.
 
-Run `python report/build-web-report.py` to rebuild the HTML report editions and their figures from the published Word files. The reader requires no browser-side document conversion.
+Run `node report/export-2024-maps.mjs` with Sharp available to regenerate the six standalone map images. Run `python report/build-web-report.py` to rebuild the HTML report editions from the published Word files and the localized executive summaries in `report/website-highlights.json`.

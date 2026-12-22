@@ -46,6 +46,10 @@
 .report-text .figure-notes { border-top: 1px solid var(--report-rule); margin-block-start: .6rem; padding-block-start: .35rem; }
 .report-text .figure-notes p, .report-text .table-note, .report-text .source-notes li { font-size: .94rem; color: var(--report-muted); }
 .report-text .figure-notes p { margin-block: .35rem; }
+.standalone-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.report-text .standalone-maps figure { margin-block: .25rem .75rem; }
+.standalone-map { display: block; }
+.standalone-map span { display: block; border-top: 1px solid var(--report-rule); padding-block-start: .7rem; font-size: .9rem; }
 .report-text :is(section, figure, h3, li, sup) { scroll-margin-top: 1.35rem; }
 .report-text :is(figure, .source-notes li):target { outline: 2px solid #9aaf9f; outline-offset: 4px; }
 .report-text .table-scroll { margin-block: .6rem .3rem; border: 1px solid var(--report-rule); border-radius: .3rem; background: white; }
@@ -57,6 +61,7 @@
 .report-text .source-notes li { max-width: 88ch; margin-block: .75rem; line-height: 1.6; }
 .report-text a { overflow-wrap: anywhere; }
 .report-footer .report-wrap { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
+@media (max-width: 570px) { .standalone-maps { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 840px) {
   .report-wrap { width: min(100% - 2rem, 690px); }
   .report-cover-grid, .report-layout { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; }

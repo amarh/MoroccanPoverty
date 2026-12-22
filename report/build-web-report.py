@@ -20,6 +20,7 @@ SITE = 'https://amarh.github.io/MoroccanPoverty/'
 PROJECT = 'https://github.com/amarh/MoroccanPoverty'
 SITE_TEXT = json.loads((ROOT / 'site-text.json').read_text(encoding='utf-8'))
 REPORT_LABELS = json.loads((ROOT / 'report/labels.json').read_text(encoding='utf-8'))
+HIGHLIGHTS = json.loads((ROOT / 'report/website-highlights.json').read_text(encoding='utf-8'))
 EDITIONS = {'fr': 'report/', 'ar': 'ar/report/', 'en': 'en/report/'}
 LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
 SECTIONS = (
@@ -60,6 +61,10 @@ def links(entries):
     return '<ul>' + ''.join('<li>' + link('#' + target, title) + '</li>' for target, title in entries) + '</ul>'
 
 
+def note_ref(number):
+    return f'<sup id="ref-{number}"><a href="#note-{number}" role="doc-noteref">{number}</a></sup>'
+
+
 def inline(node, part, base):
     """Keep Word run formatting, original hyperlinks and cross-linked footnotes."""
     output = []
@@ -75,7 +80,7 @@ def inline(node, part, base):
                     fragments.append(' ')
                 elif item.tag == qn('w:footnoteReference'):
                     number = int(item.get(qn('w:id')))
-                    fragments.append(f'<sup id="ref-{number}"><a href="#note-{number}" role="doc-noteref">{number}</a></sup>')
+                    fragments.append(note_ref(number))
             content = ''.join(fragments)
             for word, tag in (('b', 'strong'), ('i', 'em')):
                 props = child.find(qn('w:rPr'))
@@ -125,6 +130,26 @@ def image_html(asset, high_priority=False):
             f'{loading} decoding="async">')
 
 
+def map_gallery(lang, base):
+    copy = HIGHLIGHTS[lang]
+    cards = []
+    for kind, file in [('rate', 'poverty-rate-2024.png'), ('count', 'people-affected-2024.png')]:
+        map_copy = copy[kind]
+        path = f'assets/reports/maps-2024/{lang}/{file}'
+        if not (DOCS / path).is_file():
+            raise FileNotFoundError(f'{path}. Run node report/export-2024-maps.mjs to build the maps.')
+        asset = (base + path, 1920, 1995, map_copy['subtitle'] + '. ' + map_copy['note'])
+        anchor = file.removesuffix('.png')
+        cards.append(
+            f'<figure id="{anchor}"><figcaption><h3>{escape(map_copy["title"])}</h3></figcaption>'
+            f'<a href="{escape(asset[0])}" class="standalone-map" '
+            f'aria-label="{escape(map_copy["title"] + ". " + copy["open"])}">'
+            f'{image_html(asset)}<span>{escape(copy["open"])}</span></a></figure>'
+        )
+    return (f'<section id="maps-2024"><h2>{escape(copy["mapsTitle"])}</h2>'
+            f'<div class="standalone-maps">{"".join(cards)}</div></section>')
+
+
 def table_html(table, label_id, base, plain_dates=False):
     rows = []
     for i, row in enumerate(table.rows):
@@ -169,6 +194,8 @@ def article(doc, lang, base):
     section = None
     lead = None
     cover = []
+    summary = HIGHLIGHTS[lang]['summary']
+    summary_index = 0
     for block in contents:
         if not isinstance(block, Paragraph):
             if section != 'timeline':
@@ -180,6 +207,11 @@ def article(doc, lang, base):
         if style == 'Heading1' and mark.startswith('sec_'):
             if section:
                 fragments.append('</section>')
+            if section == 'summary':
+                if summary_index != len(summary):
+                    raise ValueError('The website summary and Word citation paragraphs do not match.')
+                fragments.append(map_gallery(lang, base))
+                index['chapters'].append(('maps-2024', HIGHLIGHTS[lang]['mapsTitle']))
             section = SECTIONS[int(mark.split('_')[1]) - 1]
             index['chapters'].append((section, block.text))
             fragments.append(f'<section id="{section}"><h2 id="{section}-heading">{body_text(block, base)}</h2>')
@@ -208,6 +240,10 @@ def article(doc, lang, base):
                 raise ValueError(f'Unrecognized caption bookmark {mark}')
         elif style == 'Heading2':
             fragments.append(f'<h3>{body_text(block, base)}</h3>')
+        elif section == 'summary' and style == 'Normal' and block.text.strip():
+            citations = ''.join(note_ref(ref.get(qn('w:id'))) for ref in block._p.xpath('.//w:footnoteReference'))
+            fragments.append(f'<p>{escape(summary[summary_index])}{citations}</p>')
+            summary_index += 1
         elif style in {'Normal', 'Small', 'SourceEntry'}:
             text = body_text(block, base)
             if text.strip():
@@ -215,7 +251,7 @@ def article(doc, lang, base):
                 fragments.append(f'<p{css}>{text}</p>')
         elif style not in {'Heading1', 'IndexEntry'}:
             raise ValueError(f'Unrecognized paragraph style {style} in {section}')
-    expected = [13, 19, 10]
+    expected = [len(SECTIONS) + 1, 19, 10]
     counts = [len(items) for items in index.values()]
     if counts != expected:
         raise ValueError(f'Unexpected chapter, figure or table count for {lang}: {counts}')
