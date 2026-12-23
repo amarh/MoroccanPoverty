@@ -75,13 +75,16 @@ function connectPovertyMap(map) {
     name.textContent = option.value ? option.textContent : '';
     for (const field of fields) field.textContent = option.dataset[field.dataset.value] ?? '';
     details.hidden = !option.value;
-    if (selected) {
-      const zone = selected.getBoundingClientRect();
-      positionPopover(point ?? { clientX: zone.left + zone.width / 2, clientY: zone.top + zone.height / 2 });
-    }
+    repositionPopover(point);
     announcement.textContent = announce && option.value ? [name.textContent, ...[...details.querySelectorAll('tbody tr')].map(row =>
       [row.cells[0].textContent, ...headers.map((header, index) => header + ' ' + row.cells[index + 1].textContent)].join(', ')
     )].join('. ') : '';
+  }
+
+  function repositionPopover(point) {
+    if (!selected || details.hidden) return;
+    const zone = selected.getBoundingClientRect();
+    positionPopover(point ?? { clientX: zone.left + zone.width / 2, clientY: zone.top + zone.height / 2 });
   }
 
   function shareProvince(code, point) {
@@ -108,7 +111,7 @@ function connectPovertyMap(map) {
     if (event.key === 'Escape' && !details.hidden) shareProvince('');
   });
   map.hidden = false;
-  return { element: map, updateMapPeriod, updateProvince };
+  return { element: map, svg, updateMapPeriod, updateProvince, repositionPopover };
 }
 
 const povertyMaps = [...document.querySelectorAll('#maps-2024 .interactive-map')].map(connectPovertyMap);
@@ -116,6 +119,96 @@ for (const map of povertyMaps) {
   map.updateMapPeriod('2024');
   map.updateProvince('');
 }
+
+function connectMapViewport(maps, controls) {
+  const extent = maps[0].svg.viewBox.baseVal;
+  const { width, height } = extent;
+  const fullView = { x: extent.x, y: extent.y, scale: 1 };
+  let view = fullView;
+  const out = controls.querySelector('[data-zoom="out"]');
+  const plus = controls.querySelector('[data-zoom="in"]');
+  const reset = controls.querySelector('[data-zoom="reset"]');
+  const readout = controls.querySelector('output');
+  const percent = new Intl.NumberFormat(document.documentElement.lang, { style: 'percent' });
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function setView(next) {
+    const scale = clamp(next.scale, 1, 8);
+    const visibleWidth = width / scale;
+    const visibleHeight = height / scale;
+    view = {
+      x: clamp(next.x, fullView.x, fullView.x + width - visibleWidth),
+      y: clamp(next.y, fullView.y, fullView.y + height - visibleHeight),
+      scale,
+    };
+    for (const map of maps) {
+      map.svg.setAttribute('viewBox', [view.x, view.y, visibleWidth, visibleHeight].join(' '));
+      map.svg.classList.toggle('map-pannable', scale > 1);
+      map.repositionPopover();
+    }
+    readout.value = percent.format(scale);
+    out.disabled = reset.disabled = scale <= 1;
+    plus.disabled = scale >= 8;
+  }
+
+  function zoomBy(factor) {
+    const { x, y, scale } = view;
+    const visibleWidth = width / scale;
+    const visibleHeight = height / scale;
+    const zone = maps[0].svg.querySelector('.selected-province')?.getBBox();
+    const centerX = zone ? zone.x + zone.width / 2 : x + visibleWidth / 2;
+    const centerY = zone ? zone.y + zone.height / 2 : y + visibleHeight / 2;
+    const anchorX = centerX >= x && centerX <= x + visibleWidth ? centerX : x + visibleWidth / 2;
+    const anchorY = centerY >= y && centerY <= y + visibleHeight ? centerY : y + visibleHeight / 2;
+    const next = clamp(scale * factor, 1, 8);
+    setView({ x: anchorX - (anchorX - x) * scale / next,
+      y: anchorY - (anchorY - y) * scale / next, scale: next });
+  }
+
+  for (const { svg } of maps) {
+    let drag;
+    let moved = false;
+    svg.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      moved = false;
+      if (view.scale > 1) drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        view, bounds: svg.getBoundingClientRect() };
+    });
+    svg.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) {
+        moved = true;
+        svg.setPointerCapture(event.pointerId);
+        svg.classList.add('map-dragging');
+      }
+      const { view: initial, bounds } = drag;
+      setView({ x: initial.x - dx * width / (bounds.width * initial.scale),
+        y: initial.y - dy * height / (bounds.height * initial.scale), scale: initial.scale });
+    });
+    function stopDrag(event) {
+      if (event.type === 'lostpointercapture' && event.target !== svg) return;
+      if (drag?.id !== event.pointerId) return;
+      drag = undefined;
+      svg.classList.remove('map-dragging');
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(type, stopDrag);
+    svg.addEventListener('pointerleave', () => { if (!moved) drag = undefined; });
+    svg.addEventListener('click', event => {
+      if (moved) event.stopImmediatePropagation();
+    }, true);
+  }
+  plus.addEventListener('click', () => zoomBy(1.5));
+  out.addEventListener('click', () => zoomBy(1 / 1.5));
+  reset.addEventListener('click', () => setView(fullView));
+  window.addEventListener('resize', () => maps.forEach(map => map.repositionPopover()));
+  controls.hidden = false;
+}
+
+const zoomControls = document.querySelector('.map-zoom');
+if (zoomControls && povertyMaps.length) connectMapViewport(povertyMaps, zoomControls);
 
 const mapDialog = document.querySelector('.map-dialog');
 if (mapDialog && typeof mapDialog.showModal === 'function') {

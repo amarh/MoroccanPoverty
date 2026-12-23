@@ -50,6 +50,13 @@
 .maps-main { padding-block: clamp(1.3rem, 3vw, 2.7rem); }
 .maps-page .maps-main h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
 .maps-page .map-canvas { max-width: 420px; }
+.map-zoom { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.map-zoom[hidden] { display: none; }
+.map-zoom button { border: 1px solid var(--report-rule); border-radius: .3rem; padding: .4rem .65rem; min-inline-size: 2.5rem; min-block-size: 2.5rem; font: inherit; color: var(--report-accent); background: var(--white); }
+.map-zoom button:not(:disabled) { cursor: pointer; }
+.map-zoom button:disabled { opacity: .55; }
+.map-zoom output { min-inline-size: 3rem; text-align: center; font-variant-numeric: tabular-nums; }
+.report-text .map-pan-tip { margin: 0; font-size: .88rem; color: var(--report-muted); }
 .report-text .standalone-maps figure { margin-block: .25rem .75rem; }
 .interactive-map label { display: block; font-size: .9rem; font-weight: 600; margin-block-end: .25rem; }
 .interactive-map select { width: 100%; padding: .35rem; font: inherit; }
@@ -65,6 +72,8 @@
 .report-text .map-change-period { margin: .4rem 0; font-size: .85rem; text-align: center; }
 .map-canvas { position: relative; max-width: 360px; margin: .55rem auto; }
 .interactive-map svg { display: block; width: 100%; }
+.interactive-map svg.map-pannable { touch-action: none; cursor: grab; }
+.interactive-map svg.map-dragging, .interactive-map svg.map-dragging [data-province] { cursor: grabbing; }
 .interactive-map [data-province] { cursor: pointer; }
 .interactive-map use { stroke: white; stroke-width: .75; }
 .interactive-map :is([data-province]:hover, .selected-province) use { stroke: #142f2a; stroke-width: 2; }

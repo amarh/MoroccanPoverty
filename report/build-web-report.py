@@ -218,6 +218,12 @@ def map_gallery(lang, base, geography):
     return (f'<section id="maps-2024"><h1>{title}</h1>'
             f'<p>{escape(copy["mapsSync"])}</p>'
             f'<p>{offline}</p>'
+            f'<div class="map-zoom" role="group" aria-label="{escape(copy["mapZoom"])}" aria-describedby="map-pan-tip" hidden>'
+            f'<button type="button" data-zoom="out" aria-label="{escape(copy["mapZoomOut"])}" disabled>−</button>'
+            f'<output>100%</output>'
+            f'<button type="button" data-zoom="in" aria-label="{escape(copy["mapZoomIn"])}">+</button>'
+            f'<button type="button" data-zoom="reset" disabled>{escape(copy["mapZoomReset"])}</button>'
+            f'<p class="map-pan-tip" id="map-pan-tip">{escape(copy["mapPan"])}</p></div>'
             f'<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>{paths}</defs></svg>'
             f'<div class="standalone-maps">{"".join(cards)}</div>'
             f'<dialog class="map-dialog" aria-labelledby="map-dialog-title">'
@@ -378,8 +384,8 @@ def write_edition(lang):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=standalone-maps">
-<script src="{base}report-reader.js?v=linked-maps" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-zoom">
+<script src="{base}report-reader.js?v=map-zoom" defer></script>
 </head>
 <body id="top" class="report-reader">
 <a class="skip-report" href="#summary">{escape(copy['skip'])}</a>
@@ -450,8 +456,8 @@ def write_maps_page(lang, geography):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{MAP_EDITIONS['fr']}">
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=standalone-maps">
-<script src="{base}report-reader.js?v=linked-maps" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=map-zoom">
+<script src="{base}report-reader.js?v=map-zoom" defer></script>
 </head>
 <body id="top" class="report-reader maps-page">
 <header class="report-masthead">
