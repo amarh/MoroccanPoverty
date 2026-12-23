@@ -450,9 +450,9 @@ def write_maps_page(lang, geography):
         share_metadata = f'''<meta property="og:type" content="website">
 <meta property="og:locale" content="fr_MA">
 <meta property="og:url" content="{SITE}{path}">
-<meta property="og:title" content="Carte interactive de la pauvreté au Maroc">
-<meta property="og:description" content="Explorez les taux de pauvreté multidimensionnelle et le nombre de personnes touchées par province en 2014 et en 2024.">
-<meta property="og:image" content="{SITE}assets/maps/Taux-de-pauvrete-2024-partage.png">
+<meta property="og:title" content="Clique-moi pour voir la carte interactive de pauvreté du Maroc">
+<meta property="og:description" content="Pauvreté multidimensionnelle par province en 2014 et en 2024. © Amar Hammouche.">
+<meta property="og:image" content="{SITE}assets/maps/Taux-de-pauvrete-2024-partage.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
