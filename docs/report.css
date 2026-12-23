@@ -50,6 +50,26 @@
 .maps-main { padding-block: clamp(1.3rem, 3vw, 2.7rem); }
 .maps-page .maps-main h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
 .maps-page .map-canvas { max-width: 420px; }
+.inequality-controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem .7rem; }
+.inequality-controls label { flex: 1 1 10rem; font-weight: 650; }
+.inequality-controls select { display: block; width: 100%; margin-block-start: .3rem; padding: .55rem; font: inherit; }
+.inequality-controls[hidden], .inequality-controls label[hidden], .inequality-visual [data-legend][hidden] { display: none; }
+.inequality-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; }
+.inequality-visual, .inequality-detail { background: white; border: 1px solid var(--report-rule); border-radius: .45rem; padding: 1rem; }
+.inequality-map { display: block; width: min(100%, 490px); margin-inline: auto; }
+.inequality-map [data-region] { cursor: pointer; outline: none; }
+.inequality-map path { stroke: white; stroke-width: 1.3; paint-order: stroke fill; }
+[data-measure="palma"] .inequality-map path { stroke: #a2ada6; }
+.inequality-map :is([aria-pressed="true"], [data-region]:hover) path { stroke: #142f2a; stroke-width: 2.4; }
+.inequality-map [data-region]:focus-visible path { stroke: #a84f2b; stroke-width: 2.4; }
+.inequality-visual .atlas-legend { justify-content: center; margin-block: 1rem 0; }
+.inequality-detail .inequality-key { margin: 0; font-size: 2.8rem; font-weight: 740; color: var(--report-accent); line-height: 1; }
+.inequality-detail dl { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .45rem 1rem; }
+.inequality-detail dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+.inequality-detail dt { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .inequality-layout { grid-template-columns: minmax(0, 1fr); }
+}
 .map-zoom { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
 .map-zoom[hidden] { display: none; }
 .map-zoom button { border: 1px solid var(--report-rule); border-radius: .3rem; padding: .4rem .65rem; min-inline-size: 2.5rem; min-block-size: 2.5rem; font: inherit; color: var(--report-accent); background: var(--white); }

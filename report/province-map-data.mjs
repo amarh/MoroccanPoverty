@@ -30,7 +30,7 @@ function changeColor(change, largeDrop, mediumDrop) {
 process.stdout.write(JSON.stringify({
   width: mapWidth, height: mapHeight, legends: { rate: rate.colors, count: count.colors, change: changeColors },
   provinces: provinces.map(province => ({
-    code: province.code, path: province.path,
+    code: province.code, region: province.region, path: province.path,
     colors: {
       ...Object.fromEntries(yearViews.map(view => [view.key, provinceColor(province, view)])),
       rateChange: changeColor(-province.fall, 10, 5),

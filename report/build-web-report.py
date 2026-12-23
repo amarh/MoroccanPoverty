@@ -13,6 +13,7 @@ from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
 from lxml import etree
 from PIL import Image
+import inequality_maps
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ REPORT_LABELS = json.loads((ROOT / 'report/labels.json').read_text(encoding='utf
 HIGHLIGHTS = json.loads((ROOT / 'report/website-highlights.json').read_text(encoding='utf-8'))
 EDITIONS = {'fr': 'report/', 'ar': 'ar/report/', 'en': 'en/report/'}
 MAP_EDITIONS = {lang: route.replace('report/', 'maps/') for lang, route in EDITIONS.items()}
+INEQUALITY_EDITIONS = {lang: route + 'inequality/' for lang, route in MAP_EDITIONS.items()}
 OFFLINE_MAP = 'assets/maps/MoroccanPoverty-maps-2014-2024.svg'
 LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
 SECTIONS = (
@@ -302,6 +304,8 @@ def article(doc, lang, base):
             section = SECTIONS[int(mark.split('_')[1]) - 1]
             index['chapters'].append((section, block.text))
             fragments.append(f'<section id="{section}"><h2 id="{section}-heading">{body_text(block, base)}</h2>')
+            if section == 'inequality':
+                fragments.append('<p>' + link(base + INEQUALITY_EDITIONS[lang], inequality_maps.COPY[lang]['title']) + '</p>')
         elif not section:
             if style in {'Subtitle', 'Normal'} and block.text.strip() and not block._p.xpath('./w:hyperlink'):
                 cover.append(block.text)
@@ -476,6 +480,7 @@ def write_maps_page(lang, geography):
   </div>
 </header>
 <main class="report-wrap report-text maps-main">
+  <p>{link('inequality/', inequality_maps.COPY[lang]['title'])}</p>
   {map_gallery(lang, base, geography)}
 </main>
 <footer class="report-footer"><div class="report-wrap">
@@ -490,9 +495,56 @@ def write_maps_page(lang, geography):
     output.write_text(html, encoding='utf-8', newline='\n')
 
 
+def write_inequality_page(lang, geography):
+    route = INEQUALITY_EDITIONS[lang]
+    base = '../' * route.count('/')
+    copy = inequality_maps.COPY[lang]
+    title = escape(copy['title'])
+    alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{path}">'
+                           for code, path in INEQUALITY_EDITIONS.items())
+    source = link(inequality_maps.DATA['source'], 'HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.23')
+    palma = link(inequality_maps.INEQUALITY['sources']['palmaPip'][1], 'World Bank, Poverty and Inequality Platform')
+    boundaries = link('https://www.geoboundaries.org/api/current/gbOpen/MAR/ADM2/', 'geoBoundaries')
+    osm = link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')
+    html = f'''<!doctype html>
+<html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{escape(copy['intro'])}">
+<title>{title} | MoroccanPoverty</title>
+<link rel="canonical" href="{SITE}{route}">
+{alternates}
+<link rel="stylesheet" href="{base}style.css">
+<link rel="stylesheet" href="{base}report.css?v=inequality-maps">
+<script src="{base}inequality-maps.js" defer></script>
+</head>
+<body class="report-reader maps-page">
+<header class="report-masthead"><div class="report-wrap report-top">
+  <div class="report-brand"><a href="{base}"><bdi>MoroccanPoverty</bdi></a>
+  {link('../', copy['back'])}{link(base + EDITIONS[lang] + '#inequality', copy['chapter'])}</div>
+  <nav class="langs" aria-label="{escape(COPY[lang]['language'])}">{language_links(lang, base, INEQUALITY_EDITIONS)}</nav>
+</div></header>
+<main class="report-wrap report-text maps-main">
+  <h1>{title}</h1>
+  {inequality_maps.render(lang, base, geography)}
+  <section aria-label="{escape(copy['sources'])}">
+    <h2>{escape(copy['sources'])}</h2>
+    <ul><li>{source}</li><li>{palma}</li><li>{boundaries} · {osm}</li></ul>
+  </section>
+</main>
+</body></html>
+'''
+    output = DOCS / route / 'index.html'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding='utf-8', newline='\n')
+
+
 if __name__ == '__main__':
     geography = json.loads(subprocess.check_output(
         ['node', str(ROOT / 'report/province-map-data.mjs')], encoding='utf-8'))
     for language in EDITIONS:
         write_edition(language)
         write_maps_page(language, geography)
+        write_inequality_page(language, geography)
+    inequality_maps.write_csv(DOCS / 'data/regional-gini.csv')

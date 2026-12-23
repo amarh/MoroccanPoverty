@@ -1,0 +1,17 @@
+{
+  "source": "https://www.hcp.ma/file/244142/#page=259",
+  "years": [2001, 2014, 2022],
+  "national": [40.6, 39.5, 40.5],
+  "areas": [
+    {"id": "1", "regions": [1], "name": "Tanger-Tétouan-Al Hoceïma", "ar": "طنجة–تطوان–الحسيمة", "gini": [36.7, 37.0, 37.4]},
+    {"id": "2", "regions": [2], "name": "L’Oriental", "ar": "الشرق", "gini": [36.5, 39.0, 38.0]},
+    {"id": "3", "regions": [3], "name": "Fès-Meknès", "ar": "فاس–مكناس", "gini": [38.5, 38.9, 38.9]},
+    {"id": "4", "regions": [4], "name": "Rabat-Salé-Kénitra", "ar": "الرباط–سلا–القنيطرة", "gini": [39.6, 44.2, 44.2]},
+    {"id": "5", "regions": [5], "name": "Béni Mellal-Khénifra", "ar": "بني ملال–خنيفرة", "gini": [35.3, 34.4, 37.6]},
+    {"id": "6", "regions": [6], "name": "Casablanca-Settat", "ar": "الدار البيضاء–سطات", "gini": [43.2, 39.6, 42.4]},
+    {"id": "7", "regions": [7], "name": "Marrakech-Safi", "ar": "مراكش–آسفي", "gini": [36.2, 34.6, 36.0]},
+    {"id": "8", "regions": [8], "name": "Drâa-Tafilalet", "ar": "درعة–تافيلالت", "gini": [38.2, 39.1, 36.0]},
+    {"id": "9", "regions": [9], "name": "Souss-Massa", "ar": "سوس–ماسة", "gini": [40.9, 37.3, 33.3]},
+    {"id": "south", "regions": [10, 11, 12], "name": "Régions du Sud", "en": "Southern regions", "ar": "الجهات الجنوبية", "gini": [35.0, 40.2, 38.6]}
+  ]
+}
