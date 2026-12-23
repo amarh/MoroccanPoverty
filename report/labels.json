@@ -9,6 +9,7 @@
     "appendixNote": "Rates are percentages of people. A dash marks a missing value. Changes are in percentage points unless MPI points or points per year are specified. Use the CSV links for the complete series and source notes.",
     "series": "Series", "survey": "Survey", "flag": "Coverage", "gap": "Rural–urban gap",
     "alternateGini": "Alternate national", "palmaSpell": "Comparable period", "palmaShares": ["Top 10% share (%)", "Bottom 40% share (%)"],
+    "regionalComparisonHeaders": ["Area", "Gini 2001", "Gini 2022", "Gini change", "Poverty 2001 (%)", "Poverty 2022 (%)", "Poverty change (pp)"],
     "missing": "Missing survey", "ref": "ID", "window": "Before / after",
     "pairedHeaders": ["Urban poverty", "Urban vulnerability", "Rural poverty", "Rural vulnerability"],
     "eventFlags": ["Consistent coverage", "Partial survey", "Coverage or source break", "Post-event gap"],
@@ -27,7 +28,8 @@
       "Selected provincial gaps in MPI and deprivation prevalence",
       "World Bank modeled national rates at 2021 PPP lines (%)",
       "Consumption Gini by residence (0–100)",
-      "Consumption shares and Palma ratio by survey"
+      "Consumption shares and Palma ratio by survey",
+      "Regional consumption Gini and monetary poverty, 2001–2022"
     ],
     "tableNotes": [
       "Coverage broadened in 1970–71. The DEPF and HCP/CERED series have a gap in 1972–83. The World Bank estimates use separate income thresholds.",
@@ -41,7 +43,8 @@
       "Each pair shows 2014 followed by 2024. The prevalence gap uses percentage points. Four areas lack full two-residence comparisons.",
       "Thresholds are dollars per person per day. These are modeled national estimates using the 2013 survey distribution.",
       "Alternate national estimates come from HCP Social Indicators 2025, table 6.16. No Gini was verified before 1985 or after 2022 in this HCP series. The 2019 instrument differs from the 2022–23 survey.",
-      "PIP comparable periods end in 1998 and 2013. No Palma is available by residence or after 2013 in this consumption series. The CSV gives the underlying decile shares as fractions."
+      "PIP comparable periods end in 1998 and 2013. No Palma is available by residence or after 2013 in this consumption series. The CSV gives the underlying decile shares as fractions.",
+      "Changes use the same published endpoints. Gini changes are index points. Poverty changes are percentage points. Southern Gini covers the three regions jointly. Poverty is published individually for those regions. Dashes mark unavailable matches. The CSV includes the 2014 benchmarks."
     ],
     "glossaryTitle": "Glossary and acronyms",
     "glossary": [
@@ -73,6 +76,7 @@
     "appendixNote": "Les taux sont des pourcentages de personnes. Un tiret indique une valeur manquante. Les variations sont exprimées en points de pourcentage, sauf lorsqu’il s’agit de points d’IPM ou de points par an. Les fichiers CSV donnent accès aux données complètes et à leurs sources.",
     "series": "Série", "survey": "Enquête", "flag": "Champ", "gap": "Écart rural–urbain",
     "alternateGini": "Autre résultat national", "palmaSpell": "Période comparable", "palmaShares": ["Part des 10 % du haut (%)", "Part des 40 % du bas (%)"],
+    "regionalComparisonHeaders": ["Territoire", "Gini 2001", "Gini 2022", "Variation du Gini", "Pauvreté 2001 (%)", "Pauvreté 2022 (%)", "Variation pauvreté (pp)"],
     "missing": "Enquête manquante", "ref": "Code", "window": "Avant / après",
     "pairedHeaders": ["Pauvreté urbaine", "Vulnérabilité urbaine", "Pauvreté rurale", "Vulnérabilité rurale"],
     "eventFlags": ["Champ comparable", "Enquête partielle", "Rupture de champ ou de source", "Pas d’enquête après l’événement"],
@@ -91,7 +95,8 @@
       "Exemples d’écarts provinciaux d’IPM et de prévalence",
       "Taux nationaux modélisés de la Banque mondiale aux seuils en PPA de 2021 (%)",
       "Indice de Gini de la consommation par milieu (0–100)",
-      "Parts de consommation et ratio de Palma par enquête"
+      "Parts de consommation et ratio de Palma par enquête",
+      "Gini de la consommation et pauvreté monétaire par région, 2001–2022"
     ],
     "tableNotes": [
       "Le champ s’élargit en 1970–1971. Les séries DEPF et HCP–CERED comportent une lacune en 1972–1983. La Banque mondiale utilise des seuils de revenu propres.",
@@ -105,7 +110,8 @@
       "Chaque paire présente successivement 2014 et 2024. La prévalence est en points de pourcentage. Quatre territoires ont des comparaisons incomplètes.",
       "Les seuils sont en dollars par personne et par jour. Il s’agit d’estimations nationales modélisées à partir de la distribution de 2013.",
       "Les autres résultats nationaux proviennent du tableau 6.16 des Indicateurs sociaux 2025 du HCP. Aucun Gini de cette série n’a été vérifié avant 1985 ni après 2022. Les dispositifs de 2019 et de 2022–2023 diffèrent.",
-      "Les périodes comparables PIP se terminent en 1998 et en 2013. Aucun ratio par milieu ni après 2013 dans cette série de consommation. Le CSV fournit les parts des déciles sous forme de fractions."
+      "Les périodes comparables PIP se terminent en 1998 et en 2013. Aucun ratio par milieu ni après 2013 dans cette série de consommation. Le CSV fournit les parts des déciles sous forme de fractions.",
+      "Les écarts sont calculés entre les mêmes années publiées. Les variations sont en points de Gini ou en points de pourcentage pour la pauvreté. Le Gini du Sud regroupe les trois régions, tandis que leurs taux de pauvreté sont publiés séparément. Les tirets signalent les rapprochements impossibles. Le CSV comprend les repères de 2014."
     ],
     "glossaryTitle": "Glossaire et sigles",
     "glossary": [
@@ -154,7 +160,8 @@
       "أمثلة على فجوات المؤشر وانتشار الحرمان إقليمياً",
       "تقديرات البنك الدولي الوطنية وفق تعادل القوة الشرائية لعام 2021 (%)",
       "معامل جيني للاستهلاك حسب وسط الإقامة",
-      "حصص الاستهلاك ونسبة بالما حسب المسح"
+      "حصص الاستهلاك ونسبة بالما حسب المسح",
+      "معامل جيني للاستهلاك والفقر النقدي حسب الجهة، 2001–2022"
     ],
     "tableNotes": [
       "اتسعت التغطية في 1970–1971. وتوجد فجوة في سلسلتي المديرية والمندوبية بين 1972 و1983. واستخدم البنك الدولي عتبات مستقلة للدخل.",
@@ -168,9 +175,11 @@
       "يعرض كل زوج 2014 ثم 2024. وتقاس فجوة الانتشار بالنقاط المئوية. وتوجد أربع مناطق ذات مقارنة غير مكتملة.",
       "العتبات بالدولار للفرد في اليوم. وهذه تقديرات وطنية نموذجية تستند إلى توزيع بحث 2013.",
       "ترد القيم الوطنية البديلة في الجدول 6.16 من المؤشرات الاجتماعية لعام 2025. ولا توجد مشاهدة موثقة في هذه السلسلة قبل 1985 أو بعد 2022. وتختلف أدوات مسحي 2019 و2022–2023.",
-      "تنتهي فترتا المقارنة لدى المنصة في 1998 و2013. ولا تتاح نسبة بالما حسب الوسط أو بعد 2013 في هذه السلسلة. ويتضمن ملف البيانات حصص الأعشار على شكل كسور عشرية."
+      "تنتهي فترتا المقارنة لدى المنصة في 1998 و2013. ولا تتاح نسبة بالما حسب الوسط أو بعد 2013 في هذه السلسلة. ويتضمن ملف البيانات حصص الأعشار على شكل كسور عشرية.",
+      "حُسب التغير بين السنتين المنشورتين نفسيهما. ويُقاس تغير جيني بنقاط المؤشر وتغير الفقر بالنقاط المئوية. ويخص معامل جيني في الجنوب الجهات الثلاث مجتمعة، بينما تتوفر معدلات الفقر لكل جهة على حدة. وتشير الشرطة إلى غياب المقارنة، ويتضمن ملف البيانات نتائج 2014."
     ],
     "alternateGini": "قيمة وطنية بديلة", "palmaSpell": "فترة قابلة للمقارنة", "palmaShares": ["حصة أعلى 10% (%)", "حصة أدنى 40% (%)"],
+    "regionalComparisonHeaders": ["المجال", "جيني 2001", "جيني 2022", "تغير جيني", "الفقر 2001 (%)", "الفقر 2022 (%)", "تغير الفقر (نقطة مئوية)"],
     "glossaryTitle": "مسرد المصطلحات والاختصارات",
     "glossary": [
       ["الفقر النقدي", "نسبة الأشخاص الذين يقل إنفاق الفرد لديهم عن عتبة الفقر المعتمدة."],

@@ -1,11 +1,11 @@
-area_id,area,area_ar,hcp_region_codes,gini_2001,gini_2014,gini_2022,change_2001_2014_points,change_2014_2022_points,source_url
-1,Tanger-Tétouan-Al Hoceïma,طنجة–تطوان–الحسيمة,1,36.7,37.0,37.4,0.3,0.4,https://www.hcp.ma/file/244142/#page=259
-2,L’Oriental,الشرق,2,36.5,39.0,38.0,2.5,-1.0,https://www.hcp.ma/file/244142/#page=259
-3,Fès-Meknès,فاس–مكناس,3,38.5,38.9,38.9,0.4,0.0,https://www.hcp.ma/file/244142/#page=259
-4,Rabat-Salé-Kénitra,الرباط–سلا–القنيطرة,4,39.6,44.2,44.2,4.6,0.0,https://www.hcp.ma/file/244142/#page=259
-5,Béni Mellal-Khénifra,بني ملال–خنيفرة,5,35.3,34.4,37.6,-0.9,3.2,https://www.hcp.ma/file/244142/#page=259
-6,Casablanca-Settat,الدار البيضاء–سطات,6,43.2,39.6,42.4,-3.6,2.8,https://www.hcp.ma/file/244142/#page=259
-7,Marrakech-Safi,مراكش–آسفي,7,36.2,34.6,36.0,-1.6,1.4,https://www.hcp.ma/file/244142/#page=259
-8,Drâa-Tafilalet,درعة–تافيلالت,8,38.2,39.1,36.0,0.9,-3.1,https://www.hcp.ma/file/244142/#page=259
-9,Souss-Massa,سوس–ماسة,9,40.9,37.3,33.3,-3.6,-4.0,https://www.hcp.ma/file/244142/#page=259
-south,Régions du Sud,الجهات الجنوبية,10|11|12,35.0,40.2,38.6,5.2,-1.6,https://www.hcp.ma/file/244142/#page=259
+area_id,area,area_ar,hcp_region_codes,gini_2001,gini_2014,gini_2022,change_2001_2014_points,change_2014_2022_points,change_2001_2022_points,source_url
+1,Tanger-Tétouan-Al Hoceïma,طنجة–تطوان–الحسيمة,1,36.7,37.0,37.4,0.3,0.4,0.7,https://www.hcp.ma/file/244142/#page=259
+2,L’Oriental,الشرق,2,36.5,39.0,38.0,2.5,-1.0,1.5,https://www.hcp.ma/file/244142/#page=259
+3,Fès-Meknès,فاس–مكناس,3,38.5,38.9,38.9,0.4,0.0,0.4,https://www.hcp.ma/file/244142/#page=259
+4,Rabat-Salé-Kénitra,الرباط–سلا–القنيطرة,4,39.9,44.2,44.2,4.3,0.0,4.3,https://www.hcp.ma/file/244142/#page=259
+5,Béni Mellal-Khénifra,بني ملال–خنيفرة,5,35.3,34.4,37.6,-0.9,3.2,2.3,https://www.hcp.ma/file/244142/#page=259
+6,Casablanca-Settat,الدار البيضاء–سطات,6,43.2,39.6,42.4,-3.6,2.8,-0.8,https://www.hcp.ma/file/244142/#page=259
+7,Marrakech-Safi,مراكش–آسفي,7,36.2,34.6,36.0,-1.6,1.4,-0.2,https://www.hcp.ma/file/244142/#page=259
+8,Drâa-Tafilalet,درعة–تافيلالت,8,38.2,39.1,36.0,0.9,-3.1,-2.2,https://www.hcp.ma/file/244142/#page=259
+9,Souss-Massa,سوس–ماسة,9,40.9,37.3,33.3,-3.6,-4.0,-7.6,https://www.hcp.ma/file/244142/#page=259
+south,Régions du Sud,الجهات الجنوبية,10|11|12,35.0,40.2,38.6,5.2,-1.6,3.6,https://www.hcp.ma/file/244142/#page=259

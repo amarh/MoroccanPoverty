@@ -16,6 +16,7 @@ from docx.oxml.ns import nsmap, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 from lxml import etree
 from PIL import Image
+import inequality_maps
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / 'report'
@@ -38,6 +39,8 @@ SOURCES.update({
     'eventdata': ('MoroccanPoverty, event comparison data', SITE + 'data/event-comparisons.csv'),
     'sdg': ('United Nations, Sustainable Development Goal 1', 'https://sdgs.un.org/goals/goal1'),
     'sdg10': ('United Nations, Sustainable Development Goal 10', 'https://sdgs.un.org/goals/goal10'),
+    'regionalGini': ('HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.23', inequality_maps.DATA['source']),
+    'regionalPoverty': ('HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.21', inequality_maps.POVERTY['source']),
     'counts': ('HCP, Les indicateurs sociaux du Maroc, 2025, table 6.17', 'https://www.hcp.ma/file/244142/#page=256'),
     'atlas': ('HCP, Cartographie de la pauvreté multidimensionnelle, 2025', 'https://www.hcp.ma/Synthese-Cartographie-de-la-pauvrete-multidimensionnelle-paysage-territorial-et-dynamique-Mai-2025_a4103.html'),
     'atlas_data': ('HCP, Données de la cartographie, 2014 et 2024', 'https://www.hcp.ma/file/245096/'),
@@ -58,6 +61,7 @@ REFERENCES = {
     'mpi_history': ['surveyMpi', 'legacyCensusMpi'], 'regions': ['regions', 'census'],
     'gini': ['giniJoint', 'giniIndicators', 'giniRecent'],
     'palma': ['palmaPip', 'palmaDefinition'], 'distribution': ['sdg10'],
+    'regional_inequality': ['regionalGini', 'regionalPoverty'],
 }
 FIGURE_LINKS = {
     'comparison': 'comparison', 'archives': 'archives', 'oldprofiles': 'surveys-1984-2000',
@@ -181,7 +185,7 @@ def style_doc(doc, lang):
         'Caption': (10.5, True, '173C36', 8, 5),
         'Small': (10, False, '43554F', 0, 6),
         'Index Entry': (11, False, '222222', 0, 3),
-        'Source Entry': (10, False, '43554F', 0, 1),
+        'Source Entry': (10, False, '43554F', 0, 0.5),
         'Data Cell': (9.5, False, '222222', 0, 0),
         'Footnote Text': (9, False, '43554F', 0, 2),
     }
@@ -439,6 +443,11 @@ class Report:
                 for r in csv_rows('consumption-palma')]
         self.data_table(11, [yr, labels['palmaSpell'], *labels['palmaShares'], great, high, low], rows,
                         [11, 17, 17, 17, 14, 12, 12], [0, 2, 3, 4, 5, 6], 'consumption-palma')
+        rows = [[area.get(self.lang, area['name']), num(gini[0]), num(gini[2]), self.points(gini[-1]),
+                 num(poverty[0]), num(poverty[2]), self.points(poverty[-1])]
+                for area, gini, poverty in inequality_maps.comparison_rows()]
+        self.data_table(12, labels['regionalComparisonHeaders'], rows, [28, 11, 11, 12, 12, 12, 14],
+                        range(1, 7), 'regional-gini-poverty')
 
     def glossary(self):
         self.heading(self.labels['glossaryTitle'])
@@ -454,7 +463,7 @@ class Report:
              'profileUpper', 'depfRetrospective', 'map1994Method'],
             ['monetaryVulnerability', 'counts', 'living', 'incomeSurvey', 'monetary', 'sdg2020', 'ondhPanel',
              'surveyMpi', 'legacyCensusMpi', 'atlas', 'atlas_data', 'regions', 'pop2014', 'pop2024',
-             'giniJoint', 'giniIndicators', 'giniRecent'],
+             'giniJoint', 'giniIndicators', 'giniRecent', 'regionalGini', 'regionalPoverty'],
             ['sdg', 'sdg10', 'joint_report', 'pip', 'palmaPip', 'palmaDefinition', 'wbNowcast', 'geometry', 'osm'],
             ['site', 'methods', 'events', 'eventdata'],
         ]
@@ -481,12 +490,14 @@ class Report:
         for line in text[2:]:
             if not line:
                 continue
-            if line.startswith('## '):
+            if line.startswith('### '):
+                self.doc.add_heading(line[4:], level=2)
+            elif line.startswith('## '):
                 if h == 1:
                     self.index_page('contents', self.sections)
                     self.index_page('figures', self.figures)
                     self.index_page('tables', self.tables, new_page=False)
-                new_page = h not in {2, 3} and (h != 9 or self.lang != 'fr')
+                new_page = h not in {2, 3, 6} and (h != 9 or self.lang != 'fr')
                 heading = self.heading(line[3:], new_page=new_page)
                 if not new_page:
                     heading.paragraph_format.space_before = Pt(17)

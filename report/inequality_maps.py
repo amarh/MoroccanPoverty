@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'data/regional-gini.json').read_text(encoding='utf-8'))
 INEQUALITY = json.loads((ROOT / 'data/inequality.json').read_text(encoding='utf-8'))
+POVERTY = json.loads((ROOT / 'data/regional-monetary-poverty.json').read_text(encoding='utf-8'))
 LEVELS = ['#e9f4ef', '#b8dccd', '#78bda8', '#368b75', '#105448']
 CHANGES = ['#186954', '#9dd2be', '#e7ece8', '#e7bba4', '#a84f2b']
 MISSING = '#eceeec'
@@ -68,7 +69,19 @@ def number(value, lang, digits=1):
 
 
 def period_values(values):
-    return [*values, round(values[1] - values[0], 1), round(values[2] - values[1], 1)]
+    return [*values, round(values[1] - values[0], 1), round(values[2] - values[1], 1),
+            round(values[2] - values[0], 1)]
+
+
+def comparison_rows():
+    assert DATA['years'] == POVERTY['years']
+    poverty_by_id = {row['id']: row for row in POVERTY['areas']}
+    missing = [None] * len(period_values(DATA['national']))
+    for region in DATA['areas']:
+        poverty = poverty_by_id.pop(region['id'], None)
+        yield region, period_values(region['gini']), period_values(poverty['poverty']) if poverty else missing
+    for poverty in poverty_by_id.values():
+        yield poverty, missing, period_values(poverty['poverty'])
 
 
 def fills(values):
@@ -85,7 +98,7 @@ def render(lang, base, geography):
     names['national'] = copy['national']
     regions = {region for row in DATA['areas'] for region in row['regions']}
     assert regions == {p['region'] for p in geography['provinces']}
-    ranges = ['2001–2014', '2014–2022']
+    ranges = ['2001–2014', '2014–2022', '2001–2022']
     periods = [*map(str, DATA['years']), *[f'\u2066{value}\u2069' if lang == 'ar' else value for value in ranges]]
     values = {'national': period_values(DATA['national'])}
     shapes = []
@@ -164,7 +177,19 @@ def write_csv(path):
     with path.open('w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         writer.writerow(['area_id', 'area', 'area_ar', 'hcp_region_codes', 'gini_2001', 'gini_2014', 'gini_2022',
-                         'change_2001_2014_points', 'change_2014_2022_points', 'source_url'])
+                         'change_2001_2014_points', 'change_2014_2022_points', 'change_2001_2022_points', 'source_url'])
         for row in DATA['areas']:
             writer.writerow([row['id'], row['name'], row['ar'], '|'.join(map(str, row['regions'])),
                              *period_values(row['gini']), DATA['source']])
+
+
+def write_comparison_csv(path):
+    periods = ['2001', '2014', '2022', 'change_2001_2014', 'change_2014_2022', 'change_2001_2022']
+    with path.open('w', newline='', encoding='utf-8') as file:
+        writer = csv.writer(file)
+        writer.writerow(['area_id', 'area', 'area_ar', *[f'gini_{key}' for key in periods],
+                         *[f'monetary_poverty_{key}' for key in periods], 'gini_source', 'poverty_source'])
+        for area, gini, poverty in comparison_rows():
+            writer.writerow([area['id'], area['name'], area['ar'], *gini, *poverty,
+                             DATA['source'] if gini[0] is not None else '',
+                             POVERTY['source'] if poverty[0] is not None else ''])

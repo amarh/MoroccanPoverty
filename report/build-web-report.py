@@ -334,7 +334,8 @@ def article(doc, lang, base):
             else:
                 raise ValueError(f'Unrecognized caption bookmark {mark}')
         elif style == 'Heading2':
-            fragments.append(f'<h3>{body_text(block, base)}</h3>')
+            anchor = ' id="regional-gini-poverty"' if section == 'inequality' else ''
+            fragments.append(f'<h3{anchor}>{body_text(block, base)}</h3>')
         elif style in {'Normal', 'Small', 'SourceEntry'}:
             text = body_text(block, base)
             if text.strip():
@@ -342,7 +343,7 @@ def article(doc, lang, base):
                 fragments.append(f'<p{css}>{text}</p>')
         elif style not in {'Heading1', 'IndexEntry'}:
             raise ValueError(f'Unrecognized paragraph style {style} in {section}')
-    expected = [len(SECTIONS) + 1, 21, 12]
+    expected = [len(SECTIONS) + 1, 21, 13]
     counts = [len(items) for items in index.values()]
     if counts != expected:
         raise ValueError(f'Unexpected chapter, figure or table count for {lang}: {counts}')
@@ -522,7 +523,7 @@ def write_inequality_page(lang, geography):
 <body class="report-reader maps-page">
 <header class="report-masthead"><div class="report-wrap report-top">
   <div class="report-brand"><a href="{base}"><bdi>MoroccanPoverty</bdi></a>
-  {link('../', copy['back'])}{link(base + EDITIONS[lang] + '#inequality', copy['chapter'])}</div>
+  {link('../', copy['back'])}{link(base + EDITIONS[lang] + '#regional-gini-poverty', copy['chapter'])}</div>
   <nav class="langs" aria-label="{escape(COPY[lang]['language'])}">{language_links(lang, base, INEQUALITY_EDITIONS)}</nav>
 </div></header>
 <main class="report-wrap report-text maps-main">
@@ -548,3 +549,4 @@ if __name__ == '__main__':
         write_maps_page(language, geography)
         write_inequality_page(language, geography)
     inequality_maps.write_csv(DOCS / 'data/regional-gini.csv')
+    inequality_maps.write_comparison_csv(DOCS / 'data/regional-gini-poverty.csv')
