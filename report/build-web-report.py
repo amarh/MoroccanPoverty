@@ -445,6 +445,19 @@ def write_maps_page(lang, geography):
     title = HIGHLIGHTS[lang]['mapsTitle']
     alternates = '\n'.join(f'<link rel="alternate" hreflang="{code}" href="{SITE}{route}">'
                            for code, route in MAP_EDITIONS.items())
+    share_metadata = ''
+    if lang == 'fr':
+        share_metadata = f'''<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_MA">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:title" content="Carte interactive de la pauvreté au Maroc">
+<meta property="og:description" content="Explorez les taux de pauvreté multidimensionnelle et le nombre de personnes touchées par province en 2014 et en 2024.">
+<meta property="og:image" content="{SITE}assets/maps/Taux-de-pauvrete-2024-partage.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte des taux de pauvreté multidimensionnelle par province en 2024. © Amar Hammouche.">
+'''
     html = f'''<!doctype html>
 <html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
 <head>
@@ -452,7 +465,7 @@ def write_maps_page(lang, geography):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#114e45">
 <meta name="description" content="{escape(title)}">
-<title>{escape(title)} | MoroccanPoverty</title>
+{share_metadata}<title>{escape(title)} | MoroccanPoverty</title>
 <link rel="canonical" href="{SITE}{path}">
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{MAP_EDITIONS['fr']}">
