@@ -215,9 +215,10 @@ def map_gallery(lang, base, geography):
                     for p in geography['provinces'])
     title = escape(copy['mapsTitle']).replace('2014–2024', '<bdi dir="ltr">2014–2024</bdi>')
     offline = link(base + OFFLINE_MAP, copy['offlineMap'], ' download')
+    open_svg = link(base + OFFLINE_MAP, copy['openOfflineMap'])
     return (f'<section id="maps-2024"><h1>{title}</h1>'
             f'<p>{escape(copy["mapsSync"])}</p>'
-            f'<p>{offline}</p>'
+            f'<p>{open_svg} · {offline}</p>'
             f'<div class="map-zoom" role="group" aria-label="{escape(copy["mapZoom"])}" aria-describedby="map-pan-tip" hidden>'
             f'<button type="button" data-zoom="out" aria-label="{escape(copy["mapZoomOut"])}" disabled>−</button>'
             f'<output>100%</output>'
