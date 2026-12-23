@@ -41,6 +41,8 @@ SOURCES.update({
     'sdg10': ('United Nations, Sustainable Development Goal 10', 'https://sdgs.un.org/goals/goal10'),
     'regionalGini': ('HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.23', inequality_maps.DATA['source']),
     'regionalPoverty': ('HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.21', inequality_maps.POVERTY['source']),
+    'povertyThresholds': ('HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.15', 'https://www.hcp.ma/file/244142/#page=255'),
+    'povertyDefinitions': ('HCP, Concepts et définitions – Pauvreté et vulnérabilité', 'https://www.hcp.ma/Concepts-et-definitions-Pauvrete-et-vulnerabilite_a3218.html'),
     'counts': ('HCP, Les indicateurs sociaux du Maroc, 2025, table 6.17', 'https://www.hcp.ma/file/244142/#page=256'),
     'atlas': ('HCP, Cartographie de la pauvreté multidimensionnelle, 2025', 'https://www.hcp.ma/Synthese-Cartographie-de-la-pauvrete-multidimensionnelle-paysage-territorial-et-dynamique-Mai-2025_a4103.html'),
     'atlas_data': ('HCP, Données de la cartographie, 2014 et 2024', 'https://www.hcp.ma/file/245096/'),
@@ -62,6 +64,7 @@ REFERENCES = {
     'gini': ['giniJoint', 'giniIndicators', 'giniRecent'],
     'palma': ['palmaPip', 'palmaDefinition'], 'distribution': ['sdg10'],
     'regional_inequality': ['regionalGini', 'regionalPoverty'],
+    'poverty_definitions': ['povertyDefinitions', 'povertyThresholds', 'monetaryVulnerability'],
 }
 FIGURE_LINKS = {
     'comparison': 'comparison', 'archives': 'archives', 'oldprofiles': 'surveys-1984-2000',
@@ -185,7 +188,7 @@ def style_doc(doc, lang):
         'Caption': (10.5, True, '173C36', 8, 5),
         'Small': (10, False, '43554F', 0, 6),
         'Index Entry': (11, False, '222222', 0, 3),
-        'Source Entry': (10, False, '43554F', 0, 0.5),
+        'Source Entry': (10, False, '43554F', 0, 0),
         'Data Cell': (9.5, False, '222222', 0, 0),
         'Footnote Text': (9, False, '43554F', 0, 2),
     }
@@ -463,12 +466,14 @@ class Report:
              'profileUpper', 'depfRetrospective', 'map1994Method'],
             ['monetaryVulnerability', 'counts', 'living', 'incomeSurvey', 'monetary', 'sdg2020', 'ondhPanel',
              'surveyMpi', 'legacyCensusMpi', 'atlas', 'atlas_data', 'regions', 'pop2014', 'pop2024',
-             'giniJoint', 'giniIndicators', 'giniRecent', 'regionalGini', 'regionalPoverty'],
+             'giniJoint', 'giniIndicators', 'giniRecent', 'regionalGini', 'regionalPoverty',
+             'povertyThresholds', 'povertyDefinitions'],
             ['sdg', 'sdg10', 'joint_report', 'pip', 'palmaPip', 'palmaDefinition', 'wbNowcast', 'geometry', 'osm'],
             ['site', 'methods', 'events', 'eventdata'],
         ]
         for heading, sources in zip(self.labels['sourceGroups'], groups):
-            self.doc.add_heading(heading, level=2)
+            title = self.doc.add_heading(heading, level=2)
+            title.paragraph_format.space_before = Pt(10)
             for key in sources:
                 p = self.doc.add_paragraph(style='Source Entry')
                 hyperlink(p._p, self.doc.part, *SOURCES[key])
@@ -497,7 +502,7 @@ class Report:
                     self.index_page('contents', self.sections)
                     self.index_page('figures', self.figures)
                     self.index_page('tables', self.tables, new_page=False)
-                new_page = h not in {2, 3, 6} and (h != 9 or self.lang != 'fr')
+                new_page = h not in {2, 3, 5, 6} and (h != 9 or self.lang != 'fr')
                 heading = self.heading(line[3:], new_page=new_page)
                 if not new_page:
                     heading.paragraph_format.space_before = Pt(17)

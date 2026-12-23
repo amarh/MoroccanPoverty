@@ -9,17 +9,21 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'data/regional-gini.json').read_text(encoding='utf-8'))
 INEQUALITY = json.loads((ROOT / 'data/inequality.json').read_text(encoding='utf-8'))
 POVERTY = json.loads((ROOT / 'data/regional-monetary-poverty.json').read_text(encoding='utf-8'))
+NATIONAL_POVERTY = {row[0]: row[1] for row in json.loads((ROOT / 'data/poverty.json').read_text(encoding='utf-8'))['monetary']}
 LEVELS = ['#e9f4ef', '#b8dccd', '#78bda8', '#368b75', '#105448']
 CHANGES = ['#186954', '#9dd2be', '#e7ece8', '#e7bba4', '#a84f2b']
 MISSING = '#eceeec'
 COPY = {
     'fr': {
-        'title': 'Cartes des inégalités au Maroc',
-        'intro': 'Explorez l’indice de Gini de la consommation par région et les repères nationaux du ratio de Palma.',
+        'title': 'Cartes de la pauvreté et des inégalités au Maroc',
+        'intro': 'Comparez la pauvreté monétaire et l’indice de Gini par région en 2001, 2014 et 2022. Consultez aussi les repères nationaux du ratio de Palma.',
         'back': 'Cartes de la pauvreté', 'chapter': 'Chapitre sur les inégalités',
         'measure': 'Indicateur', 'period': 'Année ou période', 'area': 'Territoire', 'national': 'Maroc · National',
         'instruction': 'Choisissez un territoire sur la carte ou dans la liste.',
         'gini': 'Indice de Gini', 'palma': 'Ratio de Palma', 'change': 'Variation', 'points': 'points de Gini',
+        'poverty': 'Pauvreté monétaire', 'pp': 'points de pourcentage',
+        'comparisonNote': 'Les variations sont en points de Gini ou en points de pourcentage. Un tiret signale une valeur manquante.',
+        'povertyNote': 'Le taux de pauvreté mesure la part de la population sous le seuil monétaire national applicable. Le HCP publie un taux distinct pour chacune des trois régions du Sud, dont le Gini est publié uniquement pour l’ensemble. Un tiret signale une valeur non disponible.',
         'noData': 'Aucune donnée régionale vérifiée',
         'giniNote': 'Le Gini est exprimé sur une échelle de 0 à 100. Le HCP publie un résultat commun pour Guelmim-Oued Noun, Laâyoune-Sakia El Hamra et Dakhla-Oued Ed-Dahab. Les changements sont calculés à partir des chiffres d’enquête publiés et de leurs arrondis.',
         'palmaNote': 'Le ratio de Palma compare la part de consommation des 10 % les plus aisés à celle des 40 % les moins aisés. La série vérifiée est nationale, sans valeur régionale ni observation après 2013.',
@@ -30,12 +34,15 @@ COPY = {
         'label': 'Carte interactive des régions du Maroc',
     },
     'ar': {
-        'title': 'خرائط عدم المساواة في المغرب',
-        'intro': 'استكشف معامل جيني للاستهلاك حسب الجهة، والقيم الوطنية المتاحة لنسبة بالما.',
+        'title': 'خرائط الفقر وعدم المساواة في المغرب',
+        'intro': 'قارن الفقر النقدي ومعامل جيني حسب الجهة في 2001 و2014 و2022، واطّلع على القيم الوطنية لنسبة بالما.',
         'back': 'خرائط الفقر', 'chapter': 'فصل عدم المساواة',
         'measure': 'المؤشر', 'period': 'السنة أو الفترة', 'area': 'المجال الجغرافي', 'national': 'المغرب على المستوى الوطني',
         'instruction': 'اختر جهة من الخريطة أو القائمة.',
         'gini': 'معامل جيني', 'palma': 'نسبة بالما', 'change': 'التغير', 'points': 'نقطة في معامل جيني',
+        'poverty': 'الفقر النقدي', 'pp': 'نقطة مئوية',
+        'comparisonNote': 'يُقاس التغير بنقاط جيني أو بالنقاط المئوية. وتشير الشرطة إلى غياب القيمة.',
+        'povertyNote': 'يقيس معدل الفقر نسبة السكان دون عتبة الفقر النقدي المعتمدة. وتنشر المندوبية معدل الفقر لكل جهة من الجهات الجنوبية الثلاث، بينما تنشر معامل جيني لها مجتمعة. وتشير الشرطة إلى غياب البيانات.',
         'noData': 'لا توجد بيانات جهوية موثقة',
         'giniNote': 'يُعرض معامل جيني على مقياس من صفر إلى مئة. وتنشر المندوبية قيمة مشتركة لكلميم–واد نون والعيون–الساقية الحمراء والداخلة–وادي الذهب. وتُحسب التغيرات من القيم المسحية المنشورة بعد التقريب.',
         'palmaNote': 'تقارن نسبة بالما حصة العشرة في المئة الأعلى إنفاقاً بحصة الأربعين في المئة الأقل إنفاقاً. والسلسلة الموثقة وطنية، دون قيم جهوية أو مشاهدات بعد 2013.',
@@ -46,12 +53,15 @@ COPY = {
         'label': 'خريطة تفاعلية لجهات المغرب',
     },
     'en': {
-        'title': 'Inequality maps of Morocco',
-        'intro': 'Explore regional consumption Gini and the available national Palma benchmarks.',
+        'title': 'Poverty and inequality maps of Morocco',
+        'intro': 'Compare regional monetary poverty and consumption Gini in 2001, 2014 and 2022. Explore the national Palma benchmarks.',
         'back': 'Poverty maps', 'chapter': 'Inequality chapter',
         'measure': 'Measure', 'period': 'Year or period', 'area': 'Area', 'national': 'Morocco · National',
         'instruction': 'Choose an area on the map or from the list.',
         'gini': 'Gini index', 'palma': 'Palma ratio', 'change': 'Change', 'points': 'Gini points',
+        'poverty': 'Monetary poverty', 'pp': 'percentage points',
+        'comparisonNote': 'Changes are in Gini points or percentage points. A dash marks an unavailable value.',
+        'povertyNote': 'The poverty rate is the share of people below the applicable national monetary poverty line. HCP publishes separate poverty rates for the three southern regions and one Gini estimate for them combined. A dash marks an unavailable value.',
         'noData': 'No verified regional data',
         'giniNote': 'Gini is shown on a 0–100 scale. HCP publishes one combined value for Guelmim-Oued Noun, Laâyoune-Sakia El Hamra and Dakhla-Oued Ed-Dahab. Changes use the rounded survey estimates as published.',
         'palmaNote': 'Palma compares the consumption shares of the highest-spending 10% and the lowest-spending 40%. The verified series is national, with no regional values or observations after 2013.',
@@ -84,34 +94,45 @@ def comparison_rows():
         yield poverty, missing, period_values(poverty['poverty'])
 
 
-def fills(values):
-    return [
-        *[LEVELS[sum(value >= cutoff for cutoff in (34, 37, 40, 43))] for value in values[:3]],
-        *[CHANGES[0 if value <= -2 else 1 if value < 0 else 2 if value == 0 else 3 if value < 2 else 4]
-          for value in values[3:]],
-    ]
+def fills(values, level_breaks, change_break):
+    colors = [MISSING if value is None else LEVELS[sum(value >= cutoff for cutoff in level_breaks)]
+              for value in values[:3]]
+    for value in values[3:]:
+        if value is None:
+            colors.append(MISSING)
+        else:
+            band = 0 if value <= -change_break else 1 if value < 0 else 2 if value == 0 else 3 if value < change_break else 4
+            colors.append(CHANGES[band])
+    return colors
 
 
 def render(lang, base, geography):
     copy = COPY[lang]
-    names = {row['id']: row.get(lang, row['name']) for row in DATA['areas']}
-    names['national'] = copy['national']
-    regions = {region for row in DATA['areas'] for region in row['regions']}
-    assert regions == {p['region'] for p in geography['provinces']}
+    rows = list(comparison_rows())
+    names = {'national': copy['national'], **{row['id']: row.get(lang, row['name']) for row, _, _ in rows}}
+    geometry = {region: ''.join(p['path'] for p in geography['provinces'] if p['region'] == region)
+                for region in sorted({p['region'] for p in geography['provinces']})}
+    assert set(geometry) == {int(row['id']) for row in POVERTY['areas']}
+    grouped = next(row['regions'] for row in DATA['areas'] if row['id'] == 'south')
     ranges = ['2001–2014', '2014–2022', '2001–2022']
     periods = [*map(str, DATA['years']), *[f'\u2066{value}\u2069' if lang == 'ar' else value for value in ranges]]
-    values = {'national': period_values(DATA['national'])}
+    gini_data = {'national': period_values(DATA['national'])}
+    poverty_data = {'national': period_values([NATIONAL_POVERTY[year] for year in DATA['years']])}
     shapes = []
-    for row in DATA['areas']:
+    defs = ''.join(f'<path id="ineq-shape-{region}" d="{path}" fill-rule="evenodd"/>' for region, path in geometry.items())
+    for row, gini, poverty in rows:
         key = row['id']
         label = escape(names[key])
-        values[key] = period_values(row['gini'])
-        path = ''.join(p['path'] for p in geography['provinces'] if p['region'] in row['regions'])
-        color = fills(values[key])
+        gini_data[key], poverty_data[key] = gini, poverty
+        layer = 'group' if key == 'south' else 'split' if int(key) in grouped else 'all'
+        paths = ''.join(f'<use href="#ineq-shape-{region}"/>' for region in (grouped if key == 'south' else [int(key)]))
+        gini_colors = fills(gini, (34, 37, 40, 43), 2)
+        poverty_colors = fills(poverty, (2, 5, 10, 20), 10)
         shapes.append(f'<g data-region="{key}" tabindex="0" role="button" aria-pressed="false" '
-                      f'aria-label="{label}" data-fills="{",".join(color)}"><title>{label}</title>'
-                      f'<path d="{path}" fill="{color[2]}" fill-rule="evenodd"/></g>')
-    area_options = ''.join(f'<option value="{key}">{escape(names[key])}</option>' for key in values)
+                      f'aria-label="{label}" data-layer="{layer}" data-gini-fills="{",".join(gini_colors)}" '
+                      f'data-poverty-fills="{",".join(poverty_colors)}" fill="{gini_colors[2]}"'
+                      f'{" hidden" if layer == "split" else ""}><title>{label}</title>{paths}</g>')
+    area_options = ''.join(f'<option value="{key}">{escape(name)}</option>' for key, name in names.items())
     gini_periods = ''.join(f'<option value="{i}"{" selected" if i == 2 else ""}>'
                            f'{escape(period if i < 3 else copy["change"] + " " + period)}</option>'
                            for i, period in enumerate(periods))
@@ -122,11 +143,8 @@ def render(lang, base, geography):
         palma.append({'year': row['year'], 'spell': row['spell'], 'top': top, 'bottom': bottom, 'ratio': top / bottom})
     palma_periods = ''.join(f'<option value="{i}"{" selected" if i == len(palma)-1 else ""}>{row["year"]}</option>'
                             for i, row in enumerate(palma))
-    table_rows = ''.join(
-        f'<tr><th scope="row">{escape(names[key])}</th>' +
-        ''.join(f'<td><bdi>{number(val, lang)}</bdi></td>' for val in row) + '</tr>'
-        for key, row in values.items())
-    config = json.dumps({'copy': copy, 'names': names, 'values': values, 'periods': periods, 'palma': palma,
+    config = json.dumps({'copy': copy, 'names': names, 'gini': gini_data, 'poverty': poverty_data,
+                         'periods': periods, 'palma': palma,
                          'missing': MISSING}, ensure_ascii=False).replace('<', chr(92) + 'u003c')
 
     def legend(colors, labels, kind, hide=False):
@@ -134,16 +152,28 @@ def render(lang, base, geography):
                         for color, label in zip(colors, labels))
         return f'<ul class="atlas-legend" data-legend="{kind}"{" hidden" if hide else ""}>{items}</ul>'
 
-    styles = (legend(LEVELS, ['<34', '34–<37', '37–<40', '40–<43', '≥43'], 'levels') +
-              legend(CHANGES, ['≤−2', '−2 < Δ < 0', '0', '0 < Δ < 2', '≥2'], 'changes', True) +
+    styles = (legend(LEVELS, ['<34', '34–<37', '37–<40', '40–<43', '≥43'], 'gini-levels') +
+              legend(CHANGES, ['≤−2', '−2 < Δ < 0', '0', '0 < Δ < 2', '≥2'], 'gini-changes', True) +
+              legend(LEVELS, ['<2%', '2–<5%', '5–<10%', '10–<20%', '≥20%'], 'poverty-levels', True) +
+              legend(CHANGES, ['≤−10', '−10 < Δ < 0', '0', '0 < Δ < 10', '≥10'], 'poverty-changes', True) +
               legend([MISSING], [copy['noData']], 'missing', True))
     column_heads = ''.join(f'<th scope="col"><bdi dir="ltr">{period}</bdi></th>'
                            for period in (*DATA['years'], *ranges))
+
+    def data_table(label, values):
+        rows = ''.join(
+            f'<tr><th scope="row">{escape(names[key])}</th>' +
+            ''.join(f'<td><bdi>{number(value, lang) if value is not None else "—"}</bdi></td>' for value in row)
+            + '</tr>' for key, row in values.items())
+        return (f'<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">{label}</th>'
+                f'{column_heads}</tr></thead><tbody>{rows}</tbody></table></div>')
+
     return f'''<p>{escape(copy['intro'])}</p>
 <div data-inequality-atlas>
 <div class="inequality-controls" hidden>
   <label for="ineq-measure">{copy['measure']}<select id="ineq-measure">
-    <option value="gini">{copy['gini']}</option><option value="palma">{copy['palma']}</option>
+    <option value="gini">{copy['gini']}</option><option value="poverty">{copy['poverty']}</option>
+    <option value="palma">{copy['palma']}</option>
   </select></label>
   <label for="ineq-gini-year">{copy['period']}<select id="ineq-gini-year">{gini_periods}</select></label>
   <label for="ineq-palma-year" hidden>{copy['period']}<select id="ineq-palma-year">{palma_periods}</select></label>
@@ -153,22 +183,27 @@ def render(lang, base, geography):
 <div class="inequality-layout">
   <div class="inequality-visual">
     <svg class="inequality-map" viewBox="0 0 {geography['width']} {geography['height']}"
-         role="group" aria-label="{escape(copy['label'])}">{"".join(shapes)}</svg>
+         role="group" aria-label="{escape(copy['label'])}"><defs>{defs}</defs>{"".join(shapes)}</svg>
     {styles}
   </div>
   <div class="inequality-detail" aria-live="polite">
     <h2 data-area-name>{escape(copy['national'])}</h2>
     <p class="inequality-key" data-key><bdi>{number(DATA['national'][-1], lang)}</bdi></p>
     <p data-detail>{copy['gini']} · <bdi>2022</bdi></p>
-    <dl data-history></dl>
+    <div class="inequality-comparison" data-comparison hidden>
+      <table><thead><tr><th scope="col">{copy['period']}</th><th scope="col">{copy['gini']}</th>
+        <th scope="col">{copy['poverty']}</th></tr></thead><tbody></tbody></table>
+      <p class="table-note">{copy['comparisonNote']}</p>
+    </div>
+    <dl data-history hidden></dl>
   </div>
 </div>
 <p data-method>{escape(copy['giniNote'])}</p>
 <details><summary>{copy['data']}</summary>
-  <div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">{copy['gini']}</th>
-  {column_heads}</tr></thead><tbody>{table_rows}</tbody></table></div>
+  {data_table(copy['gini'], gini_data)}
+  {data_table(copy['poverty'] + ' (%)', poverty_data)}
 </details>
-<p><a href="{base}data/regional-gini.csv" download>{copy['download']}</a></p>
+<p><a href="{base}data/regional-gini-poverty.csv" download>{copy['download']}</a></p>
 <script type="application/json" data-atlas-config>{config}</script>
 </div>'''
 
