@@ -77,6 +77,10 @@
 @media (max-width: 680px) {
   .inequality-layout { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 420px) {
+  .inequality-detail .inequality-comparison table { font-size: .83rem; }
+  .inequality-comparison :is(th, td) { padding-inline: .25rem; }
+}
 .map-zoom { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
 .map-zoom[hidden] { display: none; }
 .map-zoom button { border: 1px solid var(--report-rule); border-radius: .3rem; padding: .4rem .65rem; min-inline-size: 2.5rem; min-block-size: 2.5rem; font: inherit; color: var(--report-accent); background: var(--white); }

@@ -1,14 +1,14 @@
-area_id,area,area_ar,gini_2001,gini_2014,gini_2022,gini_change_2001_2014,gini_change_2014_2022,gini_change_2001_2022,monetary_poverty_2001,monetary_poverty_2014,monetary_poverty_2022,monetary_poverty_change_2001_2014,monetary_poverty_change_2014_2022,monetary_poverty_change_2001_2022,gini_source,poverty_source
-1,Tanger-Tétouan-Al Hoceïma,طنجة–تطوان–الحسيمة,36.7,37.0,37.4,0.3,0.4,0.7,11.5,2.2,2.9,-9.3,0.7,-8.6,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-2,L’Oriental,الشرق,36.5,39.0,38.0,2.5,-1.0,1.5,18.2,5.3,4.2,-12.9,-1.1,-14.0,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-3,Fès-Meknès,فاس–مكناس,38.5,38.9,38.9,0.4,0.0,0.4,16.5,5.2,9.0,-11.3,3.8,-7.5,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-4,Rabat-Salé-Kénitra,الرباط–سلا–القنيطرة,39.9,44.2,44.2,4.3,0.0,4.3,15.5,3.8,2.4,-11.7,-1.4,-13.1,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-5,Béni Mellal-Khénifra,بني ملال–خنيفرة,35.3,34.4,37.6,-0.9,3.2,2.3,14.4,9.3,6.6,-5.1,-2.7,-7.8,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-6,Casablanca-Settat,الدار البيضاء–سطات,43.2,39.6,42.4,-3.6,2.8,-0.8,6.9,2.0,1.6,-4.9,-0.4,-5.3,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-7,Marrakech-Safi,مراكش–آسفي,36.2,34.6,36.0,-1.6,1.4,-0.2,20.2,5.4,3.2,-14.8,-2.2,-17.0,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-8,Drâa-Tafilalet,درعة–تافيلالت,38.2,39.1,36.0,0.9,-3.1,-2.2,40.3,14.6,4.9,-25.7,-9.7,-35.4,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-9,Souss-Massa,سوس–ماسة,40.9,37.3,33.3,-3.6,-4.0,-7.6,16.7,5.1,3.6,-11.6,-1.5,-13.1,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258
-south,Régions du Sud,الجهات الجنوبية,35.0,40.2,38.6,5.2,-1.6,3.6,,,,,,,https://www.hcp.ma/file/244142/#page=259,
-10,Guelmim-Oued Noun,كلميم–واد نون,,,,,,,9.4,6.5,7.6,-2.9,1.1,-1.8,,https://www.hcp.ma/file/244142/#page=258
-11,Laâyoune-Sakia El Hamra,العيون–الساقية الحمراء,,,,,,,3.6,0.7,0.7,-2.9,0.0,-2.9,,https://www.hcp.ma/file/244142/#page=258
-12,Dakhla-Oued Ed-Dahab,الداخلة–وادي الذهب,,,,,,,0.0,0.3,0.5,0.3,0.2,0.5,,https://www.hcp.ma/file/244142/#page=258
+area_id,area,area_ar,gini_2001,gini_2014,gini_2022,gini_change_2001_2014,gini_change_2014_2022,gini_change_2001_2022,monetary_poverty_2001,monetary_poverty_2014,monetary_poverty_2022,monetary_poverty_change_2001_2014,monetary_poverty_change_2014_2022,monetary_poverty_change_2001_2022,gini_source,poverty_source,monetary_vulnerability_2001,monetary_vulnerability_2014,monetary_vulnerability_2022,monetary_vulnerability_change_2001_2014,monetary_vulnerability_change_2014_2022,monetary_vulnerability_change_2001_2022,vulnerability_source
+1,Tanger-Tétouan-Al Hoceïma,طنجة–تطوان–الحسيمة,36.7,37.0,37.4,0.3,0.4,0.7,11.5,2.2,2.9,-9.3,0.7,-8.6,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,20.0,9.0,8.4,-11.0,-0.6,-11.6,https://www.hcp.ma/file/244142/#page=258
+2,L’Oriental,الشرق,36.5,39.0,38.0,2.5,-1.0,1.5,18.2,5.3,4.2,-12.9,-1.1,-14.0,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,27.4,10.4,11.9,-17.0,1.5,-15.5,https://www.hcp.ma/file/244142/#page=258
+3,Fès-Meknès,فاس–مكناس,38.5,38.9,38.9,0.4,0.0,0.4,16.5,5.2,9.0,-11.3,3.8,-7.5,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,25.8,13.7,19.0,-12.1,5.3,-6.8,https://www.hcp.ma/file/244142/#page=258
+4,Rabat-Salé-Kénitra,الرباط–سلا–القنيطرة,39.9,44.2,44.2,4.3,0.0,4.3,15.5,3.8,2.4,-11.7,-1.4,-13.1,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,20.5,12.9,12.8,-7.6,-0.1,-7.7,https://www.hcp.ma/file/244142/#page=258
+5,Béni Mellal-Khénifra,بني ملال–خنيفرة,35.3,34.4,37.6,-0.9,3.2,2.3,14.4,9.3,6.6,-5.1,-2.7,-7.8,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,24.7,17.3,24.5,-7.4,7.2,-0.2,https://www.hcp.ma/file/244142/#page=258
+6,Casablanca-Settat,الدار البيضاء–سطات,43.2,39.6,42.4,-3.6,2.8,-0.8,6.9,2.0,1.6,-4.9,-0.4,-5.3,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,16.6,8.9,7.9,-7.7,-1.0,-8.7,https://www.hcp.ma/file/244142/#page=258
+7,Marrakech-Safi,مراكش–آسفي,36.2,34.6,36.0,-1.6,1.4,-0.2,20.2,5.4,3.2,-14.8,-2.2,-17.0,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,29.8,13.5,11.6,-16.3,-1.9,-18.2,https://www.hcp.ma/file/244142/#page=258
+8,Drâa-Tafilalet,درعة–تافيلالت,38.2,39.1,36.0,0.9,-3.1,-2.2,40.3,14.6,4.9,-25.7,-9.7,-35.4,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,25.2,16.2,17.3,-9.0,1.1,-7.9,https://www.hcp.ma/file/244142/#page=258
+9,Souss-Massa,سوس–ماسة,40.9,37.3,33.3,-3.6,-4.0,-7.6,16.7,5.1,3.6,-11.6,-1.5,-13.1,https://www.hcp.ma/file/244142/#page=259,https://www.hcp.ma/file/244142/#page=258,22.6,17.4,14.5,-5.2,-2.9,-8.1,https://www.hcp.ma/file/244142/#page=258
+south,Régions du Sud,الجهات الجنوبية,35.0,40.2,38.6,5.2,-1.6,3.6,,,,,,,https://www.hcp.ma/file/244142/#page=259,,,,,,,,
+10,Guelmim-Oued Noun,كلميم–واد نون,,,,,,,9.4,6.5,7.6,-2.9,1.1,-1.8,,https://www.hcp.ma/file/244142/#page=258,11.9,13.4,10.4,1.5,-3.0,-1.5,https://www.hcp.ma/file/244142/#page=258
+11,Laâyoune-Sakia El Hamra,العيون–الساقية الحمراء,,,,,,,3.6,0.7,0.7,-2.9,0.0,-2.9,,https://www.hcp.ma/file/244142/#page=258,11.2,10.8,10.5,-0.4,-0.3,-0.7,https://www.hcp.ma/file/244142/#page=258
+12,Dakhla-Oued Ed-Dahab,الداخلة–وادي الذهب,,,,,,,0.0,0.3,0.5,0.3,0.2,0.5,,https://www.hcp.ma/file/244142/#page=258,0.0,0.5,2.9,0.5,2.4,2.9,https://www.hcp.ma/file/244142/#page=258

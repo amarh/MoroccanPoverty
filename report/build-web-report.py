@@ -505,6 +505,7 @@ def write_inequality_page(lang, geography):
                            for code, path in INEQUALITY_EDITIONS.items())
     source = link(inequality_maps.DATA['source'], 'HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.23')
     poverty = link(inequality_maps.POVERTY['source'], 'HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.21')
+    vulnerability = link(inequality_maps.VULNERABILITY['source'], 'HCP, Les indicateurs sociaux du Maroc, 2025, tableau 6.22')
     palma = link(inequality_maps.INEQUALITY['sources']['palmaPip'][1], 'World Bank, Poverty and Inequality Platform')
     boundaries = link('https://www.geoboundaries.org/api/current/gbOpen/MAR/ADM2/', 'geoBoundaries')
     osm = link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')
@@ -518,8 +519,8 @@ def write_inequality_page(lang, geography):
 <link rel="canonical" href="{SITE}{route}">
 {alternates}
 <link rel="stylesheet" href="{base}style.css">
-<link rel="stylesheet" href="{base}report.css?v=regional-poverty">
-<script src="{base}inequality-maps.js?v=regional-poverty" defer></script>
+<link rel="stylesheet" href="{base}report.css?v=regional-vulnerability">
+<script src="{base}inequality-maps.js?v=regional-vulnerability" defer></script>
 </head>
 <body class="report-reader maps-page">
 <header class="report-masthead"><div class="report-wrap report-top">
@@ -532,7 +533,7 @@ def write_inequality_page(lang, geography):
   {inequality_maps.render(lang, base, geography)}
   <section aria-label="{escape(copy['sources'])}">
     <h2>{escape(copy['sources'])}</h2>
-    <ul><li>{source}</li><li>{poverty}</li><li>{palma}</li><li>{boundaries} · {osm}</li></ul>
+    <ul><li>{source}</li><li>{poverty}</li><li>{vulnerability}</li><li>{palma}</li><li>{boundaries} · {osm}</li></ul>
   </section>
 </main>
 </body></html>

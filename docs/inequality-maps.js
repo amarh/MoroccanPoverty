@@ -2,7 +2,8 @@ const atlas = document.querySelector('[data-inequality-atlas]');
 
 if (atlas) {
   const config = JSON.parse(atlas.querySelector('[data-atlas-config]').textContent);
-  const { copy, gini, poverty, names, periods, palma, missing } = config;
+  const { copy, benchmarks, names, periods, palma, missing } = config;
+  const comparisonSeries = Object.entries(benchmarks);
   const measure = atlas.querySelector('#ineq-measure');
   const giniYear = atlas.querySelector('#ineq-gini-year');
   const palmaYear = atlas.querySelector('#ineq-palma-year');
@@ -16,7 +17,7 @@ if (atlas) {
   const giniFormat = formatter(1);
   const changeFormat = formatter(1, 'exceptZero');
   const palmaFormat = formatter(2);
-  const povertyFormat = formatter(1, 'auto', 'percent');
+  const rateFormat = formatter(1, 'auto', 'percent');
   const shareFormat = formatter(2, 'auto', 'percent');
   const title = atlas.querySelector('[data-area-name]');
   const key = atlas.querySelector('[data-key]');
@@ -38,10 +39,10 @@ if (atlas) {
     history.replaceChildren(...content);
   }
 
-  function formatBenchmark(value, index, povertyMeasure) {
+  function formatBenchmark(value, index, isRate) {
     if (value === null) return '—';
     if (index >= 3) return changeFormat.format(value);
-    return povertyMeasure ? povertyFormat.format(value / 100) : giniFormat.format(value);
+    return isRate ? rateFormat.format(value / 100) : giniFormat.format(value);
   }
 
   function writeComparison(chosen, period) {
@@ -52,13 +53,14 @@ if (atlas) {
       header.scope = 'row';
       header.textContent = index < 3 ? label : `${copy.change} ${label}`;
       row.append(header);
-      for (const [series, isPoverty] of [[gini, false], [poverty, true]]) {
+      for (const [metric, series] of comparisonSeries) {
+        const isRate = metric !== 'gini';
         const cell = document.createElement('td');
         const number = document.createElement('bdi');
         const value = series[chosen][index];
-        number.textContent = formatBenchmark(value, index, isPoverty);
+        number.textContent = formatBenchmark(value, index, isRate);
         if (index >= 3 && value !== null) {
-          number.title = isPoverty ? copy.pp : copy.points;
+          number.title = isRate ? copy.pp : copy.points;
           number.setAttribute('aria-label', `${number.textContent} ${number.title}`);
         }
         cell.append(number);
@@ -73,7 +75,6 @@ if (atlas) {
   function update() {
     const indicator = measure.value;
     const showGini = indicator === 'gini';
-    const showPoverty = indicator === 'poverty';
     const showPalma = indicator === 'palma';
     const period = Number(giniYear.value);
     const change = period >= 3;
@@ -87,20 +88,20 @@ if (atlas) {
     for (const legend of legends) legend.hidden = legend.dataset.legend !== (showPalma ? 'missing' : active);
     for (const shape of shapes) {
       const selected = shape.dataset.region === chosen;
-      const { layer, giniFills, povertyFills } = shape.dataset;
+      const { layer } = shape.dataset;
       shape.toggleAttribute('hidden', layer === (showGini ? 'split' : 'group'));
-      shape.setAttribute('fill', showPalma ? missing : (showGini ? giniFills : povertyFills).split(',')[period]);
+      shape.setAttribute('fill', showPalma ? missing : shape.dataset[`${indicator}Fills`].split(',')[period]);
       shape.setAttribute('aria-pressed', String(selected));
     }
     title.textContent = names[chosen];
     if (!showPalma) {
-      const value = (showPoverty ? poverty : gini)[chosen][period];
-      const units = showPoverty ? copy.pp : copy.points;
-      key.querySelector('bdi').textContent = formatBenchmark(value, period, showPoverty);
+      const value = benchmarks[indicator][chosen][period];
+      const units = showGini ? copy.points : copy.pp;
+      key.querySelector('bdi').textContent = formatBenchmark(value, period, !showGini);
       detail.textContent = value === null ? copy.noData :
         `${change ? units : copy[indicator]} · ${periods[period]}`;
       writeComparison(chosen, period);
-      method.textContent = showGini ? copy.giniNote : copy.povertyNote;
+      method.textContent = copy[`${indicator}Note`];
     } else {
       const benchmark = palma[Number(palmaYear.value)];
       const isNational = chosen === 'national';
@@ -131,7 +132,7 @@ if (atlas) {
     });
   }
   const requested = new URLSearchParams(location.search).get('measure');
-  if (['gini', 'poverty', 'palma'].includes(requested)) measure.value = requested;
+  if ([...measure.options].some(option => option.value === requested)) measure.value = requested;
   update();
   atlas.querySelector('.inequality-controls').hidden = false;
 }
