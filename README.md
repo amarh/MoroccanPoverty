@@ -5,6 +5,7 @@ A research project on the evolution of poverty in Morocco, following the data, c
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
 - Read the full research report in [French](https://amarh.github.io/MoroccanPoverty/report/), [Arabic](https://amarh.github.io/MoroccanPoverty/ar/report/) or [English](https://amarh.github.io/MoroccanPoverty/en/report/). All three editions include Word and PDF downloads.
 - Open the standalone interactive maps in [French](https://amarh.github.io/MoroccanPoverty/maps/), [Arabic](https://amarh.github.io/MoroccanPoverty/ar/maps/) or [English](https://amarh.github.io/MoroccanPoverty/en/maps/).
+- [Download the multilingual interactive SVG](docs/assets/maps/MoroccanPoverty-maps-2014-2024.svg) and open it directly in a browser to use both maps offline.
 - [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
 - [Compare monetary poverty and vulnerability by residence, with survey gaps marked](https://amarh.github.io/MoroccanPoverty/en/#monetary-poverty-vulnerability).
 - [Chart annualized poverty changes around the 15 reforms and shocks](https://amarh.github.io/MoroccanPoverty/en/#event-change-chart).

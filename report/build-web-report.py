@@ -24,6 +24,7 @@ REPORT_LABELS = json.loads((ROOT / 'report/labels.json').read_text(encoding='utf
 HIGHLIGHTS = json.loads((ROOT / 'report/website-highlights.json').read_text(encoding='utf-8'))
 EDITIONS = {'fr': 'report/', 'ar': 'ar/report/', 'en': 'en/report/'}
 MAP_EDITIONS = {lang: route.replace('report/', 'maps/') for lang, route in EDITIONS.items()}
+OFFLINE_MAP = 'assets/maps/MoroccanPoverty-maps-2014-2024.svg'
 LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
 SECTIONS = (
     'summary', 'introduction', 'methods', 'historical-poverty', 'monetary-poverty-and-vulnerability',
@@ -213,8 +214,10 @@ def map_gallery(lang, base, geography):
     paths = ''.join(f'<path id="map-shape-{p["code"]}" d="{p["path"]}" fill-rule="evenodd"/>'
                     for p in geography['provinces'])
     title = escape(copy['mapsTitle']).replace('2014–2024', '<bdi dir="ltr">2014–2024</bdi>')
+    offline = link(base + OFFLINE_MAP, copy['offlineMap'], ' download')
     return (f'<section id="maps-2024"><h1>{title}</h1>'
             f'<p>{escape(copy["mapsSync"])}</p>'
+            f'<p>{offline}</p>'
             f'<svg class="atlas-geometry" width="0" height="0" aria-hidden="true"><defs>{paths}</defs></svg>'
             f'<div class="standalone-maps">{"".join(cards)}</div>'
             f'<dialog class="map-dialog" aria-labelledby="map-dialog-title">'
