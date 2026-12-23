@@ -25,16 +25,19 @@ SITE = 'https://amarh.github.io/MoroccanPoverty/'
 DATA = json.loads((ROOT / 'data/poverty.json').read_text(encoding='utf-8'))
 COPY = json.loads((ROOT / 'site-text.json').read_text(encoding='utf-8'))
 TIMELINE = json.loads((ROOT / 'data/timeline.json').read_text(encoding='utf-8'))
+INEQUALITY = json.loads((ROOT / 'data/inequality.json').read_text(encoding='utf-8'))
 STEMS = {'en': 'Poverty-in-Morocco-1959-2025-EN',
          'fr': 'Pauvrete-au-Maroc-1959-2025-FR',
          'ar': 'Poverty-in-Morocco-1959-2025-AR'}
 SOURCES = dict(DATA['sources'])
+SOURCES.update(INEQUALITY['sources'])
 SOURCES.update({
     'site': ('MoroccanPoverty, workbook and chart data', SITE),
     'methods': ('MoroccanPoverty, sources and coverage', 'https://github.com/amarh/MoroccanPoverty/blob/main/methodology.md'),
     'events': ('MoroccanPoverty, event dates and linked sources', SITE + 'en/#reforms-and-shocks'),
     'eventdata': ('MoroccanPoverty, event comparison data', SITE + 'data/event-comparisons.csv'),
     'sdg': ('United Nations, Sustainable Development Goal 1', 'https://sdgs.un.org/goals/goal1'),
+    'sdg10': ('United Nations, Sustainable Development Goal 10', 'https://sdgs.un.org/goals/goal10'),
     'counts': ('HCP, Les indicateurs sociaux du Maroc, 2025, table 6.17', 'https://www.hcp.ma/file/244142/#page=256'),
     'atlas': ('HCP, Cartographie de la pauvreté multidimensionnelle, 2025', 'https://www.hcp.ma/Synthese-Cartographie-de-la-pauvrete-multidimensionnelle-paysage-territorial-et-dynamique-Mai-2025_a4103.html'),
     'atlas_data': ('HCP, Données de la cartographie, 2014 et 2024', 'https://www.hcp.ma/file/245096/'),
@@ -53,6 +56,8 @@ REFERENCES = {
     'panel': ['ondhPanel', 'sdg2020'], 'census': ['atlas', 'atlas_data'],
     'population': ['pop2014', 'pop2024'], 'joint': ['joint_report'],
     'mpi_history': ['surveyMpi', 'legacyCensusMpi'], 'regions': ['regions', 'census'],
+    'gini': ['giniJoint', 'giniIndicators', 'giniRecent'],
+    'palma': ['palmaPip', 'palmaDefinition'], 'distribution': ['sdg10'],
 }
 FIGURE_LINKS = {
     'comparison': 'comparison', 'archives': 'archives', 'oldprofiles': 'surveys-1984-2000',
@@ -63,7 +68,9 @@ FIGURE_LINKS = {
     'dimensions': 'province-deprivations', 'deprivation': 'province-deprivations',
     'residenceEducation': 'province-residence-gaps', 'residenceHealth': 'province-residence-gaps',
     'residenceLiving': 'province-residence-gaps', 'drivers': 'gap-driver-maps',
+    'gini': 'report/#figure-20', 'palma': 'report/#figure-21',
 }
+FIGURE_ASSETS = {key: index for index, key in enumerate(FIGURE_LINKS, 1)}
 
 
 def csv_rows(name):
@@ -174,7 +181,7 @@ def style_doc(doc, lang):
         'Caption': (10.5, True, '173C36', 8, 5),
         'Small': (10, False, '43554F', 0, 6),
         'Index Entry': (11, False, '222222', 0, 3),
-        'Source Entry': (10, False, '43554F', 0, 2.5),
+        'Source Entry': (10, False, '43554F', 0, 1),
         'Data Cell': (9.5, False, '222222', 0, 0),
         'Footnote Text': (9, False, '43554F', 0, 2),
     }
@@ -289,8 +296,10 @@ class Report:
             width = min(6.47, 6.85 * picture.width / picture.height)
         shape = image.add_run().add_picture(str(path), width=Inches(width))
         shape._inline.docPr.set('descr', title + '. ' + note)
+        shape._inline.docPr.set('name', f'figure-{FIGURE_ASSETS[key]}')
         p = self.doc.add_paragraph(note + ' ', style='Small')
-        hyperlink(p._p, self.doc.part, self.labels['online'], self.site + '#' + FIGURE_LINKS[key])
+        target = FIGURE_LINKS[key]
+        hyperlink(p._p, self.doc.part, self.labels['online'], self.site + (target if '/#' in target else '#' + target))
 
     def number(self, value, places=1, suffix=''):
         if value is None or value == '':
@@ -421,6 +430,15 @@ class Report:
         self.data_table(8, labels['gapHeaders'], rows, [26, 25, 23, 26], [1, 3], 'province-gap-contributions')
         rows = [[r['reference_year'], *(num(r[key]) for key in tuple(r)[1:4])] for r in csv_rows('wbNowcast')]
         self.data_table(9, [yr, '$3.00', '$4.20', '$8.30'], rows, [25, 25, 25, 25], [0, 1, 2, 3], 'wbNowcast')
+        rows = [[r['year'], r['survey'], num(r['national']), num(r['urban']), num(r['rural']),
+                 num(r.get('crosscheck'))] for r in INEQUALITY['gini']]
+        self.data_table(10, [yr, survey, great, high, low, labels['alternateGini']], rows,
+                        [13, 25, 15, 15, 15, 17], [0, 2, 3, 4, 5], 'consumption-gini')
+        rows = [[r['year'], r['comparable_spell'], num(100 * float(r['decile_10_share']), 2),
+                 num(100 * float(r['bottom_40_share']), 2), num(r['national_palma'], 2), '—', '—']
+                for r in csv_rows('consumption-palma')]
+        self.data_table(11, [yr, labels['palmaSpell'], *labels['palmaShares'], great, high, low], rows,
+                        [11, 17, 17, 17, 14, 12, 12], [0, 2, 3, 4, 5, 6], 'consumption-palma')
 
     def glossary(self):
         self.heading(self.labels['glossaryTitle'])
@@ -435,8 +453,9 @@ class Report:
             ['rabat1954', 'surveyHistory', 'surveyScope', 'historicalDepf', 'historicalRelative', 'historicalBank',
              'profileUpper', 'depfRetrospective', 'map1994Method'],
             ['monetaryVulnerability', 'counts', 'living', 'incomeSurvey', 'monetary', 'sdg2020', 'ondhPanel',
-             'surveyMpi', 'legacyCensusMpi', 'atlas', 'atlas_data', 'regions', 'pop2014', 'pop2024'],
-            ['sdg', 'joint_report', 'pip', 'wbNowcast', 'geometry', 'osm'],
+             'surveyMpi', 'legacyCensusMpi', 'atlas', 'atlas_data', 'regions', 'pop2014', 'pop2024',
+             'giniJoint', 'giniIndicators', 'giniRecent'],
+            ['sdg', 'sdg10', 'joint_report', 'pip', 'palmaPip', 'palmaDefinition', 'wbNowcast', 'geometry', 'osm'],
             ['site', 'methods', 'events', 'eventdata'],
         ]
         for heading, sources in zip(self.labels['sourceGroups'], groups):
@@ -467,7 +486,7 @@ class Report:
                     self.index_page('contents', self.sections)
                     self.index_page('figures', self.figures)
                     self.index_page('tables', self.tables, new_page=False)
-                new_page = h not in {2, 3} and (h != 8 or self.lang != 'fr')
+                new_page = h not in {2, 3} and (h != 9 or self.lang != 'fr')
                 heading = self.heading(line[3:], new_page=new_page)
                 if not new_page:
                     heading.paragraph_format.space_before = Pt(17)

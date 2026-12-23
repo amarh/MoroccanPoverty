@@ -1,9 +1,10 @@
-# Poverty in Morocco, 1959–2025
+# Poverty and inequality in Morocco, 1959–2025
 
-A research project on the evolution of poverty in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). The 2000–2025 update adds supplemental poverty estimates, household panel data, vulnerability, and multidimensional poverty by residence. The last HCP national-line survey point is 2022. The 2024 census and the World Bank’s modeled 2025 rates have their own definitions.
+A research project on the evolution of poverty and inequality in Morocco, following the data, chart and publication structure of [MoroccanEducation](https://amarh.github.io/MoroccanEducation/). It covers monetary poverty and vulnerability, census deprivation, and the distribution of household consumption. The last HCP national-line poverty and consumption Gini survey points are in 2022. The national consumption Palma series ends in 2013.
 
 - [Read the trilingual website](https://amarh.github.io/MoroccanPoverty/).
 - Read the full research report in [French](https://amarh.github.io/MoroccanPoverty/report/), [Arabic](https://amarh.github.io/MoroccanPoverty/ar/report/) or [English](https://amarh.github.io/MoroccanPoverty/en/report/). All three editions include Word and PDF downloads.
+- [Read the consumption inequality chapter](https://amarh.github.io/MoroccanPoverty/en/report/#inequality) and download the [Gini](docs/data/consumption-gini.csv) and [Palma](docs/data/consumption-palma.csv) data.
 - Open the standalone interactive maps in [French](https://amarh.github.io/MoroccanPoverty/maps/), [Arabic](https://amarh.github.io/MoroccanPoverty/ar/maps/) or [English](https://amarh.github.io/MoroccanPoverty/en/maps/).
 - [Open the multilingual interactive SVG directly](https://amarh.github.io/MoroccanPoverty/assets/maps/MoroccanPoverty-maps-2014-2024.svg). Save the file to use both maps offline.
 - [Compare national, urban and rural monetary poverty, 1959–2025](https://amarh.github.io/MoroccanPoverty/#comparison).
@@ -25,6 +26,6 @@ A research project on the evolution of poverty in Morocco, following the data, c
 
 Run `node build-site.mjs` to rebuild the site, static charts and CSV tables. Run `node build-workbook.mjs` with `@oai/artifact-tool` available in the workspace to rebuild the workbook. Both builds use the same source data.
 
-The report sources are in `report/`. After rebuilding the website, run `node report/capture-figures.mjs` with Playwright and Edge available, then `python report/build-report.py` with python-docx, lxml and Pillow. On Windows with Microsoft Word available, `report/export-pdf.ps1` updates page references in the editable files and exports the PDFs to `docs/assets/reports/`.
+The report sources are in `report/`. Run `node report/capture-figures.mjs` for the poverty figures and `node report/build-inequality-figures.mjs` for the Gini and Palma figures and CSVs, then `python report/build-report.py` with python-docx, lxml and Pillow. On Windows with Microsoft Word available, `report/export-pdf.ps1` updates page references in the editable files and exports the PDFs to `docs/assets/reports/`.
 
 Run `node report/export-2024-maps.mjs` with Sharp available to regenerate the six standalone map images. Run `python report/build-web-report.py` with Node on the path to rebuild the HTML report editions from the published Word files, localized summaries, and province map data.

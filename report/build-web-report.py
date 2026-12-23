@@ -28,7 +28,7 @@ OFFLINE_MAP = 'assets/maps/MoroccanPoverty-maps-2014-2024.svg'
 LANGUAGES = {'fr': 'Français', 'ar': 'العربية', 'en': 'English'}
 SECTIONS = (
     'summary', 'introduction', 'methods', 'historical-poverty', 'monetary-poverty-and-vulnerability',
-    'reforms-and-shocks', 'multidimensional-poverty', 'deprivation-gaps', 'conclusion',
+    'inequality', 'reforms-and-shocks', 'multidimensional-poverty', 'deprivation-gaps', 'conclusion',
     'timeline', 'appendix', 'glossary', 'bibliography',
 )
 STANDALONE_MAPS = {'rate': 'poverty-rate-2024', 'count': 'people-affected-2024'}
@@ -120,18 +120,19 @@ def bookmark(p):
     return mark.get(qn('w:name')) if mark is not None else ''
 
 
-def web_image(p, lang, number, base):
+def web_image(p, lang, base):
     embed, = p._p.xpath('.//a:blip')
     drawing, = p._p.xpath('.//wp:docPr')
     blob = p.part.related_parts[embed.get(qn('r:embed'))].blob
-    relative = f'assets/reports/figures/{lang}/figure-{number:02}.webp'
+    figure_id = int(drawing.get('name').removeprefix('figure-'))
+    relative = f'assets/reports/figures/{lang}/figure-{figure_id:02}.webp'
     path = DOCS / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(BytesIO(blob)) as image:
         # Retain the source pixels so chart labels and map legends stay crisp at full size.
         image.save(path, format='WEBP', lossless=True, method=4)
         width, height = image.size
-    return base + relative, width, height, drawing.get('descr', '')
+    return figure_id, (base + relative, width, height, drawing.get('descr', ''))
 
 
 def image_html(asset, high_priority=False):
@@ -277,8 +278,6 @@ def article(doc, lang, base):
     section = None
     lead = None
     cover = []
-    summary = HIGHLIGHTS[lang]['summary']
-    summary_index = 0
     for block in contents:
         if not isinstance(block, Paragraph):
             if section != 'timeline':
@@ -291,8 +290,6 @@ def article(doc, lang, base):
             if section:
                 fragments.append('</section>')
             if section == 'summary':
-                if summary_index != len(summary):
-                    raise ValueError('The website summary and Word citation paragraphs do not match.')
                 copy = HIGHLIGHTS[lang]
                 map_links = ' '.join(link('../maps/#' + anchor, copy[kind]['title'].removesuffix(' · 2024'),
                                           ' id="' + anchor + '"')
@@ -313,14 +310,15 @@ def article(doc, lang, base):
             anchor = kind + '-' + num
             title = body_text(block, base)
             if kind == 'figure':
-                index['figures'].append((anchor, block.text))
                 picture, notes = next(contents), next(contents)
-                asset = web_image(picture, lang, int(num), base)
+                figure_id, asset = web_image(picture, lang, base)
+                anchor = f'figure-{figure_id}'
+                index['figures'].append((anchor, block.text))
                 if lead is None:
                     lead = (asset, block.text)
                 full = link(asset[0], COPY[lang]['full'])
-                if num in {'11', '12'}:
-                    map_id = STANDALONE_MAPS['rate' if num == '11' else 'count']
+                if figure_id in {11, 12}:
+                    map_id = STANDALONE_MAPS['rate' if figure_id == 11 else 'count']
                     full += ' · ' + link('../maps/#' + map_id, HIGHLIGHTS[lang]['mapsLink'])
                 fragments.append(f'<figure id="{anchor}"><figcaption><h3>{title}</h3></figcaption>'
                                  f'{image_html(asset)}<div class="figure-notes"><p>{body_text(notes, base)}</p>'
@@ -333,10 +331,6 @@ def article(doc, lang, base):
                 raise ValueError(f'Unrecognized caption bookmark {mark}')
         elif style == 'Heading2':
             fragments.append(f'<h3>{body_text(block, base)}</h3>')
-        elif section == 'summary' and style == 'Normal' and block.text.strip():
-            citations = ''.join(note_ref(ref.get(qn('w:id'))) for ref in block._p.xpath('.//w:footnoteReference'))
-            fragments.append(f'<p>{escape(summary[summary_index])}{citations}</p>')
-            summary_index += 1
         elif style in {'Normal', 'Small', 'SourceEntry'}:
             text = body_text(block, base)
             if text.strip():
@@ -344,7 +338,7 @@ def article(doc, lang, base):
                 fragments.append(f'<p{css}>{text}</p>')
         elif style not in {'Heading1', 'IndexEntry'}:
             raise ValueError(f'Unrecognized paragraph style {style} in {section}')
-    expected = [len(SECTIONS) + 1, 19, 10]
+    expected = [len(SECTIONS) + 1, 21, 12]
     counts = [len(items) for items in index.values()]
     if counts != expected:
         raise ValueError(f'Unexpected chapter, figure or table count for {lang}: {counts}')

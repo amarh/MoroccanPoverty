@@ -14,6 +14,7 @@ const data = JSON.parse(await readFile(new URL('data/poverty.json', import.meta.
 const timeline = JSON.parse(await readFile(new URL('data/timeline.json', import.meta.url), 'utf8'));
 const eventWindows = JSON.parse(await readFile(new URL('data/event-windows.json', import.meta.url), 'utf8'));
 const translations = JSON.parse(await readFile(new URL('site-text.json', import.meta.url), 'utf8'));
+const inequality = JSON.parse(await readFile(new URL('data/inequality.json', import.meta.url), 'utf8'));
 const workbook = Workbook.create({ defaultFont: 'Calibri' });
 const colors = ['#087467', '#275993', '#AA4C2E'];
 const heading = { size: 17, bold: true, color: '#1D3833' };
@@ -130,13 +131,14 @@ function ratesTab(key, name, title, details, {
   return tab;
 }
 
-const overview = sheet('Overview', 'Poverty in Morocco | 1959–2025', [
+const overview = sheet('Overview', 'Poverty and inequality in Morocco | 1959–2025', [
   'Poverty estimates start in 1959–60. The 1954–55 evidence describes local living conditions and survey coverage.',
   'Blank years are data gaps. No annual values are interpolated. pp means percentage points.',
   'HCP national-line survey results end in 2022. The 2024 census and World Bank 2025 nowcasts use separate measures.',
 ], [28, 18, 19, 53, 30, 24]);
 table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure', 'Coverage', 'Observations'], [
   ['Poverty comparison', '1959–60', 2022, 'Long-run comparison with coverage and gap markers', 'National, urban, rural', 19],
+  ['Consumption inequality', 1984, 2022, 'Gini and Palma from household consumption surveys', 'Gini by residence where available; Palma national', 13],
   ['Before and after events', '1959–60', 2022, 'Survey rates around 15 reforms and shocks', 'National, urban, rural', timeline.length],
   ['Coverage rankings', 2001, 2022, 'Ranked events with consistent coverage', 'National, urban, rural', 5],
   ['Historical DEPF', '1959–60', '1984–85', 'Historical poverty rate as published by DEPF', 'National, urban, rural', 3],
@@ -169,7 +171,71 @@ table(overview, ['Worksheet', 'First observation', 'Last observation', 'Measure'
   ['Gap driver details', 2014, 2024, 'Indicator contributions to rural–urban MPI gap changes', 'National and 75 areas', 760],
   ['Regions', 2014, 2024, 'HCP multidimensional headcount and vulnerability', '12 regions as published', 24],
 ]);
-overview.getRange('A40').values = [['Each data tab includes source links and coverage notes.']];
+overview.getRange('A41').values = [['Each data tab includes source links and coverage notes.']];
+
+const inequalityTab = sheet('Consumption inequality', 'Consumption inequality in Morocco', [
+  'Markers show observed surveys only. Gini is on a 0–100 scale, and Palma is the top 10% share divided by the bottom 40% share.',
+  'Gini has no verified HCP point before 1985 or after 2022. The 1998 urban and rural cells are unavailable. The ENSR 2019 used a different instrument.',
+  'PIP national Palma ends in 2013. No verified urban or rural Palma was available. PIP flags a break between 1998 and 2000.',
+], [14, 20, 13, 13, 13, 13, 15, 16, 16, 16, 16, 35]);
+const giniHeader = 31;
+const giniStart = giniHeader + 1;
+const giniEnd = giniHeader + inequality.gini.length;
+table(inequalityTab, ['Year', 'Survey', 'National Gini', 'Urban Gini', 'Rural Gini', 'Other HCP national', 'Source'], inequality.gini.map(row =>
+  [row.year, row.survey, row.national, row.urban, row.rural, row.crosscheck ?? null, null]), { headerRow: giniHeader, frozenRows: 6 });
+inequalityTab.getRange(`C${giniStart}:F${giniEnd}`).setNumberFormat('0.0');
+inequality.gini.forEach((row, i) => sourceLink(inequalityTab, giniStart + i, 'G', ({
+  giniJoint: 'HCP and World Bank, figure 41', giniIndicators: 'HCP, table 6.16', giniRecent: 'HCP, section IV',
+})[row.source], inequality.sources[row.source][1]));
+inequalityTab.getRange('A39').values = [['Alternate values in column F are from HCP Social Indicators 2025, table 6.16.']];
+sourceLink(inequalityTab, 40, 'A', ...inequality.sources.giniIndicators);
+
+const palmaHeader = 44;
+const palmaStart = palmaHeader + 1;
+const palmaEnd = palmaHeader + inequality.palma.length;
+table(inequalityTab, ['PIP year', 'Comparable spell', 'Decile 1 share', 'Decile 2 share', 'Decile 3 share',
+  'Decile 4 share', 'Top 10% share', 'Bottom 40% share', 'National Palma', 'Urban Palma', 'Rural Palma', 'Source'],
+inequality.palma.map(row => [row.year, row.spell, ...row.deciles, null, null, null, null, null]),
+{ headerRow: palmaHeader, frozenRows: 6 });
+inequalityTab.getRange(`H${palmaStart}:I${palmaEnd}`).formulas = inequality.palma.map((_, index) => {
+  const row = palmaStart + index;
+  return [`=SUM(C${row}:F${row})`, `=IF(COUNT(C${row}:G${row})<5,"",IF(H${row}>0,G${row}/H${row},""))`];
+});
+inequalityTab.getRange(`C${palmaStart}:H${palmaEnd}`).setNumberFormat('0.00%');
+inequalityTab.getRange(`I${palmaStart}:K${palmaEnd}`).setNumberFormat('0.00');
+inequality.palma.forEach((_, index) =>
+  sourceLink(inequalityTab, palmaStart + index, 'L', 'World Bank PIP, Morocco', inequality.sources.palmaPip[1]));
+inequalityTab.getRange('A52').values = [['PIP uses the 1984, 2000, 2006 and 2013 start-year labels for cycles HCP often labels 1985, 2001, 2007 and 2014.']];
+sourceLink(inequalityTab, 53, 'A', ...inequality.sources.palmaDefinition);
+
+const recentInequalityYears = [2014, 2019, 2022];
+table(inequalityTab, ['Survey year', 'National poverty', 'Urban poverty', 'Rural poverty', 'National Gini', 'Urban Gini', 'Rural Gini'],
+  recentInequalityYears.map(year => [year, null, null, null, null, null, null]), { headerRow: 56, frozenRows: 6 });
+inequalityTab.getRange('B57:G59').formulas = recentInequalityYears.map(year => {
+  const giniRow = giniStart + inequality.gini.findIndex(item => item.year === year);
+  const povertyRow = 8 + data.monetary.findIndex(([referenceYear]) => referenceYear === year);
+  return [
+    ...['B', 'C', 'D'].map(column => `='National poverty line'!${column}${povertyRow}`),
+    ...['C', 'D', 'E'].map(column => `=${column}${giniRow}`),
+  ];
+});
+inequalityTab.getRange('B57:D59').setNumberFormat(percent);
+inequalityTab.getRange('E57:G59').setNumberFormat('0.0');
+source(inequalityTab, 'monetaryVulnerability', 61);
+
+const giniChart = plot(inequalityTab, 'scatter', 'Gini index (0–100) by residence', 'A8', 'F28');
+giniChart.xAxis = { min: 1980, max: 2025, majorUnit: 10, numberFormatCode: '0' };
+giniChart.yAxis = { min: 28, max: 44, majorUnit: 4, numberFormatCode: '0' };
+['National', 'Urban', 'Rural'].forEach((name, index) =>
+  series(inequalityTab, giniChart, name, 'A', ['C', 'D', 'E'][index], giniStart, giniEnd, index, true));
+const palmaChart = plot(inequalityTab, 'scatter', 'National Palma ratio by survey period', 'G8', 'L28');
+palmaChart.xAxis = { min: 1980, max: 2025, majorUnit: 10, numberFormatCode: '0' };
+palmaChart.yAxis = { min: 1.4, max: 2.2, majorUnit: 0.2, numberFormatCode: '0.0' };
+for (const [index, spell] of [...new Set(inequality.palma.map(row => row.spell))].entries()) {
+  const first = inequality.palma.findIndex(row => row.spell === spell);
+  const last = inequality.palma.findLastIndex(row => row.spell === spell);
+  series(inequalityTab, palmaChart, spell, 'A', 'I', palmaStart + first, palmaStart + last, index, true);
+}
 
 const comparison = comparisonData(data);
 const eventResults = eventComparisons(timeline, eventWindows, comparison);
@@ -983,7 +1049,18 @@ const checks = [
 for (const [name, range, expected] of checks) {
   assert.deepEqual(saved.worksheets.getItem(name).getRange(range).values, expected, name);
 }
-assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 24);
+assert.equal(saved.worksheets.items.reduce((sum, tab) => sum + tab.charts.items.length, 0), 26);
+const savedInequality = saved.worksheets.getItem('Consumption inequality');
+assert.deepEqual(savedInequality.getRange('B57:G59').values, [
+  [4.8, 1.6, 9.5, 39.5, 38.8, 31.7], [1.7, 0.5, 3.9, 38.5, 37.9, 30.2], [3.9, 2.2, 6.9, 40.5, 40, 31.1],
+]);
+savedInequality.getRange(`I${palmaStart}:K${palmaEnd}`).values.forEach(([value, urban, rural], index) => {
+  const shares = inequality.palma[index].deciles;
+  const result = shares[4] / shares.slice(0, 4).reduce((sum, share) => sum + share, 0);
+  assert.ok(Math.abs(value - result) < 1e-10);
+  assert.ok(urban == null && rural == null);
+});
+assert.deepEqual(savedInequality.charts.items.map(chart => chart.series.items.length), [3, 2]);
 const savedPairs = saved.worksheets.getItem('Poverty and vulnerability');
 assert.deepEqual(savedPairs.getRange('B' + pairedFirst + ':E' + pairedLast).values,
   paired.map(({ values }) => values ?? [null, null, null, null]));
@@ -1088,6 +1165,10 @@ assert.ok(monetary.getRange('B13:D15').values.flat().every(value => value == nul
 monetary.getRange('D8').values = [[null]];
 saved.recalculate();
 assert.equal(monetary.getRange('F8').values[0][0], '');
+if (process.env.POVERTY_INEQUALITY_PREVIEW) {
+  const preview = await workbook.render({ sheetName: inequalityTab.name, range: 'A1:L59', format: 'png', headers: false });
+  await writeFile(new URL('preview-Consumption inequality.png', import.meta.url), new Uint8Array(await preview.arrayBuffer()));
+}
 if (process.env.POVERTY_PREVIEW) {
   for (const [name, range] of [['Overview', 'A1:F31'], ['Poverty comparison', 'A1:I46'],
     ['Before and after events', 'A24:M61'], ['Coverage rankings', 'A1:L33'], ['Province maps', 'A1:K53'],

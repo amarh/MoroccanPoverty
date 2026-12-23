@@ -1,0 +1,27 @@
+{
+  "sources": {
+    "giniJoint": ["HCP and World Bank, Pauvreté et prospérité partagée au Maroc, figure 41", "https://www.hcp.ma/file/231436/#page=37"],
+    "giniIndicators": ["HCP, Les indicateurs sociaux du Maroc 2025, table 6.16", "https://www.hcp.ma/file/244142/#page=255"],
+    "giniRecent": ["HCP, Enquête nationale sur le niveau de vie des ménages 2022–2023, section IV", "https://www.hcp.ma/file/243318/#page=20"],
+    "palmaPip": ["World Bank Poverty and Inequality Platform, Morocco consumption distribution", "https://pip.worldbank.org/country-profiles/MAR"],
+    "palmaDefinition": ["Our World in Data, Palma ratio from World Bank PIP", "https://ourworldindata.org/grapher/palma-ratio-wb"]
+  },
+  "gini": [
+    {"year": 1985, "survey": "1984–85 ENCDM", "national": 39.9, "urban": 40.9, "rural": 31.6, "source": "giniJoint", "crosscheck": 39.7},
+    {"year": 1998, "survey": "1998–99 ENNVM", "national": 39.5, "urban": null, "rural": null, "source": "giniIndicators"},
+    {"year": 2001, "survey": "2000–01 ENCDM", "national": 40.6, "urban": 39.1, "rural": 31.9, "source": "giniJoint"},
+    {"year": 2007, "survey": "2006–07 ENNVM", "national": 40.7, "urban": 41.1, "rural": 33.1, "source": "giniJoint", "crosscheck": 41.0},
+    {"year": 2014, "survey": "2013–14 ENCDM", "national": 39.5, "urban": 38.8, "rural": 31.7, "source": "giniJoint"},
+    {"year": 2019, "survey": "2019 ENSR", "national": 38.5, "urban": 37.9, "rural": 30.2, "source": "giniRecent"},
+    {"year": 2022, "survey": "2022–23 ENNVM", "national": 40.5, "urban": 40.0, "rural": 31.1, "source": "giniRecent"}
+  ],
+  "palma": [
+    {"year": 1984, "spell": "1984–1998", "deciles": [0.0278, 0.0410, 0.0524, 0.0632, 0.2880]},
+    {"year": 1990, "spell": "1984–1998", "deciles": [0.0275, 0.0388, 0.0477, 0.0566, 0.3067]},
+    {"year": 1998, "spell": "1984–1998", "deciles": [0.0264, 0.0388, 0.0484, 0.0580, 0.3084]},
+    {"year": 2000, "spell": "2000–2013", "deciles": [0.0263, 0.0383, 0.0470, 0.0557, 0.3213]},
+    {"year": 2006, "spell": "2000–2013", "deciles": [0.0264, 0.0390, 0.0481, 0.0569, 0.3310]},
+    {"year": 2013, "spell": "2000–2013", "deciles": [0.0270, 0.0400, 0.0494, 0.0581, 0.3188]}
+  ],
+  "gaps": {"gini": [[1959, 1984], [2023, 2025]], "palma": [[1959, 1983], [2014, 2025]]}
+}
