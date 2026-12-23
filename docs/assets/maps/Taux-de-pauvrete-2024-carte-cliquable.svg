@@ -105,10 +105,10 @@
       <text x="34" y="610">HCP · Cartographie de la pauvreté multidimensionnelle (2025), RGPH 2024.</text>
       <text x="34" y="629">Fond de carte geoBoundaries · © OpenStreetMap contributors.</text>
     </g>
-    <a class="map-link" href="https://amarh.github.io/MoroccanPoverty/assets/maps/MoroccanPoverty-maps-2014-2024.svg" xlink:href="https://amarh.github.io/MoroccanPoverty/assets/maps/MoroccanPoverty-maps-2014-2024.svg" aria-label="Clique-moi pour voir la pauvreté du Maroc">
+    <a class="map-link" href="https://amarh.github.io/MoroccanPoverty/assets/maps/MoroccanPoverty-maps-2014-2024.svg" xlink:href="https://amarh.github.io/MoroccanPoverty/assets/maps/MoroccanPoverty-maps-2014-2024.svg" aria-label="Clique-moi pour voir la carte interactive de pauvreté du Maroc">
       <rect x="34" y="651" width="572" height="43" rx="5" fill="#eef5f1" stroke="#114e45"/>
-      <text x="320" y="678" text-anchor="middle" fill="#114e45" font-size="19"
-            font-weight="700" text-decoration="underline">Clique-moi pour voir la pauvreté du Maroc</text>
+      <text x="320" y="678" text-anchor="middle" fill="#114e45" font-size="17"
+            font-weight="700" text-decoration="underline">Clique-moi pour voir la carte interactive de pauvreté du Maroc</text>
     </a>
     <text x="320" y="719" text-anchor="middle" fill="#344640" font-size="15">© Amar Hammouche</text>
   </g>
